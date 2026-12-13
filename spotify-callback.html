@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basement table · Spotify sign-in</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1d1c19; color: #F4EDE0; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 360px; padding: 24px; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; color: #FFC94A; }
+  p { margin: 0; color: #d6cfc2; }
+</style>
+</head>
+<body>
+<main><h1>Basement table</h1><p id="msg" role="status">Signing you in…</p></main>
+<script>
+// Spotify sends the login here. This page hands the result back to the game: straight to the window that opened it,
+// if the browser kept that link, and through Photon (to the room the game opened for this login) either way, which
+// also works when the login happened in another browser or on a phone. What it passes is only useful together with
+// a key that never left the game, so it's safe to send.
+{
+  const PHOTON = { appId: '5665aca6-e59e-4473-9b81-f35005cded57', region: 'us', version: 'basement-1', sdk: 'https://cdn.jsdelivr.net/npm/photon-realtime@4.3.2/photon-realtime-module.js' };
+  const msg = document.getElementById('msg');
+  const say = (t) => { msg.textContent = t; };
+  const q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state'), err = q.get('error');
+  if (err) say(err === 'access_denied' ? 'Spotify login cancelled. You can close this window.' : `Spotify said: ${err}. You can close this window and try again.`);
+  else if (!code || !state) say('Nothing to sign in with here. Start from the music page on a laptop in the game.');
+  else {
+    let done = false;
+    const finish = () => { if (done) return; done = true; say('Connected. You can close this window and go back to the table.'); setTimeout(() => { try { window.close(); } catch {} }, 1200); };
+    try { if (window.opener) { window.opener.postMessage({ type: 'bt-spotify', code, state }, '*'); } } catch {}
+    (async () => {
+      try {
+        const src = await (await fetch(PHOTON.sdk)).text();
+        const cut = src.indexOf('const wsClass');
+        const Photon = new Function(`${cut > 0 ? src.slice(0, cut) : src}\nreturn Photon;`)();
+        Photon.PhotonPeer.setWebSocketImpl(WebSocket);
+        const LBC = Photon.LoadBalancing.LoadBalancingClient, c = new LBC(Photon.ConnectionProtocol.Wss, PHOTON.appId, PHOTON.version);
+        let tries = 0, inRoom = false;
+        const tryJoin = () => { if (!inRoom && !done && tries++ < 20) c.joinRoom('sp-' + state); };
+        c.onStateChange = (st) => { if (st === LBC.State.JoinedLobby) tryJoin(); };
+        c.onOperationResponse = (errCode) => { if (errCode && !inRoom) setTimeout(tryJoin, 1500); };   // the game's room isn't there yet: again shortly
+        c.onJoinRoom = () => { inRoom = true; c.raiseEvent(7, { code, state }); setTimeout(() => { try { c.disconnect(); } catch {} finish(); }, 600); };
+        c.connectToRegionMaster(PHOTON.region);
+        setTimeout(() => { if (!done) say('Couldn’t reach the game. Make sure it’s still open on the music page, then try again.'); }, 35000);
+      } catch { if (!done) say('Couldn’t reach the game. Make sure it’s still open, then try again.'); }
+    })();
+  }
+}
+</script>
+</body>
+</html>
