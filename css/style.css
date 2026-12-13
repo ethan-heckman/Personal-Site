@@ -1,0 +1,1404 @@
+/* Light theme "River stone": neutrals are tints of the cobble scene's stone and water tones,
+   links use the Rust leaf color with Bark on hover. Palette: Slate #323234, Deep water #37352F, River #3E3D37,
+   Wet stone #464540, Cobble #625E59, Pale boulder #6C6358, Bark #5A301B, Rust #934D2E, Clay #97633A, Ochre #947023. */
+/* 
+
+Palette (drawn from the profile photo: beach sand, driftwood browns, shirt blue)
+
+Backgrounds
+Body - #efede9
+Header - #e2dfd9bf
+Cards - #f9f8f6
+
+Borders - #c6c0b7 - 10px and pill
+
+Text
+High: #2c2b27
+Low: #625e59
+Body: #464540
+Muted: #5e5a55
+
+Accents
+Base: #625e59
+High: #8a857e
+Dim: #e4e0da
+
+*/
+
+/* Inter, SIL Open Font License 1.1 (see fonts/Inter-OFL.txt). Variable weight 100-900, Latin subset */
+/* Vividly (display face for the header links). Supplied by Ethan; the download included no license file. */
+@font-face {
+    font-family: "Vividly";
+    src: url("../fonts/Vividly-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter-Variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter-Italic-Variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background-color: #f9f8f6;
+    color: #2c2b27;
+    padding: 0.75rem 1rem;
+    z-index: 1000;
+    border-radius: 0 0 10px 0;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+.tagline {
+    font-size: smaller;
+    vertical-align: sub;
+}
+
+a:link {
+    color: #934d2e;
+}
+
+a:hover {
+    color: #5a301b;
+}
+
+a:visited {
+    color: #934d2e
+}
+
+header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    align-items: center;
+    background: #e2dfd9bf;
+    width: 100%;
+    position: sticky;
+    padding: 15px;
+    padding-right: 30px;
+    margin: 0;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-align: left;
+    word-spacing: .25rem;
+    font-size: 1.25rem;
+}
+
+header a:link {
+    display: inline-block;
+    color: #2c2b27;
+    text-decoration: none;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+
+header a:hover {
+    display: inline-block;
+    color: #2c2b27;
+    font-weight: bold;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+
+header a:visited {
+    color: #2c2b27;
+}
+
+.header-links {
+    flex-shrink: 1;
+    margin-left: auto;
+    align-items: center;
+    justify-content: right;
+    text-align: right;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.logo {
+    vertical-align: middle;
+}
+
+.login-button {
+    flex-shrink: 1;
+    button {padding: .5rem .5rem;}
+    button {border-radius: 999px;}
+    button {font-size: 1.25rem;}
+}
+
+.bar {
+    flex-shrink: 1;
+    margin-left: auto;
+    align-items: center;
+    justify-content: right;
+    text-align: right;
+}
+
+.hero {
+    font-family: "Inter", system-ui, sans-serif;
+    color: #2c2b27;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    margin: 20px;
+    padding: 20px;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+<article> {
+    padding: 2rem;
+}
+
+.about-big {
+    display: flex;
+    font-size: 2rem;
+    font-weight: 300;
+    text-align: center;
+    justify-content: center;
+}
+
+.breathe-easy{
+    display: flex;
+    font-weight: 300;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.breathe-easy span{
+    display: inline-block;
+    animation: wave .4s ease both;
+}
+
+.breathe-easy span:nth-child(1) {animation-delay: 0s;}
+.breathe-easy span:nth-child(2) {animation-delay: .06s;}
+.breathe-easy span:nth-child(3) {animation-delay: .12s;}
+.breathe-easy span:nth-child(4) {animation-delay: .18s;}
+.breathe-easy span:nth-child(5) {animation-delay: .24s;}
+.breathe-easy span:nth-child(6) {animation-delay: .30s;}
+.breathe-easy span:nth-child(7) {animation-delay: .36s;}
+.breathe-easy span:nth-child(8) {animation-delay: .42s;}
+.breathe-easy span:nth-child(9) {animation-delay: .48s;}
+.breathe-easy span:nth-child(10) {animation-delay: .54s;}
+.breathe-easy span:nth-child(11) {animation-delay: .60s;}
+.breathe-easy span:nth-child(12) {animation-delay: .66s;}
+.breathe-easy span:nth-child(13) {animation-delay: .72s;}
+
+@keyframes wave {
+    40% {transform: translateY(-5px);}
+}
+
+.orbit-anim {
+    display: flex;
+    position: relative;
+    width: 256;
+    height: 256;
+    justify-content: center;
+    align-items: center;
+    margin: 20px;
+}
+
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(100px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(100px) rotate(-360deg); }
+}
+
+.orbit {
+    display: flex;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    animation: spin 5s linear infinite;
+}
+ 
+.orbit-tree {
+    display: flex;
+    position: absolute;
+    /* filter: drop-shadow(0px 1px 2px #000000); */
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: pulse-scale 4s infinite ease-in-out;
+}
+
+@keyframes pulse-scale {
+    0% { transform:scale(1);}
+    50% { transform:scale(1.15);}   
+    100% { transform:scale(1);}
+}
+
+.orbit-pdf {
+    display: flex;
+    fill: #FF0000;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: orbit 12s linear infinite;
+    animation-delay: 0s;
+}
+.orbit-word {
+    display: flex;
+    fill: #1A5CBD;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: orbit 12s linear infinite;
+    animation-delay: -2.4s;
+}
+.orbit-ppt {
+    display: flex;
+    fill: #ED6C47;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: orbit 12s linear infinite;
+    animation-delay: -4.8s;
+}
+.orbit-rtf {
+    display: flex;
+    fill: #217346;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: orbit 12s linear infinite;
+    animation-delay: -7.2s;
+}
+.orbit-music{
+    display: flex;
+    fill: #80397B;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    animation: orbit 12s linear infinite;
+    animation-delay: -9.6s;
+}
+
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    margin: 0;
+    font-weight: 300;
+    font-size: medium;
+    background-color: #efede9;
+    overflow-x: hidden;
+}
+
+
+
+
+.about-margin > * {
+    margin-left: 4rem;
+    margin-right: 4rem;
+}
+
+.body-content {
+    margin: 20px;
+}
+
+h1 {
+    font-family: "Inter", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-size: larger;
+    color: #2c2b27;
+    text-align: center;
+}
+
+h2 {
+    font-family: "Inter", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-size: large;
+    color: #2c2b27;
+    text-align: center;
+}
+
+section {
+    text-align: left;
+}
+
+footer {
+    font-family: "Inter", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    font-size: small;
+    background-color: #f9f8f6;
+    padding: 1rem;
+    border: 2px, solid, #c6c0b7;
+    border-radius: 10px;
+    width: fit-content;
+    text-align: center;
+}
+.about-margin footer {
+    margin-left: auto;
+    margin-right: auto;
+}
+.comp-footer {
+    font-family: "Inter", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    font-size: small;
+    background-color: #e2dfd9;
+    padding: 1rem;
+    /* border: 2px, solid, #c6c0b7;
+    border-radius: 10px; */
+    position: sticky;
+    bottom: 0;
+}
+
+.card1 {
+    display: flex;
+    background-color: #f9f8f6;
+    padding: 1rem;
+    /* border: 2px solid #dcd8d1; */
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    background-color: #efede9;
+    .card1 {
+        aspect-ratio: 1 / 1;
+    }
+    .card1 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.quote-card {
+    display: flex;
+    background-color: #f9f8f6;
+    text-align: center;
+    justify-content: center;
+    padding: 2rem;
+    border: 2px solid #dcd8d1;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+}
+.quote-card .quote-caption {
+        text-align: center;
+    }
+
+
+.quote-pic {
+    display: block;
+    width: 50%;
+    height: 50%;
+    min-width: 8rem;
+    min-height: 8rem;
+    max-width: 20rem;
+    max-width: 20rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 0px solid #c6c0b7;
+    align-self: center;
+}
+
+.quote-pic img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.white-space {
+    padding: 2rem;
+    background-color: #efede9;
+}
+
+button {
+    /* background-color: #f9f8f6; */
+    padding: 1rem 3rem;
+    backdrop-filter: blur(6px);
+    border: 0px solid transparent; 
+    border-radius: 9999px;
+    /* background-image: url("../images/shpruce-frosted-gradient.webp");
+    background-size: 200% 100%;
+    background-position: 0 100%; */
+    background: linear-gradient(90deg,
+    #934d2e38 0%,
+    #625e592e 33%,
+    #97633a2e 66%,
+    #934d2e38 100%);
+    background-size: 200% auto;
+    animation: sweep 3s linear infinite;
+    transition: background-position 2s ease;
+    transition: transform .1s ease;
+    font-size: 1.25rem;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #2c2b27;
+    box-shadow: 0px 1px 2px;
+}
+
+button:hover {
+    background-position: 100% 100%;
+    transform: translateY(-3px);
+    box-shadow: 0px 2px 4px;
+}
+
+a.button {
+    /* background-color: #f9f8f6; */
+    padding: 1rem 3rem;
+    display: inline-block;
+    backdrop-filter: blur(6px);
+    border: 0px solid transparent; 
+    border-radius: 9999px;
+    /* background-image: url("../images/shpruce-frosted-gradient.webp");
+    background-size: 200% 100%;
+    background-position: 0 100%; */
+    background: linear-gradient(90deg,
+    #934d2e38 0%,
+    #625e592e 33%,
+    #97633a2e 66%,
+    #934d2e38 100%);
+    background-size: 200% auto;
+    animation: sweep 3s linear infinite;
+    transition: background-position .2s ease;
+    /* transition: transform .1s ease; */
+    font-size: 1.25rem;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #2c2b27;
+    box-shadow: 0px 1px 2px;
+    text-decoration: none;
+}
+
+a.button:hover {
+    background-position: 100% 100%;
+    transform: translateY(-3px);
+    box-shadow: 0px 2px 4px;
+    text-decoration: none;
+}
+
+/* @property --pos {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+} */
+
+/* @keyframes sweep {
+  to { --pos: 200%; }
+} */
+@media (max-width: 1400px) {
+    .card-grid {
+        grid-template-columns: repeat(2, 2fr);
+    }
+}
+@media (max-width: 768px) {
+    .quote-card {
+        flex-direction: column;
+        align-items: center;
+    }
+    .quote-pic {
+        flex-direction: column;
+        align-self: center;
+    }
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+    .about-margin > * {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+}
+
+h1 {
+    scroll-margin-top: 12rem;
+}
+
+/* Quill */
+.ql-editor { 
+    font-family: "Inter", system-ui, sans-serif;
+    display: block;
+    min-height: 300px; 
+    padding: 96px;
+    margin: 2rem;
+    background-color: #f9f8f6;
+    width: 816px;
+    min-height: 1056px;
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 960px, #efede9 960px, #efede9 1008px);
+    background-size: 100% 1104px;
+}
+.ql-editor strong {
+    font-weight: 700;
+}
+.ql-toolbar.ql-stroke {
+    color: #2c2b27;
+}
+.ql-toolbar.ql-snow {
+    background-color: #e2dfd9;
+    position: sticky;
+    top: 107px;
+    z-index: 100;
+    border-radius: 10px;
+}
+.ql-toolbar button {
+    border: none; 
+    box-shadow: none;
+}
+.ql-snow.ql-toolbar button.ql-active .ql-stroke {
+    stroke: #934d2e;
+}
+.ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: #934d2e;
+}
+.ql-snow.ql-toolbar button:hover .ql-stroke{
+    stroke: #934d2e;
+}
+.ql-snow.ql-toolbar button:hover .ql-fill{
+    fill: #934d2e;
+}
+.ql-container.ql-snow {
+    border: none;
+}
+
+/* Compose editor */
+.editor-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Cobble pond header */
+/* The scene stays pinned at the top while the page body scrolls up and slides over it */
+.scene-header {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    display: block;
+    height: calc(clamp(260px, 42vw, 560px) + var(--corner));
+    padding: 0;
+    background: #35332c;
+    overflow: hidden;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+/* The body's top corners are rounded with the same 18px radius as the photo fillets. The scene runs
+   18px further down behind the body so the cut-away corners show the river rather than the page. */
+:root { --corner: 18px; }
+#main-content {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * var(--corner));
+    border-radius: var(--corner) var(--corner) 0 0;
+    display: flow-root; /* keeps the photo's negative top margin from dragging this background up over the scene */
+    background-color: #efede9;
+}
+.scene-header canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: blur(1px);
+    transform: scale(1.01);
+    opacity: 0;
+    transition: opacity .8s ease;
+}
+.scene-header canvas.ready {
+    opacity: 1;
+}
+.scene-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 9rem;
+    background: linear-gradient(rgba(10, 12, 10, .55), rgba(10, 12, 10, 0));
+    pointer-events: none;
+    z-index: 1;
+}
+.scene-header nav {
+    position: relative;
+    z-index: 2;
+    padding: 1rem 2rem;
+    font-family: "Inter", system-ui, sans-serif;
+}
+.scene-header nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .25rem clamp(1rem, 4.5vw, 3.25rem); /* space between links now that the | spacers are gone */
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.scene-header nav a:link,
+.scene-header nav a:visited,
+.scene-header nav a:hover {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    color: #ffffff;
+    font-family: "Vividly", "Inter", system-ui, sans-serif;
+    font-weight: 400;
+    /* the "Ethan" heading size, unless that would push the four links onto a second line
+       (the words are about 9em wide together, plus the three gaps and the nav padding) */
+    font-size: min(clamp(2.25rem, 6vw, 3rem), calc((100vw - 2rem - max(3rem, 13.5vw)) / 9));
+    text-decoration: none;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+.scene-header nav a:link,
+.scene-header nav a:visited {
+    /* Inter's baseline sits about 0.36em below the middle of the line box, so the grow
+       is anchored there and the word scales upward without leaving its line */
+    transform-origin: 50% calc(50% + 0.36em);
+    transition: transform .18s ease;
+}
+.scene-header nav a:hover,
+.scene-header nav a:focus-visible {
+    transform: scale(1.15);
+}
+
+.scene-header nav li {
+    display: inline-flex;
+    align-items: center;
+}
+.scene-header .bar {
+    color: #ffffff;
+    font-size: clamp(.56rem, 2.72vw, 1.76rem);
+    font-weight: 300;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+    margin: 0;
+}
+.scene-header nav a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .scene-header canvas,
+    .scene-header nav a:link,
+    .scene-header nav a:visited { transition: none; }
+}
+@media (max-width: 768px) {
+    .scene-header nav { padding: .75rem 1rem; }
+}
+@media (max-width: 360px) {
+    .scene-header nav { padding: .75rem .25rem; }
+    .scene-header .bar { font-size: .44rem; }
+}
+
+/* Profile photo straddling the header and body */
+.header-photo {
+    --photo: clamp(280px, 36vw, 440px);
+    --ring: 20px;
+    --fillet: 18px; /* radius of the curve where the ring meets the body's top edge */
+    --R: calc(var(--photo) / 2 + var(--ring)); /* outer radius of the ring */
+    position: relative;
+    z-index: 101; /* above the header, which keeps z-index 100 from the base header rule */
+    width: var(--photo);
+    height: var(--photo);
+    margin: calc(var(--photo) / -2 - var(--ring)) auto 0;
+    border: var(--ring) solid #efede9;
+    border-radius: 50%;
+    background: #efede9;
+}
+.header-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+/* Fillets, drawn as a tangent-tangent-radius circle: radius --fillet, tangent to the header's bottom
+   edge and to the outside of the ring. For a ring of outer radius R and fillet radius f:
+     --xc = sqrt((R+f)^2 - f^2)   horizontal distance from the photo's centre to the circle's centre
+     --xt = xc * R / (R+f)        horizontal distance to where the circle touches the ring
+     --yt = f * R / (R+f)         height above the edge of that touching point
+   js/photo-fillet.js sets these exactly from the ring's real size; the values here are close fallbacks.
+   Each box runs from the ring tangent point to the edge tangent point and is coloured everywhere outside
+   the circle, which fills only the concave corner between ring, circle and edge. */
+.header-photo {
+    --xc: calc(var(--R) + var(--fillet) - .8px);
+    --xt: calc(var(--R) - .5px);
+    --yt: calc(var(--fillet) * .92);
+}
+.header-photo::before,
+.header-photo::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--R) - var(--ring) - var(--yt));
+    width: calc(var(--xc) - var(--xt));
+    height: var(--yt);
+    pointer-events: none;
+}
+.header-photo::before {
+    left: calc(var(--R) - var(--ring) - var(--xc));
+    background: radial-gradient(circle var(--fillet) at 0 calc(var(--yt) - var(--fillet)), transparent calc(var(--fillet) - .35px), #efede9 calc(var(--fillet) + .35px));
+}
+.header-photo::after {
+    left: calc(var(--R) - var(--ring) + var(--xt));
+    background: radial-gradient(circle var(--fillet) at 100% calc(var(--yt) - var(--fillet)), transparent calc(var(--fillet) - .35px), #efede9 calc(var(--fillet) + .35px));
+}
+/* On the narrowest phones the photo, ring and fillets are wider than the screen; clip the overflow so
+   the page never scrolls sideways */
+.about-margin {
+    overflow-x: clip;
+}
+
+/* ---- Body text section: one centered reading column, spacing from CSS instead of <br>/spacer divs ---- */
+#main-content > .intro,
+#main-content > .prose,
+#main-content > .site-footer {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 1.5rem;
+    max-width: 38rem; /* about 70 characters per line */
+    box-sizing: content-box;
+}
+.intro { /* a <header>, so undo the sticky site-bar styles the base header rule gives it */
+    position: static;
+    display: block;
+    width: auto;
+    z-index: auto;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-align: center;
+    margin-top: 2.5rem;
+    margin-bottom: 3.5rem;
+    word-spacing: normal;
+}
+.intro h1 {
+    margin: 0 0 1rem;
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: -.01em;
+}
+.intro .intro-name {
+    margin: 0;
+    font-family: "Vividly", "Inter", system-ui, sans-serif;
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.1;
+    color: #2c2b27;
+}
+.intro-tagline {
+    margin: .5rem 0 0;
+    font-size: 1rem;
+    color: #625e59;
+}
+.prose h2 {
+    margin: 0 0 1rem;
+    text-align: left;
+    font-size: 1.375rem;
+    font-weight: 400;
+    letter-spacing: -.005em;
+}
+.prose p {
+    margin: 0 0 1.1em;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: #2c2b27;
+}
+.site-footer {
+    display: block;
+    width: auto;
+    margin-top: 4rem;
+    margin-bottom: 0;
+    padding-top: 1.5rem !important;
+    padding-bottom: 2rem !important;
+    border: 0;
+    border-top: 1px solid #dcd8d1;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+    font-size: .875rem;
+    color: #625e59;
+}
+/* the bio is a short blurb, so it centers under the name instead of reading as a left-aligned article */
+.prose { text-align: center; }
+.intro { margin-bottom: 2rem; }
+
+/* ---- County map (New York and Pennsylvania) ---- */
+#main-content > .map-section {
+    margin: 3.5rem auto 0;
+    padding: 0 1.5rem;
+    max-width: 52rem;
+    box-sizing: content-box;
+    text-align: center;
+}
+.map-section h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 400;
+}
+.map-wrap {
+    position: relative;
+    border-radius: 12px;
+    outline: none;
+}
+.map-wrap:focus-visible { box-shadow: 0 0 0 3px #efede9, 0 0 0 5px #934d2e; }
+.county-map { display: block; width: 100%; height: auto; }
+.county-map .county {
+    fill: #e2dfd9;
+    stroke: #f9f8f6;
+    stroke-width: .8;
+    stroke-linejoin: round;
+    transition: fill .15s ease;
+}
+.county-map .county.tt { fill: #d6c7b4; }   /* Clay, lightened */
+.county-map .county.mark { fill: #934d2e; } /* Rust */
+.county-map .county.on { fill: #625e59; stroke: #2c2b27; stroke-width: 1.5; }
+.county-map .county.mark.on { fill: #5a301b; }
+.county-map .state-border { fill: none; stroke: #8a857e; stroke-width: 1.6; pointer-events: none; }
+.county-map .st-label {
+    font-family: "Vividly", "Inter", sans-serif;
+    font-size: 48px;
+    text-anchor: middle;
+    dominant-baseline: central; /* x, y is each state's visual center */
+    fill: #8a857e;
+    letter-spacing: 0;
+    pointer-events: none;
+}
+.map-tip {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 12px));
+    padding: .4rem .7rem;
+    border-radius: 8px;
+    background: #2c2b27;
+    color: #f9f8f6;
+    font-size: .875rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 2;
+}
+.map-tip b { display: block; font-weight: 500; }
+.map-tip span { color: #dcd8d1; font-size: .8rem; }
+.map-tip span:empty { display: none; }
+.map-help { margin: .75rem 0 0; font-size: .875rem; color: #625e59; }
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem 1.5rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+    color: #2c2b27;
+}
+.map-legend li { display: flex; align-items: center; gap: .5rem; }
+.map-legend .key { width: 14px; height: 14px; border-radius: 3px; }
+.key-tt { background: #d6c7b4; }
+.key-mark { background: #934d2e; }
+
+/* ---- Work page scroll story: steps scroll on the left, the map stays pinned on the right ---- */
+#main-content > .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 3rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+    box-sizing: border-box;
+}
+.story-map {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 8vh;
+    height: 84vh;
+    align-self: start;
+}
+.story-map .map-wrap { height: 100%; }
+/* The map runs 28px past its box on every side and fades across that edge, so the soft border
+   straddles the boundary (half outside the map's area, half inside) instead of only eating inward */
+.story-map .county-map {
+    position: absolute;
+    inset: -28px;
+    width: calc(100% + 56px);
+    height: calc(100% + 56px);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent),
+                        linear-gradient(to bottom, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent),
+                        linear-gradient(to bottom, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+            mask-composite: intersect;
+}
+
+.story-steps {
+    grid-column: 1;
+    grid-row: 1;
+    list-style: none;
+    margin: 0;
+    padding: 30vh 0 40vh;
+}
+.step {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    opacity: .35;
+    transition: opacity .4s ease;
+}
+.step.current { opacity: 1; }
+.step-kicker { margin: 0 0 .5rem; font-size: .875rem; color: #625e59; letter-spacing: 0; }
+.step h3 {
+    margin: 0 0 .75rem;
+    text-align: left;
+    font-family: "Vividly", "Inter", sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 400;
+    color: #2c2b27;
+}
+.step p:not(.step-kicker) { margin: 0 0 .9em; font-size: 1.0625rem; line-height: 1.7; color: #2c2b27; }
+.county-map .county.hl { fill: #934d2e; }
+.county-map.focused .county:not(.hl):not(.on) { fill: #e8e5e0; }
+.county-map .county { vector-effect: non-scaling-stroke; }
+.county-map .county.hl.on { fill: #5a301b; }
+@media (max-width: 760px) {
+    /* phones: the map pins to the top half of the screen and the steps scroll underneath it */
+    #main-content > .story { display: block; padding: 0 1rem; }
+    .story-map { top: 0; height: 42vh; z-index: 2; background: #efede9; padding: .5rem 0; }
+    .story-steps { padding: 0 0 20vh; }
+    .step { min-height: 58vh; justify-content: center; } /* fills the space under the pinned map */
+}
+/* flags marking towns; shown for their own stop, all of them on the last stop */
+.county-map .pin { opacity: 0; pointer-events: none; }
+.county-map .pin.show { opacity: 1; }
+.county-map .pin text {
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    fill: #2c2b27;
+    paint-order: stroke;
+    stroke: #efede9;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+.county-map .county.part { fill: #c99a7e; } /* Rust, lightened: partly covered */
+.county-map.focused .county.part:not(.on) { fill: #c99a7e; }
+.step-key { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: .25rem 0 0; padding: 0; list-style: none; font-size: .875rem; color: #625e59; }
+.step-key li { display: flex; align-items: center; gap: .45rem; }
+.step-key .key { width: 14px; height: 14px; border-radius: 3px; }
+.key-full { background: #934d2e; }
+.key-part { background: #c99a7e; }
+
+/* organization logos beside each stop's heading */
+.step-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.step-head h3 { margin-bottom: 0; }
+.step-logo { flex: none; height: 64px; width: auto; max-width: 96px; object-fit: contain; filter: saturate(.85); }
+
+/* town markers: a dot with a ring around it for emphasis */
+.county-map .pin .ring { fill: none; stroke: #2c2b27; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.county-map .pin.pulse .ring { animation: pin-pulse 1.1s ease-out .15s 1; }
+@keyframes pin-pulse { 0% { opacity: .9; transform: scale(.35); } 100% { opacity: 0; transform: scale(2.2); } }
+.county-map .pin .dot { fill: #2c2b27; }
+/* stop changes fade the map rather than panning it */
+.county-map { transition: opacity .22s ease, transform .35s ease; }
+.county-map.swap { opacity: 0; transform: scale(.985); }
+
+/* Steps are a series of states: each step is a tall scroll spacer whose text pins to the same spot
+   (the middle of the screen) and fades in as the map changes, instead of sliding past */
+.story-steps { padding: 0 0 50vh; }
+.step { min-height: 0; height: 100vh; display: block; opacity: 1; }
+.step-body {
+    position: sticky;
+    top: 50vh;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+.step.current .step-body { opacity: 1; }
+@media (max-width: 760px) {
+    .step { height: 90vh; }
+}
+@media (prefers-reduced-motion: reduce) { .step-body { transition: none; } }
+
+/* one-page site: header links jump to sections */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#about, #projects, #contact { scroll-margin-top: 1.5rem; }
+#main-content > .story { margin-top: 2rem; }
+/* room above the first step so the opening (whole two-state) map is its own state you can scroll back to */
+.story-steps { padding-top: 70vh; }
+@media (max-width: 760px) { .story-steps { padding-top: 80vh; } }
+/* the Twin Tiers band uses the original warm-gray highlight rather than light rust */
+.county-map[data-stop="tiers"] .county.part:not(.on),
+.county-map[data-stop="all"] .county.part:not(.on),
+.county-map[data-stop="intro"] .county.part:not(.on) { fill: #d6c7b4; }
+.county-map .county:not(.hl):not(.part) { pointer-events: none; } /* only the current state's shaded counties respond */
+
+/* Every step's heading lands at the same spot: text is pinned by its top edge (not centered),
+   just under the map on phones and a third of the way down on desktop */
+.step-body { top: 35vh; transform: none; }
+.step-end { height: 60vh; }
+@media (max-width: 760px) {
+    .step-body { top: calc(42vh + 1rem); }
+}
+/* the Temple T is a solid block that fills its box, so it sits smaller to match the other marks' visual weight */
+.step-logo-temple { height: 44px; margin: 10px 4px; }
+/* every logo gets the same 72px-wide slot so the headings beside them line up */
+.step-logo { width: 72px; max-width: none; object-fit: contain; }
+.step-logo-temple { width: 72px; margin: 10px 0; }
+
+/* ---- Contact ---- */
+#main-content > .contact {
+    max-width: 38rem;
+    margin: 2rem auto 0;
+    padding: 0 1.5rem;
+    box-sizing: content-box;
+    text-align: center;
+}
+.contact h2 {
+    margin: 0 0 .75rem;
+    font-family: "Vividly", "Inter", sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: #2c2b27;
+}
+.contact p { margin: 0 0 1.25rem; font-size: 1.0625rem; color: #625e59; }
+.contact-email:link,
+.contact-email:visited {
+    display: inline-block;
+    padding: .75rem 1.5rem;
+    border: 1.5px solid #934d2e;
+    border-radius: 999px;
+    color: #934d2e;
+    font-size: 1.125rem;
+    font-weight: 400;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+}
+.contact-email:hover,
+.contact-email:focus-visible {
+    background: #934d2e;
+    color: #f9f8f6;
+}
+.contact-email:focus-visible { outline: 2px solid #5a301b; outline-offset: 3px; }
+
+/* ---- Projects: four blocks in a row, wrapping to two and then one on narrow screens ---- */
+#main-content > .projects {
+    max-width: 60rem;
+    margin: 2.5rem auto 0;
+    padding: 0 1.5rem;
+    box-sizing: content-box;
+}
+.project-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.project {
+    flex: 1 1 12rem;
+    min-height: 9rem;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    border: 1px solid #dcd8d1;
+    border-radius: 12px;
+    background: #f9f8f6;
+    text-align: left;
+}
+.project-name {
+    margin: 0 0 .5rem;
+    font-family: "Vividly", "Inter", sans-serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+    text-align: left;
+    color: #2c2b27;
+}
+.project-name a:link, .project-name a:visited { color: inherit; text-decoration: none; }
+.project-name a:hover, .project-name a:focus-visible { color: #934d2e; text-decoration: underline; text-underline-offset: .15em; }
+.project p { margin: 0; font-size: .95rem; line-height: 1.55; color: #625e59; }
+/* placeholders for projects still to come */
+.project-empty { background: none; border-style: dashed; }
+
+/* section headings (Projects, About) match the CONTACT heading */
+#main-content > .section-heading,
+.projects .section-heading,
+.contact h2 {
+    margin: 0 0 1.25rem;
+    font-family: "Vividly", "Inter", sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: center;
+    color: #2c2b27;
+}
+#main-content > .story-heading { margin: 4rem auto 0; }
+
+/* keyboard focus on a county: the overlay outline draws on top of its neighbours */
+.county-map .county:focus { outline: none; }
+.county-map .county-outline { fill: none; stroke: #2c2b27; stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; }
+.county-map .county-outline.show { opacity: 1; }
+
+/* keyboard focus on a place's text */
+.step-body:focus { outline: none; }
+.step-body:focus-visible { outline: 2px solid #934d2e; outline-offset: 10px; border-radius: 6px; }
+/* project blocks are squares in a grid: four across, then a 2 x 2 grid on narrower screens */
+.project-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.project { aspect-ratio: 1 / 1; min-height: 0; overflow: hidden; padding: clamp(.75rem, 2vw, 1.25rem); }
+.project-name { font-size: clamp(1.15rem, 2.2vw, 1.7rem); }
+.project p { font-size: clamp(.78rem, 1.3vw, .95rem); }
+@media (max-width: 760px) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .project { padding: .7rem; }
+    .project-name { font-size: clamp(1rem, 4.2vw, 1.5rem); margin-bottom: .3rem; }
+    .project p { font-size: clamp(.7rem, 3vw, .95rem); line-height: 1.35; }
+}
+@media (max-width: 360px) { .project p { font-size: .66rem; } .project-name { font-size: 1rem; } }
+@media (max-width: 360px) { .project { padding: .55rem; } .project p { line-height: 1.25; } }
+/* Phones: text scrolling up under the pinned map fades and blurs into it instead of hitting a hard edge */
+@media (max-width: 760px) {
+    .story-map::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: 1.25rem;
+        background: linear-gradient(to bottom, #efede9 0%, rgba(239, 237, 233, .85) 35%, rgba(239, 237, 233, 0) 100%);
+        -webkit-backdrop-filter: blur(3px);
+                backdrop-filter: blur(3px);
+        -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+                mask-image: linear-gradient(to bottom, #000 40%, transparent);
+        pointer-events: none;
+    }
+    .step-body { top: calc(42vh + 1.75rem); } /* start just below the fade */
+}
+/* Vividly's built-in spacing is loose; pull its letters together everywhere it's used */
+.intro .intro-name,
+#main-content > .section-heading,
+.projects .section-heading,
+.contact h2,
+.step h3,
+.project-name,
+.scene-header nav a,
+.county-map .st-label { letter-spacing: -0.045em; }
+
+/* project logos: pixel art shown at whole-number scale with hard pixel edges */
+.project-logo { display: block; margin: -.25rem 0 .35rem -.35rem; }
+.project-logo img { display: block; width: clamp(48px, 5vw, 64px); height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* a project with a logo: the logo grows to fill the space above the name and description */
+.project-art { display: flex; flex-direction: column; }
+.project-art .project-logo { flex: 1 1 auto; min-height: 0; margin: 0 0 .4rem; }   /* the logo takes whatever height the text leaves */
+.project-art .project-logo img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+/* project cards: logo and text centred */
+.project, .project .project-name { text-align: center; }
+.project-art .project-logo img { object-position: center; }
+
+/* a little more breathing room inside the project cards */
+.project { padding: clamp(1rem, 2.2vw, 1.45rem); }
+@media (max-width: 760px) { .project { padding: .9rem; } }
+@media (max-width: 360px) { .project { padding: .7rem; } }
+.project p { font-size: clamp(.78rem, 1.2vw, .9rem); }
+@media (max-width: 760px) { .project p { font-size: clamp(.7rem, 3vw, .95rem); } }
+@media (max-width: 360px) { .project p { font-size: .66rem; } }
+/* the chair at about three quarters of the space it's given */
+.project-art .project-logo { display: flex; align-items: center; justify-content: center; }
+.project-art .project-logo img { width: auto; height: 75%; max-width: 75%; object-fit: contain; }
+
+/* ---- Simple project page (succseat.html) ---- */
+.project-page-body { background: #efede9; }
+.project-page { max-width: 34rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; text-align: center; }
+.back-link:link, .back-link:visited { display: inline-block; margin-bottom: 2.5rem; font-size: .9rem; color: #625e59; text-decoration: none; }
+.back-link:hover, .back-link:focus-visible { color: #934d2e; text-decoration: underline; }
+.project-page-logo img { display: block; margin: 0 auto 1.5rem; height: clamp(120px, 26vw, 170px); width: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.project-page h1 { margin: 0 0 .5rem; font-family: "Vividly", "Inter", sans-serif; font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 400; letter-spacing: -0.045em; color: #2c2b27; }
+.project-page-lede { margin: 0 0 2rem; font-size: 1.1rem; color: #625e59; }
+.project-page h1 + .project-actions { margin-top: 1.75rem; } /* same gap the description line used to give */
+
+/* Clock card: the clock face sized like the other cards' logos */
+.project-clock .project-logo { display: flex; align-items: center; justify-content: center; }
+.project-clock .project-logo svg { height: 82%; width: auto; max-width: 82%; }
+.project-clock .clock-nums text { fill: #1D1D1B; font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 400; text-anchor: middle; dominant-baseline: central; font-variant-numeric: proportional-nums; }
+.project-clock .clock-nums .two { letter-spacing: -.05em; }
+
+/* About story: a little more room between the place descriptions and the map
+   (beside it on wide screens, under it on phones) */
+#main-content > .story { column-gap: 4.5rem; }
+@media (max-width: 760px) { .step-body { top: calc(42vh + 2.5rem); } }
+
+/* Back to top: Bootstrap's arrow-up-circle-fill in Rust, pinned bottom right. The icon is the whole
+   button; a light disc behind it fills the cut-out arrow so the page doesn't show through.
+   The button is hidden (and out of the tab order)
+   near the top of the page, fades in once the reader has scrolled half a screen. */
+.to-top:link, .to-top:visited {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #f9f8f6 52%, transparent 55%); /* only under the arrow, well inside the 38px icon */
+    color: #934d2e;
+    filter: drop-shadow(0 2px 4px rgba(44, 43, 39, .25));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease, color .2s ease, visibility 0s linear .2s;
+}
+.to-top svg { display: block; }
+.to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .2s ease, color .2s ease; }
+.to-top:hover, .to-top:focus-visible { color: #5a301b; }
+.to-top:focus-visible { outline: 2px solid #5a301b; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .to-top:link, .to-top:visited, .to-top.show { transition: none; transform: none; } }
+/* Windows high contrast: the icon takes the system link colour and the page colour shows through the arrow */
+@media (forced-colors: active) { .to-top:link, .to-top:visited { background: none; color: LinkText; } }
+.project-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.action-btn, .action-btn:link, .action-btn:visited {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    padding: .6rem 1.25rem; border: 1.5px solid #934d2e; border-radius: 999px;
+    background: transparent; color: #934d2e; font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+.action-btn:hover, .action-btn:focus-visible { background: #934d2e; color: #f9f8f6; }
+.action-primary, .action-primary:link, .action-primary:visited { background: #934d2e; color: #f9f8f6; }
+.action-primary:hover, .action-primary:focus-visible { background: #5a301b; border-color: #5a301b; color: #f9f8f6; }
+.action-btn:focus-visible { outline: 2px solid #5a301b; outline-offset: 3px; }
+.project-note { margin: 1.25rem 0 0; font-size: .875rem; color: #625e59; }
+.demo-warning {
+    max-width: min(28rem, calc(100% - 2rem)); padding: 1.5rem 1.5rem 1.25rem;
+    border: 1px solid #dcd8d1; border-radius: 12px; background: #f9f8f6; color: #2c2b27; text-align: left;
+}
+.demo-warning::backdrop { background: rgba(44, 43, 39, .45); }
+.demo-warning h2 { margin: 0 0 .5rem; font-family: "Vividly", "Inter", sans-serif; font-size: 1.6rem; font-weight: 400; letter-spacing: -0.045em; text-align: left; }
+.demo-warning p { margin: 0 0 1.25rem; font-size: 1rem; line-height: 1.6; }
+.demo-warning-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+.demo-warning .action-btn, .demo-warning .action-btn:hover { box-shadow: none; }
+.demo-warning, .demo-warning h2 { text-align: center; }
+.demo-warning-actions { justify-content: center; }
+.demo-warning .action-btn, .demo-warning .action-btn:hover { transform: none; animation: none; }
+
+/* ---- Shpruce card: app tree logo + the app's letter wave ---- */
+.project-shpruce .project-logo { display: flex; align-items: center; justify-content: center; }
+.project-shpruce .project-logo svg { height: 75%; max-width: 75%; width: auto; }
+.wave-word { display: inline-block; white-space: nowrap; }
+.wave-word > span { display: inline-block; }
+.wave-word .wave-bang { opacity: 0; margin-right: -0.35em; } /* hidden "!" that pops in at the end, without shifting the centered name */
+@keyframes letter-wave { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-0.18em); } }
+@keyframes bang-wave { 0%, 100% { transform: translateY(0); opacity: 0; } 45% { transform: translateY(-0.18em); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+    .shpruce-lockup .wave-word:hover > span { animation: letter-wave .32s ease calc(var(--i) * 55ms) 1 both; }
+    .shpruce-lockup .wave-word:hover .wave-bang { animation-name: bang-wave; }
+}
+/* Shpruce lockup: icon + Inter bold name side by side, as in the app header */
+.project-shpruce .shpruce-lockup {
+    flex: 1 1 auto; min-height: 0; margin: 0 0 .4rem;
+    display: flex; align-items: center; justify-content: center; gap: .3em;
+    font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em;
+    font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+}
+.project-shpruce .shpruce-lockup svg { height: 1.3em; width: auto; flex: none; }
+/* Shpruce's logo is a wordmark, so it gets fixed side padding inside the card
+   and sizes itself to the width that leaves (about 5.4em wide including the hover "!").
+   Card padding and blurb text stay the same as every other card. */
+.project-shpruce { container-type: inline-size; }
+.project-shpruce .shpruce-lockup {
+    padding-inline: 1rem; margin-bottom: .4rem;
+    font-size: calc((100cqw - 2rem) / 5.4 * .85);
+}
+.project-shpruce .shpruce-lockup { color: #2c2b27; cursor: default; }
+/* keep project headings on one line across cards: every blurb reserves the same height,
+   so the logo above absorbs the difference */
+.project-art p { min-height: 3lh; }
+@media (max-width: 850px) { .project-art p { min-height: 4lh; } }
+/* the opening map (before any place) spans both columns, centred on the page */
+.story-map.wide { grid-column: 1 / -1; }
+.story-steps { position: relative; z-index: 1; }
+/* the project name sits at the centre of the square: logo fills the half above, blurb hangs from the half below.
+   If a blurb needs more than half on a small card, its row grows and the name rises just enough. */
+.project-art { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr); }
+.project-art .project-logo { margin: 0 0 .4rem; }
+.project-art .project-name { margin: 0; }
+.project-art p { align-self: start; margin-top: .4rem; }
+/* the project name sits at the centre of the square: the logo fills the half above it,
+   the blurb hangs from the top of the half below it */
+.project-art .project-logo,
+.project-art .shpruce-lockup { flex: 1 1 0; min-height: 0; margin-bottom: 0; }
+.project-art p { flex: 1 1 0; min-height: 0; margin-top: .35rem; }
+.project-art .project-name { margin-top: .35rem; margin-bottom: 0; }
+.project-art .project-name { margin-top: 0; }
+.project-art .project-logo,
+.project-art .shpruce-lockup { margin-bottom: .35rem; }
+/* bigger project squares on large screens (same width as the About story), and the
+   pixel-art logos fill more of the space above the name */
+#main-content > .projects { max-width: 72rem; }
+.project-art .project-logo img { height: 92%; max-width: 92%; }
+/* Fillets, drawn crisply: each pseudo-element is the fillet circle itself (radius --fillet, tangent
+   to the body's top edge and to the ring), and a solid box-shadow around it supplies the off-white.
+   clip-path keeps only the corner between the two tangent points, running 1px past the body edge and
+   into the ring (both the same colour) so no seam can show. A rounded border is drawn as a vector
+   edge, so the curve stays sharp at any size, unlike the gradient it replaces. */
+.header-photo::before,
+.header-photo::after {
+    top: calc(var(--R) - var(--ring) - 2 * var(--fillet) + var(--snap, 0px));
+    width: calc(2 * var(--fillet));
+    height: calc(2 * var(--fillet));
+    border-radius: 50%;
+    background: none;
+    box-shadow: 0 0 0 calc(2 * var(--fillet)) #efede9;
+}
+.header-photo::before {
+    left: calc(var(--R) - var(--ring) - var(--xc) - var(--fillet));
+    clip-path: inset(calc(2 * var(--fillet) - var(--yt)) calc(var(--fillet) - var(--xc) + var(--xt) - 1px) -1px var(--fillet));
+}
+.header-photo::after {
+    left: calc(var(--R) - var(--ring) + var(--xc) - var(--fillet));
+    clip-path: inset(calc(2 * var(--fillet) - var(--yt)) var(--fillet) -1px calc(var(--fillet) - var(--xc) + var(--xt) - 1px));
+}
+/* Contact now sits between Projects and About: same gap above it as above About */
+#main-content > .contact { margin-top: 4rem; }
+/* every logo 48px tall (Temple included); the slot is as wide as the widest (Commonwealth, ~57px)
+   so the headings beside them still line up */
+.step-logo, .step-logo-temple { height: 48px; width: 58px; margin: 0; object-fit: contain; object-position: center; }
