@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A big, plain clock inspired by two of the greats: Dietrich Lubs and Dieter Rams of Braun.">
+    <title>Clock — Ethan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* A display clock for the front of a room.
+           Digits are Inter with tabular figures so they never shift as they change.
+           The controls fade away after a few seconds of no mouse or keyboard use. */
+        /* Braun palette, after Dietrich Lubs' clocks for Dieter Rams: warm off-white face, near-black
+           numerals, grey for secondary text, and Braun signal yellow used sparingly, like the second
+           hand. Black on yellow and yellow on black are both 9:1; yellow never sits on the light face as text. */
+        :root { --bg: #EDECE7; --ink: #1D1D1B; --muted: #686761; --line: #C9C7C0; --accent: #F2B400; --sec: #686761; --dial: #FAF9F5; --rim: #A3A29C; --bezel: #1D1D1B; --drop: .3; --key: #F4F3EE; }
+        .clock-page.dark { --bg: #1D1D1B; --ink: #EDECE7; --muted: #A3A29C; --line: #3A3A37; --accent: #F2B400; --sec: #F2B400; --dial: #111110; --rim: #4A4A46; --bezel: #000000; --drop: .7; --key: #E6DECB; }
+        html, body.clock-page { height: 100%; }
+        body.clock-page {
+            margin: 0; background: var(--bg); color: var(--ink);
+            font-family: "Inter", system-ui, sans-serif;
+            display: grid; grid-template-rows: 1fr auto auto; overflow: hidden;
+            transition: background-color .3s ease, color .3s ease;
+        }
+        .face {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 0; padding: 2vh 4vw; text-align: center;
+        }
+        .time {
+            margin: 0; font-weight: 350; line-height: .95; letter-spacing: -.035em;
+            font-variant-numeric: tabular-nums; white-space: nowrap;
+            font-size: min(30vw, 52vh);
+        }
+        .time.with-seconds { font-size: min(15.5vw, 40vh); }
+        .time .sec { color: var(--sec); }
+        /* Analog face after the Braun AW10 (Dietrich Lubs, 1989): plain dial, minute track, numerals,
+           baton hands, yellow second hand. Drawn in js/below as SVG so it stays sharp at any size. */
+        .dial { display: none; width: min(64vh, 86vw); height: auto; }
+        .analog .dial { display: block; }
+        .dial-only .time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        /* both: a smaller dial with the digital time under it */
+        .both .dial { width: min(44vh, 80vw); }
+        .both .time { margin-top: 2.5vh; font-size: min(13vw, 15vh); }
+        .both .time.with-seconds { font-size: min(10vw, 13vh); }
+        .dial .face-disc { fill: var(--dial); stroke: var(--rim); stroke-width: 3; }
+        .dial .bezel { fill: none; stroke: var(--bezel); stroke-width: 6; }
+        .dial .tick { stroke: var(--ink); stroke-linecap: butt; }
+        .dial .num { fill: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 400; text-anchor: middle; dominant-baseline: central; font-variant-numeric: proportional-nums; }
+        .dial .num.two { letter-spacing: -.05em; } /* 10, 11, 12 set tighter */
+        .dial .hand { fill: var(--ink); }
+        /* the maker line, like "Made in Germany" either side of the 6 on the AW10 */
+        .dial .maker { fill: var(--muted); font-family: "Inter", system-ui, sans-serif; font-size: 6px; font-weight: 400; letter-spacing: .04em; } /* sized so "Made by" runs from the minute after the 7 (34) to the minute after the 6 (31) */
+        .dial .sec-hand { stroke: #F2B400; stroke-width: 1.4; stroke-linecap: round; }
+        .dial .sec-cap { fill: #F2B400; }
+        .time .ampm { font-size: .22em; font-weight: 400; letter-spacing: 0; margin-left: .15em; vertical-align: .9em; color: var(--muted); }
+
+        /* controls */
+        .clock-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1rem;
+            padding: .9rem 1rem .7rem;
+            border-bottom: 1px solid var(--line); font-size: .95rem; /* one line, between the keys and the footer */
+        }
+        .toggle {
+            min-height: 44px; padding: .4rem 1rem; border: 1.5px solid var(--ink); border-radius: 999px;
+            background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+            box-shadow: none; animation: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none; /* undo the site's decorative button style */
+        }
+        .toggle:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); transform: none; box-shadow: none; }
+        .toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1D1D1B; }
+        .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        /* Controls: four round keys in a row with their names underneath, after Braun's push keys.
+           Beige keys switch something on and off; the orange key (Full screen) does one thing when
+           pressed. An up key floats on a soft shadow; a key that is on sinks, its shadow moving
+           inside the top edge. */
+        .keys { display: flex; align-items: flex-start; gap: .5rem; padding-bottom: 3px; }
+        .keys .face-pick { display: flex; gap: .5rem; }
+        .key {
+            display: flex; flex-direction: column; align-items: center; gap: .4rem;
+            min-width: 58px; min-height: 44px; margin: 0; padding: .15rem .2rem; border: 0; border-radius: 8px;
+            background: none; color: var(--muted); font: inherit; font-size: .8rem; line-height: 1.2; cursor: pointer;
+            box-shadow: none; animation: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+        }
+        .key:hover { background: none; transform: none; box-shadow: none; }
+        .key .lab { white-space: nowrap; }
+        .key .dot {
+            flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--key);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, var(--drop));
+            transition: transform .08s ease, box-shadow .08s ease;
+        }
+        .key.orange .dot { background: #F2B400; } /* Braun signal yellow, the same as the second hand */
+        .key[aria-pressed="true"] .dot,
+        .key:active .dot {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, .3);
+        }
+        /* dark mode: a shadow under an up key barely shows on the near-black bar, so a key that is
+           down also dims to a deeper beige with a stronger inner shadow */
+        .dark .key[aria-pressed="true"] .dot { background: #C8BDA5; box-shadow: inset 0 2.5px 4px rgba(0, 0, 0, .5); }
+        .dark .key.orange[aria-pressed="true"] .dot { background: #D19C00; }
+        @media (prefers-reduced-motion: reduce) { .key .dot { transition: none; } }
+        .key:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        /* the same "© Ethan" footer as the other pages, recoloured for dark mode and tucked under the controls */
+        .clock-page .clock-footer { margin: 0; padding: .7rem 1rem calc(.9rem + env(safe-area-inset-bottom)) !important; border: 0; color: var(--ink); font-weight: 500; transition: opacity .4s ease; }
+        /* ink text with a thick signal-yellow underline */
+        .clock-footer a:link, .clock-footer a:visited { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: .12em; text-underline-offset: .22em; }
+        .clock-footer a:hover, .clock-footer a:focus-visible { text-decoration-thickness: .2em; }
+        @media (prefers-reduced-motion: reduce) { body.clock-page, .clock-bar, .clock-footer { transition: none; } }
+        @media (max-width: 600px) { .clock-bar { gap: .5rem; } }
+    </style>
+</head>
+<body class="clock-page">
+    <main class="face" id="clock">
+        <h1 class="sr-only">Clock</h1>
+        <!-- role="timer" keeps screen readers from announcing every tick -->
+        <svg class="dial" id="dial" viewBox="-4 -4 208 208" aria-hidden="true" focusable="false">
+            <!-- black outer bezel, twice as thick as the grey ring inside it (6 to 3) -->
+            <circle class="bezel" cx="100" cy="100" r="100.5"/>
+            <circle class="face-disc" cx="100" cy="100" r="96"/>
+            <g id="marks"></g>
+            <!-- "Made by" / "Ethan" curved just inside the minute marks: "Made by" ends at the minute mark
+                 just past the 6 (31 min) and "Ethan" begins at the one just before it (29 min) -->
+            <defs>
+                <path id="arcMade" d="M35.96 153.74 A83.6 83.6 0 0 0 91.26 183.14"/>
+                <path id="arcEthan" d="M108.74 183.14 A83.6 83.6 0 0 0 164.04 153.74"/>
+            </defs>
+            <text class="maker"><textPath href="#arcMade" startOffset="100%" text-anchor="end">Made by</textPath></text>
+            <text class="maker"><textPath href="#arcEthan" startOffset="0" text-anchor="start">Ethan</textPath></text>
+            <rect class="hand" id="hHand" x="97" y="42.8" width="6" height="57.2" rx="1"/><!-- as long as it can be while clearing every fitted number by 1.5; the wide 10 sets the limit --><!-- tip stops just short of the numerals (centred at radius 69) -->
+            <rect class="hand" id="mHand" x="98.1" y="11.5" width="3.8" height="88.5" rx="1"/><!-- tip covers about half of each minute mark -->
+            <circle class="hand" cx="100" cy="100" r="5"/>
+            <g id="sHand">
+                <!-- AW10-style second hand: fine shaft, short heavy counterweight tail, large disc over the centre -->
+                <line class="sec-hand" x1="100" y1="100" x2="100" y2="10"/>
+                <rect class="sec-cap" x="97" y="100" width="6" height="16" rx="3"/><!-- rx = half the width: the end is a half circle -->
+                <circle class="sec-cap" cx="100" cy="100" r="6.8"/>
+                <circle cx="100" cy="100" r="2" fill="#B88A00"/><!-- the rivet: a darker yellow dot at the centre -->
+            </g>
+        </svg>
+        <p class="time" id="time" role="timer" aria-label="Current time">--:--</p>
+    </main>
+    <div class="clock-bar" id="bar" role="group" aria-label="Clock settings">
+        <div class="keys">
+            <!-- Analog and Digital toggle on their own; both down shows both faces -->
+            <div class="face-pick" role="group" aria-label="Clock face">
+                <button type="button" class="key" id="anaBtn" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span class="lab">Analog</span></button>
+                <button type="button" class="key" id="digBtn" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="lab">Digital</span></button>
+            </div>
+            <button type="button" class="key" id="darkBtn" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="lab">Dark</span></button>
+            <button type="button" class="key orange" id="fsBtn" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="lab" id="fsLab">Full screen</span></button>
+        </div>
+    </div>
+    <footer class="site-footer clock-footer"><a href="index.html">Ethan</a></footer>
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const body = document.body, timeEl = $('time');
+
+        /* settings: every visit starts light, analog only. Nothing is remembered between visits;
+           settings saved by earlier versions of this page are cleared. */
+        let s = { dark: false, face: 'analog' };
+        try { localStorage.removeItem('ethan-clock'); } catch (e) {}
+        const save = () => {};
+
+        const two = n => String(n).padStart(2, '0');
+        /* dial marks: 60 minute ticks (longer and heavier at the hours) and the numerals 1-12 */
+        (() => {
+            const g = $('marks'), NS = 'http://www.w3.org/2000/svg';
+            for (let i = 0; i < 60; i++) {
+                const hour = i % 5 === 0, l = document.createElementNS(NS, 'line');
+                l.setAttribute('class', 'tick'); l.setAttribute('x1', 100); l.setAttribute('x2', 100);
+                /* one fine stroke for every mark; minute marks 4.89 long, hour marks 3 times that (1 : 3) */
+                const minLen = 11 / 2.25;
+                l.setAttribute('y1', 9); l.setAttribute('y2', 9 + (hour ? minLen * 3 : minLen));
+                l.setAttribute('stroke-width', .6);
+                l.setAttribute('transform', `rotate(${i * 6} 100 100)`); g.appendChild(l);
+            }
+            for (let n = 1; n <= 12; n++) {
+                const a = n * Math.PI / 6, tx = document.createElementNS(NS, 'text');
+                tx.setAttribute('class', n > 9 ? 'num two' : 'num'); tx.setAttribute('x', (100 + 66.8 * Math.sin(a)).toFixed(2)); tx.setAttribute('y', (100 - 66.8 * Math.cos(a)).toFixed(2)); /* just inside the hour marks, which end at radius 76 */
+                tx.textContent = n; g.appendChild(tx);
+            }
+            /* Optical fit: one radius can't suit every number (a wide 10 on a diagonal reaches its mark
+               long before the 12 or 6 do), so each number is slid along its own line from the centre
+               until its nearest ink edge sits GAP from the inner end of its hour mark. Ink outlines are
+               measured from the page's own Inter once it has loaded; until then the 66.8 radius stands. */
+            const GAP = 1.8, TICK_IN = 100 - 9 - (11 / 2.25) * 3;
+            const fitNumbers = () => {
+                const c = document.createElement('canvas').getContext('2d');
+                if (!c) return;
+                const nums = [...g.querySelectorAll('text.num')];
+                nums.forEach((tx, i) => {
+                    const n = i + 1, a = n * Math.PI / 6, sin = Math.sin(a), cos = Math.cos(a);
+                    c.font = '400 150px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                    if ('letterSpacing' in c) c.letterSpacing = n > 9 ? '-7.5px' : '0px'; /* the 10-12 tightening, at 10x */
+                    const m = c.measureText(String(n));
+                    const k = { l: -m.actualBoundingBoxLeft / 10, r: m.actualBoundingBoxRight / 10, t: -m.actualBoundingBoxAscent / 10, b: m.actualBoundingBoxDescent / 10 };
+                    const tx0 = 100 + TICK_IN * sin, ty0 = 100 - TICK_IN * cos;
+                    /* gap between the mark's inner end and the number's ink, centred at radius R (negative = overlapping) */
+                    const gapAt = R => {
+                        const cx = 100 + R * sin, cy = 100 - R * cos;
+                        const dx = Math.max(cx + k.l - tx0, 0, tx0 - (cx + k.r)), dy = Math.max(cy + k.t - ty0, 0, ty0 - (cy + k.b));
+                        if (dx || dy) return Math.hypot(dx, dy);
+                        return -Math.min(tx0 - (cx + k.l), (cx + k.r) - tx0, ty0 - (cy + k.t), (cy + k.b) - ty0);
+                    };
+                    let lo = 40, hi = TICK_IN + 6;
+                    for (let j = 0; j < 40; j++) { const mid = (lo + hi) / 2; if (gapAt(mid) > GAP) lo = mid; else hi = mid; }
+                    tx.setAttribute('x', (100 + lo * sin).toFixed(2)); tx.setAttribute('y', (100 - lo * cos).toFixed(2));
+                });
+            };
+            if (document.fonts && document.fonts.load) document.fonts.load('400 15px Inter').then(fitNumbers, () => {});
+        })();
+        function render() {
+            const d = new Date();
+            let h = d.getHours(), ampm = '';
+            /* 12-hour time with AM/PM */
+            ampm = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12;
+            const hh = String(h);
+            /* built from text nodes, never markup */
+            timeEl.textContent = '';
+            timeEl.append(hh + ':' + two(d.getMinutes()));
+            /* seconds always show */
+            { const sp = document.createElement('span'); sp.className = 'sec'; sp.textContent = ':' + two(d.getSeconds()); timeEl.append(sp); }
+            if (ampm) { const sp = document.createElement('span'); sp.className = 'ampm'; sp.textContent = ampm; timeEl.append(sp); }
+            timeEl.classList.add('with-seconds');
+            timeEl.setAttribute('aria-label', 'Current time ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }));
+            /* analog hands: the second hand ticks once a second, the others sweep with it */
+            const sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
+            $('hHand').setAttribute('transform', `rotate(${hr * 30} 100 100)`);
+            $('mHand').setAttribute('transform', `rotate(${min * 6} 100 100)`);
+            $('sHand').setAttribute('transform', `rotate(${sec * 6} 100 100)`);
+        }
+        /* tick on the second boundary so the display never drifts */
+        (function tick() { render(); setTimeout(tick, 1000 - (Date.now() % 1000) + 5); })();
+
+        function apply() {
+            $('darkBtn').setAttribute('aria-pressed', s.dark);
+            $('anaBtn').setAttribute('aria-pressed', s.face !== 'digital');
+            $('digBtn').setAttribute('aria-pressed', s.face !== 'analog');
+            body.classList.toggle('analog', s.face !== 'digital');   /* dial showing */
+            body.classList.toggle('dial-only', s.face === 'analog');
+            body.classList.toggle('both', s.face === 'both');
+            body.classList.toggle('dark', s.dark);
+            render();
+        }
+        /* face: two buttons, one always selected */
+        /* each key toggles its face; one always stays on, so pressing the only lit key does nothing */
+        const toggleFace = which => {
+            let ana = s.face !== 'digital', dig = s.face !== 'analog';
+            if (which === 'ana') { if (ana && !dig) return; ana = !ana; } else { if (dig && !ana) return; dig = !dig; }
+            s.face = ana && dig ? 'both' : ana ? 'analog' : 'digital'; save(); apply();
+        };
+        $('anaBtn').addEventListener('click', () => toggleFace('ana'));
+        $('digBtn').addEventListener('click', () => toggleFace('dig'));
+        for (const [id, k] of [['darkBtn', 'dark']])
+            $(id).addEventListener('click', () => { s[k] = !s[k]; save(); apply(); });
+        apply();
+
+        /* full screen, where the browser allows it */
+        const fsBtn = $('fsBtn');
+        if (!document.documentElement.requestFullscreen) fsBtn.hidden = true;
+        fsBtn.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await document.documentElement.requestFullscreen();
+            } catch (e) { $('fsLab').textContent = 'Unavailable here'; }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            fsBtn.setAttribute('aria-pressed', !!document.fullscreenElement); /* the key stays down while the clock is full screen */
+        });
+
+        /* keep the screen awake while the clock is showing, where the browser allows it */
+        let lock = null;
+        const wake = async () => { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+        document.addEventListener('visibilitychange', wake);
+        wake();
+
+    })();
+    </script>
+</body>
+</html>

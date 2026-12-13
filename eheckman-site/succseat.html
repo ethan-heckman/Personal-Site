@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Succseat, a seat assignment tool for the CU testing center, by Ethan.">
+    <title>Succseat — Ethan</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="project-page-body">
+    <main class="project-page" id="main-content">
+        <picture class="project-page-logo">
+            <source srcset="images/projects/succseat-still.png" media="(prefers-reduced-motion: reduce)">
+            <img src="images/projects/succseat-spin.webp" alt="">
+        </picture>
+        <h1>Succseat</h1>
+        <div class="project-actions">
+            <a class="action-btn action-primary" href="succseat/CU_SuccSeat.html" download="CU_SuccSeat.html">Download Succseat</a>
+            <a class="action-btn" id="demoLink" href="succseat/CU_SuccSeat.html">Open the hosted demo</a>
+        </div>
+        <p class="project-note">One HTML file. It runs in the browser and reads files on your own computer.</p>
+        <footer class="site-footer">&copy; <a href="index.html">Ethan</a></footer>
+    </main>
+
+    <!-- Shown before leaving for the hosted copy -->
+    <dialog class="demo-warning" id="demoWarning" aria-labelledby="demoWarningTitle" aria-describedby="demoWarningText">
+        <h2 id="demoWarningTitle">Demonstration only</h2>
+        <p id="demoWarningText">The hosted copy of Succseat is for demonstration purposes only. Use the "Try it with sample students" button to see how it works, and don't load real student information into it.</p>
+        <div class="demo-warning-actions">
+            <button type="button" class="action-btn" id="demoCancel">Stay here</button>
+            <a class="action-btn action-primary" id="demoContinue" href="succseat/CU_SuccSeat.html">Continue to the demo</a>
+        </div>
+    </dialog>
+    <script>
+    (() => {
+        const link = document.getElementById('demoLink'), dlg = document.getElementById('demoWarning');
+        if (!dlg.showModal) return; /* very old browsers: the link just goes straight to the demo */
+        link.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); document.getElementById('demoContinue').focus(); });
+        document.getElementById('demoCancel').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); /* click outside to dismiss */
+        dlg.addEventListener('close', () => link.focus());
+    })();
+    </script>
+</body>
+</html>
