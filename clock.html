@@ -69,8 +69,8 @@
         .toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1D1D1B; }
         .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         /* Controls: four round keys in a row with their names underneath, after Braun's push keys.
-           Beige keys switch something on and off; the orange key (Full screen) does one thing when
-           pressed. An up key floats on a soft shadow; a key that is on sinks, its shadow moving
+           Beige keys switch something on and off; the yellow key at the end (Full screen) does one
+           thing when pressed. Phones and touch tablets have no Full screen key, so Dark is the yellow one. An up key floats on a soft shadow; a key that is on sinks, its shadow moving
            inside the top edge. */
         .keys { display: flex; align-items: flex-start; gap: .5rem; padding-bottom: 3px; }
         .keys .face-pick { display: flex; gap: .5rem; }
@@ -87,6 +87,7 @@
             box-shadow: 0 3px 5px rgba(0, 0, 0, var(--drop));
             transition: transform .08s ease, box-shadow .08s ease;
         }
+        .key[hidden] { display: none; } /* the key's display: flex would otherwise override hidden */
         .key.orange .dot { background: #F2B400; } /* Braun signal yellow, the same as the second hand */
         .key[aria-pressed="true"] .dot,
         .key:active .dot {
@@ -106,6 +107,37 @@
         .clock-footer a:hover, .clock-footer a:focus-visible { text-decoration-thickness: .2em; }
         @media (prefers-reduced-motion: reduce) { body.clock-page, .clock-bar, .clock-footer { transition: none; } }
         @media (max-width: 600px) { .clock-bar { gap: .5rem; } }
+
+        /* Phones and touch tablets: much bigger keys, and the clock as big as the screen allows.
+           The face measures the space it's given (container units), so each face is sized to fill it.
+           Held upright, the keys stay along the bottom; turned sideways, they stack in a column down the
+           right side beside the clock, and the grey line and footer stay across the bottom. */
+        @media (hover: none) and (pointer: coarse) {
+            .key { min-width: 76px; gap: .55rem; font-size: 1rem; padding: .2rem .25rem; }
+            .key .dot { width: 52px; height: 52px; box-shadow: 0 4px 7px rgba(0, 0, 0, var(--drop)); }
+            .key[aria-pressed="true"] .dot, .key:active .dot { transform: translateY(3px); box-shadow: inset 0 3px 4px rgba(0, 0, 0, .3); }
+            .dark .key[aria-pressed="true"] .dot { box-shadow: inset 0 3.5px 5px rgba(0, 0, 0, .5); }
+            .keys, .keys .face-pick { gap: 1rem; }
+            .face { container-type: size; padding: 2vh 3vw; }
+            .dial { width: min(96cqw, 96cqh); }
+            .time.with-seconds { font-size: min(24cqw, 45cqh); } /* the time with seconds and AM/PM is about 3.9em wide */
+            .both .dial { width: min(92cqw, 66cqh); }
+            .both .time, .both .time.with-seconds { margin-top: 2cqh; font-size: min(15cqw, 13cqh); }
+        }
+        @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+            body.clock-page { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; }
+            /* the clock spans the whole width and keeps the key column's width clear on both sides, so it
+               sits in the centre of the screen rather than the centre of what's left of the keys */
+            .face { grid-column: 1 / -1; grid-row: 1; --side: calc(76px + 2.5rem + max(env(safe-area-inset-left), env(safe-area-inset-right))); padding: 2vh var(--side) 1vh; }
+            .clock-bar { grid-column: 2; grid-row: 1; align-self: center; border-bottom: 0; padding: .5rem max(1.25rem, env(safe-area-inset-right)) .5rem 1.25rem; }
+            /* the keys stack in a column down the right side */
+            .keys, .keys .face-pick { flex-direction: column; align-items: center; gap: .6rem; }
+            /* the grey line and footer stay across the bottom, under both the clock and the keys */
+            .clock-page .clock-footer { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); padding-top: .5rem !important; padding-bottom: calc(.6rem + env(safe-area-inset-bottom)) !important; }
+            /* both faces: the dial over the digital time, as when upright, sized to share the height */
+            .both .dial { width: min(60cqw, 68cqh); }
+            .both .time, .both .time.with-seconds { margin-top: 2cqh; font-size: min(12cqw, 19cqh); }
+        }
     </style>
 </head>
 <body class="clock-page">
@@ -257,7 +289,13 @@
 
         /* full screen, where the browser allows it */
         const fsBtn = $('fsBtn');
-        if (!document.documentElement.requestFullscreen) fsBtn.hidden = true;
+        /* phones and touch tablets don't get Full screen (iPhone can't do it at all, and on a phone the
+           browser's own full-screen view does the job); Dark becomes the yellow key at the end instead */
+        const touchDevice = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
+        if (touchDevice || !document.documentElement.requestFullscreen) {
+            fsBtn.hidden = true;
+            $('darkBtn').classList.add('orange');
+        }
         fsBtn.addEventListener('click', async () => {
             try {
                 if (document.fullscreenElement) await document.exitFullscreen();

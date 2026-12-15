@@ -1440,7 +1440,7 @@ html { scroll-behavior: smooth; }
 /* Phones: no 3D water scene. Instead a side view of the water (js/side-water.js) is drawn over a dark
    grey sky, the average colour of the 3D scene, with white nav links (10.9:1 contrast). */
 @media (max-width: 760px) {
-    .scene-header { background: #3f3d37; }
+    .scene-header { background: transparent; } /* the grey sky (#3f3d37) is painted by js/side-water.js; see the note there */
     .scene-header canvas,
     .scene-header::before { display: none; }
     .scene-header nav a:link,

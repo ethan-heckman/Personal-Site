@@ -11,7 +11,7 @@ const cv=document.createElement('canvas');cv.className='side-water';cv.setAttrib
 header.insertBefore(cv,header.firstChild);
 const ctx=cv.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WATER='#d6c7b4',SURFACE='#e9e0d2',RAIN='rgba(239,237,233,.55)',SPRAY='rgba(214,199,180,.9)';
+const SKY='#3f3d37',WATER='#d6c7b4',SURFACE='#e9e0d2',RAIN='rgba(239,237,233,.55)',SPRAY='rgba(214,199,180,.9)';
 const CELL=3.2,PX=0.7; /* screen pixels of surface movement per unit of wave height (ripples along a line do not spread out and weaken the way they do across a pond, so this is kept small) */
 let W=0,H=0,dpr=1,N=0,a,b,line=0,rainRate=0,rainAcc=0,last=performance.now(),running=true;
 let drops=[],spray=[];
@@ -54,7 +54,11 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function draw(){
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  /* the sky is painted here rather than as the header's CSS background: iPhone Safari paints the strip
+     around the Dynamic Island in the background colour of a header pinned to the top, which left a
+     solid grey bar over the page as it scrolled. With no background colour to copy, it stays see-through. */
+  ctx.fillStyle=SKY;ctx.fillRect(0,0,W,H);
   /* rain streaks */
   ctx.strokeStyle=RAIN;ctx.lineWidth=1;ctx.beginPath();
   for(const d of drops){ctx.moveTo(d.x,d.y-9);ctx.lineTo(d.x,d.y);}ctx.stroke();
