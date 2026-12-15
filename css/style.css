@@ -1508,3 +1508,14 @@ html { scroll-behavior: smooth; }
     .slideshow .story-map::after { display: none; }
     .slideshow .story-panel { grid-column: 1; grid-row: 2; padding-top: 2rem; }
 }
+/* phones: the window fits what's showing instead of keeping room for the longest place, so the hint
+   always sits just under the map (overview) or the place's text */
+@media (max-width: 760px) {
+    .slideshow .step:not(.current) { display: none; }
+    .slideshow:not(.started) .story-panel { display: none; }
+}
+@media (max-width: 760px) {
+    /* the overview map's box is sized to the drawing (900 x 640, inside the 28px edge fade) rather than
+       a fixed share of the screen, so there's no empty band above or below it */
+    .slideshow:not(.started) .story-map { height: calc((100vw - 2rem) * 0.711 + 16px); }
+}

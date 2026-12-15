@@ -31,7 +31,7 @@ let activeShown=false;
 function frameFor(stop){
   if(stop==='all'||stop==='intro'){
     /* the whole two-state map fits inside the clear middle of the map, inset past the 56px edge fade, so none of it blurs */
-    const r=svg.getBoundingClientRect(),E=60,aw=Math.max(1,r.width-2*E),ah=Math.max(1,r.height-2*E);
+    const r=svg.getBoundingClientRect(),E=phone.matches?28:60,aw=Math.max(1,r.width-2*E),ah=Math.max(1,r.height-2*E);
     if(!r.width)return FULL.slice();
     const k=Math.max(FULL[2]/aw,FULL[3]/ah),w=r.width*k,h=r.height*k;
     return[FULL[0]+FULL[2]/2-w/2,FULL[1]+FULL[3]/2-h/2,w,h];
