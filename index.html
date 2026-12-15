@@ -98,7 +98,8 @@
             <a class="contact-email" data-u="nahtenamkceh" data-d="moc.liamg" href="#contact">Email (turn on JavaScript to see the address)</a>
         </section>
         <h2 class="section-heading story-heading" id="about">About</h2>
-        <section class="story slideshow" aria-roledescription="carousel" aria-labelledby="about">
+        <section class="story slideshow" aria-roledescription="carousel" aria-labelledby="about" aria-describedby="story-help" tabindex="0">
+            <p id="story-help" class="sr-only">Five places on a map. Press Enter or the right arrow key to go to the next place, and the left arrow key to go back.</p>
             <div class="story-map">
                 <div class="map-wrap" role="group" aria-roledescription="map" aria-label="Map of New York and Pennsylvania counties" aria-describedby="map-help">
                     <svg class="county-map" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet" focusable="false" tabindex="-1">
@@ -110,17 +111,10 @@
 </svg>
                     <div class="map-tip" aria-hidden="true" hidden></div>
                 </div>
-                <p id="map-help" class="sr-only">The map follows the slideshow beside it: use Play, or Previous and Next, to move between places.</p>
+                <p id="map-help" class="sr-only">The map follows the places beside it.</p>
                             </div>
             <div class="story-panel">
             <ol class="story-steps" id="story-slides" aria-live="polite">
-                <li class="step step-intro current" data-stop="intro" role="group" aria-roledescription="slide" aria-label="Overview">
-                    <div class="step-body">
-                    <p class="step-kicker">New York and Pennsylvania</p>
-                    <h3>Five places</h3>
-                    <p>From Rochester to Bloomsburg, by way of the Twin Tiers. Press play to follow along, or step through one place at a time.</p>
-                    </div>
-                </li>
                 <li class="step" data-stop="rochester" role="group" aria-roledescription="slide" aria-label="1 of 5">
                     <div class="step-body">
                     <p class="step-kicker">Rochester, NY · Born</p>
@@ -171,22 +165,8 @@
                     </div>
                 </li>
             </ol>
-            <div class="story-controls">
-                <button type="button" class="story-btn story-prev" aria-label="Previous place" aria-controls="story-slides" aria-disabled="true">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button type="button" class="story-play" aria-controls="story-slides">
-                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
-                    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>
-                    <span class="story-play-label">Play</span>
-                </button>
-                <button type="button" class="story-btn story-next" aria-label="Next place" aria-controls="story-slides">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <p class="story-count" aria-hidden="true"></p>
             </div>
-            <div class="story-progress" aria-hidden="true"><span></span></div>
-            </div>
+            <p class="story-hint" aria-hidden="true">Click to begin</p>
         </section>
         <footer class="site-footer">&copy; Ethan</footer>
     </main>

@@ -53,7 +53,7 @@ function activate(stop){
   /* on wide screens the opening map spans the whole story (nothing is in the text column yet),
      centred on the page; it moves into its column when the first place comes in. The width change
      happens while the map is faded out, and the framing is worked out after it. */
-  const wide=false;
+  const wide=stop==='intro'&&!phone.matches;
   const frame=()=>{mapBox.classList.toggle('wide',wide);return frameFor(stop);};
   /* highlights change while the map is faded out, together with the new framing */
   goTo(frame,()=>{
@@ -76,55 +76,37 @@ function activate(stop){
   });
 }
 /* ---- Slideshow ----
-   The story is a fixed window that starts on the overview map. Play steps through the five places
-   on a timer (longer text stays up longer); Previous, Next and the left/right arrow keys move one
-   place at a time and pause playback. Follows the WAI-ARIA carousel pattern: the slide region is
-   announced politely when moved by hand, and kept quiet while it plays on its own. */
+   The story is a fixed window that opens on the overview map. Nothing moves on its own: each click
+   or tap in the window (or Enter, Space or the right arrow key once it has focus) brings in the next
+   place, the left arrow key goes back, and after the last place the next click returns to the
+   overview. Clicking a shaded county still just shows its name. */
 const phone=matchMedia('(max-width: 760px)');
 const show_=document.querySelector('.story.slideshow');
 const slides=[...document.querySelectorAll('.story-steps .step')];
 if(show_&&slides.length){
-  const region=show_.querySelector('.story-steps'),prevB=show_.querySelector('.story-prev'),nextB=show_.querySelector('.story-next'),
-        playB=show_.querySelector('.story-play'),playL=show_.querySelector('.story-play-label'),count=show_.querySelector('.story-count'),
-        bar=show_.querySelector('.story-progress span');
-  const last=slides.length-1;let i=0,playing=false,timer=0;
-  /* reading time: at least 6 seconds, about 60ms per character of text */
-  const dwell=n=>Math.max(6000,slides[n].textContent.replace(/\s+/g,' ').trim().length*60);
+  const hint=show_.querySelector('.story-hint');
+  let i=-1; /* -1 is the overview */
   function render(){
     slides.forEach((s,n)=>s.classList.toggle('current',n===i));
-    prevB.setAttribute('aria-disabled',i===0);
-    nextB.setAttribute('aria-disabled',i===last);
-    count.textContent=i===0?'':i+' of '+last;
-    activate(slides[i].dataset.stop);
+    show_.classList.toggle('started',i>=0);
+    const verb=matchMedia('(hover: none)').matches?'Tap':'Click'; /* touch screens say tap */
+    if(hint)hint.textContent=i<0?verb+' to begin':i===slides.length-1?verb+' to start over':verb+' for the next place';
+    activate(i<0?'intro':slides[i].dataset.stop);
   }
-  function setPlaying(p){
-    playing=p;clearTimeout(timer);
-    show_.classList.toggle('playing',p);
-    region.setAttribute('aria-live',p?'off':'polite');
-    playB.setAttribute('aria-label',p?'Pause':(i===last?'Play again':'Play'));
-    playL.textContent=p?'Pause':(i===last?'Replay':'Play');
-    bar.style.animation='none';
-    if(p){void bar.offsetWidth;bar.style.animation=`story-progress ${dwell(i)}ms linear forwards`;
-      timer=setTimeout(()=>{if(i<last){i++;render();setPlaying(true);}else setPlaying(false);},dwell(i));}
-  }
-  function go(n){if(n<0||n>last)return;i=n;render();setPlaying(false);}
-  playB.addEventListener('click',()=>{
-    if(playing){setPlaying(false);return;}
-    if(i===0||i===last){i=1;render();}
-    setPlaying(true);
+  const next=()=>{i=i<slides.length-1?i+1:-1;render();};
+  const prev=()=>{if(i>=0){i--;render();}};
+  show_.addEventListener('click',e=>{
+    if(find(e.target))return;                       /* a shaded county: show its name instead */
+    if(String(getSelection()).trim())return;        /* finishing a text selection, not a click */
+    next();
   });
-  prevB.addEventListener('click',()=>go(i-1));
-  nextB.addEventListener('click',()=>go(i+1));
-  /* left/right arrows anywhere in the slideshow, except on the map, where they move between counties */
   show_.addEventListener('keydown',e=>{
-    if(e.target.closest('svg')||e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.key==='ArrowRight'){e.preventDefault();go(i+1);}
-    else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}
+    if(e.target!==show_||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();prev();}
   });
-  /* stop the clock while the tab is hidden */
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)setPlaying(false);});
-  addEventListener('resize',()=>{activeStop=null;activate(slides[i].dataset.stop);});
-  render();setPlaying(false);
+  addEventListener('resize',()=>{activeStop=null;render();});
+  render();
 }
 
 /* ---- county labels ---- */
