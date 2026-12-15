@@ -1404,3 +1404,12 @@ html { scroll-behavior: smooth; }
 /* every logo 48px tall (Temple included); the slot is as wide as the widest (Commonwealth, ~57px)
    so the headings beside them still line up */
 .step-logo, .step-logo-temple { height: 48px; width: 58px; margin: 0; object-fit: contain; object-position: center; }
+
+/* Phones: the text takes most of a small square card, which left the project pictures tiny. Give the
+   picture a fixed slot sized from the screen width (about the share it has on desktop) and let the
+   cards grow taller than square to fit the text; cards in a row still match heights. */
+@media (max-width: 760px) {
+    .project { aspect-ratio: auto; }
+    .project-art .project-logo { flex: 0 0 auto; height: 24vw; }
+    .project-art { grid-template-rows: auto auto auto; align-content: start; }
+}
