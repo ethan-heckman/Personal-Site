@@ -126,7 +126,9 @@
         }
         @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
             body.clock-page { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; }
-            .face { grid-column: 1; grid-row: 1; padding: 2vh 2vw 1vh max(2vw, env(safe-area-inset-left)); }
+            /* the clock spans the whole width and keeps the key column's width clear on both sides, so it
+               sits in the centre of the screen rather than the centre of what's left of the keys */
+            .face { grid-column: 1 / -1; grid-row: 1; --side: calc(76px + 2.5rem + max(env(safe-area-inset-left), env(safe-area-inset-right))); padding: 2vh var(--side) 1vh; }
             .clock-bar { grid-column: 2; grid-row: 1; align-self: center; border-bottom: 0; padding: .5rem max(1.25rem, env(safe-area-inset-right)) .5rem 1.25rem; }
             /* the keys stack in a column down the right side */
             .keys, .keys .face-pick { flex-direction: column; align-items: center; gap: .6rem; }
