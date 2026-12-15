@@ -1405,13 +1405,34 @@ html { scroll-behavior: smooth; }
    so the headings beside them still line up */
 .step-logo, .step-logo-temple { height: 48px; width: 58px; margin: 0; object-fit: contain; object-position: center; }
 
-/* Phones: the text takes most of a small square card, which left the project pictures tiny. Give the
-   picture a fixed slot sized from the screen width (about the share it has on desktop) and let the
-   cards grow taller than square to fit the text; cards in a row still match heights. */
+
+/* Project cards: name (an orange, underlined Inter link) at the top, picture in the middle, blurb at
+   the bottom. Cards stay square at every window size; the picture takes whatever height is left. */
+.project-art { grid-template-rows: auto minmax(0, 1fr) auto; }
+.project-art .project-name {
+    margin: 0 0 .35rem;
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    font-size: clamp(.9rem, 1.5vw, 1.2rem);
+}
+.project-name a:link, .project-name a:visited {
+    color: #934d2e;
+    text-decoration: underline;
+    text-decoration-thickness: .08em;
+    text-underline-offset: .15em;
+}
+.project-name a:hover, .project-name a:focus-visible { color: #5a301b; }
+.project-art .project-logo { margin: 0; }
+.project-art p { align-self: end; margin-top: .35rem; }
+@media (max-width: 850px) {
+    .project-art p { min-height: 3lh; } /* no blurb runs past three lines; more would squeeze the picture */
+}
 @media (max-width: 760px) {
-    .project { aspect-ratio: auto; }
-    .project-art .project-logo { flex: 0 0 auto; height: 24vw; }
-    .project-art { grid-template-rows: auto auto auto; align-content: start; }
+    .project { padding: .7rem; }
+    .project-art .project-name { margin-bottom: .2rem; }
+    .project-art p { margin-top: .2rem; }
     /* the Shpruce logo is type, not a picture, so it scales by font size */
     #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
 }
