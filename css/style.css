@@ -1437,9 +1437,9 @@ html { scroll-behavior: smooth; }
     #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
 }
 
-/* Phones: no water scene. The header is plain white and the nav links are black. */
+/* Phones: no water scene. The header is plain sand and the nav links are black. */
 @media (max-width: 760px) {
-    .scene-header { background: #ffffff; }
+    .scene-header { background: #d6c7b4; } /* the sand of the Twin Tiers counties on the About map */
     .scene-header canvas,
     .scene-header::before { display: none; }
     .scene-header nav a:link,
