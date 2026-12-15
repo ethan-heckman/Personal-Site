@@ -1436,3 +1436,14 @@ html { scroll-behavior: smooth; }
     /* the Shpruce logo is type, not a picture, so it scales by font size */
     #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
 }
+
+/* Phones: no water scene. The header is plain white and the nav links are black. */
+@media (max-width: 760px) {
+    .scene-header { background: #ffffff; }
+    .scene-header canvas,
+    .scene-header::before { display: none; }
+    .scene-header nav a:link,
+    .scene-header nav a:visited,
+    .scene-header nav a:hover { color: #000000; text-shadow: none; }
+    .scene-header nav a:focus-visible { outline-color: #000000; }
+}

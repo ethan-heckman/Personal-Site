@@ -199,8 +199,19 @@
         });
     })();
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="js/pond-header.js"></script>
+    <!-- the water scene runs on larger screens only; phones get a plain white header (see css/style.css) -->
+    <script>
+        if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) {
+            const three = document.createElement('script');
+            three.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+            three.onload = () => {
+                const pond = document.createElement('script');
+                pond.src = 'js/pond-header.js';
+                document.body.appendChild(pond);
+            };
+            document.body.appendChild(three);
+        }
+    </script>
     <script src="js/photo-fillet.js"></script>
     <script src="js/county-map.js"></script>
     <script src="js/contact.js"></script>
