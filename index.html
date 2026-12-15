@@ -41,6 +41,7 @@
             <h2 class="section-heading" id="projects-heading">Projects</h2>
             <ul class="project-grid">
                 <li class="project project-art project-shpruce">
+                    <h3 class="project-name"><a href="https://shpruce.co/">Shpruce</a></h3>
                     <!-- matches the Shpruce app header: the tree, then the name beside it -->
                     <div class="project-logo shpruce-lockup" aria-hidden="true">
                         <svg viewBox="-1 38 212 226" aria-hidden="true" focusable="false">
@@ -53,19 +54,19 @@
                         </svg>
                         <span class="wave-word"><span style="--i:0">S</span><span style="--i:1">h</span><span style="--i:2">p</span><span style="--i:3">r</span><span style="--i:4">u</span><span style="--i:5">c</span><span style="--i:6">e</span><span class="wave-bang" style="--i:7">!</span></span>
                     </div>
-                    <h3 class="project-name"><a href="https://shpruce.co/">Shpruce</a></h3>
                     <p>Accessibility checks and fixes for Word, PowerPoint and PDF.</p>
                 </li>
                 <li class="project project-art">
+                    <h3 class="project-name"><a href="succseat.html">Succseat</a></h3>
                     <picture class="project-logo">
                         <!-- a still frame for people who ask for reduced motion -->
                         <source srcset="images/projects/succseat-still.png" media="(prefers-reduced-motion: reduce)">
                         <img src="images/projects/succseat-spin.webp" alt="">
                     </picture>
-                    <h3 class="project-name"><a href="succseat.html">Succseat</a></h3>
                     <p>Seat assignment for the CU testing center.</p>
                 </li>
                 <li class="project project-art project-clock">
+                    <h3 class="project-name"><a href="clock.html">Clock</a></h3>
                     <!-- the AW10-style hour marks and hands from clock.html, without rings, numbers or minute marks; js below sets the hands to the real time -->
                     <div class="project-logo clock-logo" aria-hidden="true">
                         <svg viewBox="4 4 192 192" focusable="false">
@@ -80,13 +81,12 @@
                             </g>
                         </svg>
                     </div>
-                    <h3 class="project-name"><a href="clock.html">Clock</a></h3>
-                    <p>A big, plain clock inspired by two of the greats: Dietrich Lubs and Dieter Rams of <a href="https://us.braun-clocks.com/products/aw-10-classic-watch-with-leather-strap">Braun</a>.</p>
+                    <p>A big, plain clock inspired by designs from <a href="https://us.braun-clocks.com/products/aw-10-classic-watch-with-leather-strap">Braun</a>.</p>
                 </li>
                 <li class="project project-art project-game">
-                    <div class="project-logo" aria-hidden="true"></div>
                     <h3 class="project-name"><a href="gamenight.html">Game Night</a></h3>
-                    <p>A basement card table for playing cards with friends online.</p>
+                    <div class="project-logo" aria-hidden="true"></div>
+                    <p>Tabletop simulator powered by Three.js and Photon.</p>
                 </li>
             </ul>
         </section>
@@ -98,7 +98,8 @@
             <a class="contact-email" data-u="nahtenamkceh" data-d="moc.liamg" href="#contact">Email (turn on JavaScript to see the address)</a>
         </section>
         <h2 class="section-heading story-heading" id="about">About</h2>
-        <section class="story" aria-labelledby="about">
+        <section class="story slideshow" aria-roledescription="carousel" aria-labelledby="about" aria-describedby="story-help" tabindex="0">
+            <p id="story-help" class="sr-only">Five places on a map. Press Enter or the right arrow key to go to the next place, and the left arrow key to go back.</p>
             <div class="story-map">
                 <div class="map-wrap" role="group" aria-roledescription="map" aria-label="Map of New York and Pennsylvania counties" aria-describedby="map-help">
                     <svg class="county-map" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet" focusable="false" tabindex="-1">
@@ -110,18 +111,19 @@
 </svg>
                     <div class="map-tip" aria-hidden="true" hidden></div>
                 </div>
-                <p id="map-help" class="sr-only">Press Tab to move through each place in turn; the map follows along.</p>
+                <p id="map-help" class="sr-only">The map follows the places beside it.</p>
                             </div>
-            <ol class="story-steps">
-                <li class="step" data-stop="rochester">
-                    <div class="step-body" tabindex="0" aria-labelledby="step-rochester">
+            <div class="story-panel">
+            <ol class="story-steps" id="story-slides" aria-live="polite">
+                <li class="step" data-stop="rochester" role="group" aria-roledescription="slide" aria-label="1 of 5">
+                    <div class="step-body">
                     <p class="step-kicker">Rochester, NY · Born</p>
                     <h3 id="step-rochester">Rochester</h3>
                     <p>Born in Rochester NY, a garbage city with even garbager plates.</p>
                     </div>
                 </li>
-                <li class="step" data-stop="tiers">
-                    <div class="step-body" tabindex="0" aria-labelledby="step-tiers">
+                <li class="step" data-stop="tiers" role="group" aria-roledescription="slide" aria-label="2 of 5">
+                    <div class="step-body">
                     <div class="step-head">
                         <img class="step-logo" src="images/logos/wellsboro.webp" alt="Wellsboro High School Hornets logo" height="48">
                         <div><p class="step-kicker">Jasper and Woodhull, NY · Wellsboro, PA</p>
@@ -130,8 +132,8 @@
                     <p>My parents are from Jasper and Woodhull, New York. I was one of 122 graduates of Wellsboro High School in 2019.</p>
                     </div>
                 </li>
-                <li class="step" data-stop="temple">
-                    <div class="step-body" tabindex="0" aria-labelledby="step-temple">
+                <li class="step" data-stop="temple" role="group" aria-roledescription="slide" aria-label="3 of 5">
+                    <div class="step-body">
                     <div class="step-head">
                         <img class="step-logo step-logo-temple" src="images/logos/temple.webp" alt="Temple University logo" height="48">
                         <div><p class="step-kicker">North Philadelphia, PA · 2020–2023</p>
@@ -140,8 +142,8 @@
                     <p>BA, majors in Political Science and Asian Studies.</p>
                     </div>
                 </li>
-                <li class="step" data-stop="e911">
-                    <div class="step-body" tabindex="0" aria-labelledby="step-e911">
+                <li class="step" data-stop="e911" role="group" aria-roledescription="slide" aria-label="4 of 5">
+                    <div class="step-body">
                     <div class="step-head">
                         <img class="step-logo" src="images/logos/tioga911.webp" alt="Tioga County 911 Emergency Services logo" height="48">
                         <div><p class="step-kicker">Wellsboro, PA · 2023–2024</p>
@@ -151,8 +153,8 @@
                     <p>In the evenings I worked on my EMT and volunteered with Literacy Pittsburgh.</p>
                     </div>
                 </li>
-                <li class="step" data-stop="bloom">
-                    <div class="step-body" tabindex="0" aria-labelledby="step-bloom">
+                <li class="step" data-stop="bloom" role="group" aria-roledescription="slide" aria-label="5 of 5">
+                    <div class="step-body">
                     <div class="step-head">
                         <img class="step-logo" src="images/logos/commonwealth.webp" alt="Commonwealth University athletics logo" height="48">
                         <div><p class="step-kicker">Bloomsburg, PA · Now</p>
@@ -162,8 +164,9 @@
                     <p>Member of the university's ADA committee.</p>
                     </div>
                 </li>
-                <li class="step step-end" data-stop="intro" aria-hidden="true"></li>
             </ol>
+            </div>
+            <p class="story-hint" aria-hidden="true">Click to begin</p>
         </section>
         <footer class="site-footer">&copy; Ethan</footer>
     </main>
@@ -199,8 +202,24 @@
         });
     })();
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="js/pond-header.js"></script>
+    <!-- the 3D water scene runs on larger screens; phones get a side view of the water drawn in 2D -->
+    <script>
+        if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) {
+            const three = document.createElement('script');
+            three.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+            three.onload = () => {
+                const pond = document.createElement('script');
+                pond.src = 'js/pond-header.js';
+                document.body.appendChild(pond);
+            };
+            document.body.appendChild(three);
+        } else {
+            /* phones: the side view of the water instead (no three.js) */
+            const side = document.createElement('script');
+            side.src = 'js/side-water.js';
+            document.body.appendChild(side);
+        }
+    </script>
     <script src="js/photo-fillet.js"></script>
     <script src="js/county-map.js"></script>
     <script src="js/contact.js"></script>

@@ -31,7 +31,7 @@ let activeShown=false;
 function frameFor(stop){
   if(stop==='all'||stop==='intro'){
     /* the whole two-state map fits inside the clear middle of the map, inset past the 56px edge fade, so none of it blurs */
-    const r=svg.getBoundingClientRect(),E=60,aw=Math.max(1,r.width-2*E),ah=Math.max(1,r.height-2*E);
+    const r=svg.getBoundingClientRect(),E=phone.matches?28:60,aw=Math.max(1,r.width-2*E),ah=Math.max(1,r.height-2*E);
     if(!r.width)return FULL.slice();
     const k=Math.max(FULL[2]/aw,FULL[3]/ah),w=r.width*k,h=r.height*k;
     return[FULL[0]+FULL[2]/2-w/2,FULL[1]+FULL[3]/2-h/2,w,h];
@@ -75,31 +75,38 @@ function activate(stop){
     for(const p of pins){p.classList.remove('pulse');if(p.classList.contains('show')&&!reduce){void p.getBBox();p.classList.add('pulse');}}
   });
 }
-const steps=[...document.querySelectorAll('.story-steps .step')];
-/* The current step is the last one whose top has passed the trigger line (mid-screen on desktop,
-   mid-way down the space under the map on phones). Above the first step the map returns to its
-   opening state, so scrolling back up always gets there. */
+/* ---- Slideshow ----
+   The story is a fixed window that opens on the overview map. Nothing moves on its own: each click
+   or tap in the window (or Enter, Space or the right arrow key once it has focus) brings in the next
+   place, the left arrow key goes back, and after the last place the next click returns to the
+   overview. Clicks on the map, shaded counties included, move it on too. */
 const phone=matchMedia('(max-width: 760px)');
-function update(){
-  const line=phone.matches?innerHeight*.42+40:innerHeight*.35; /* where each step's text pins (see .step-body) */
-  let k=-1;steps.forEach((st,n)=>{if(st.getBoundingClientRect().top<=line)k=n;});
-  let textStep=k>=0?steps[k]:null,mapStop=textStep?textStep.dataset.stop:'intro';
-  /* once a step's text starts to scroll away, its highlight goes with it: the map moves on to the next
-     state straight away instead of lingering until the next text arrives */
-  if(textStep){const body=textStep.querySelector('.step-body');
-    if(body&&textStep.getBoundingClientRect().bottom<line+body.offsetHeight-2){textStep=null;const nx=steps[k+1];mapStop=nx?nx.dataset.stop:'intro';}}
-  steps.forEach(st=>st.classList.toggle('current',st===textStep));
-  activate(mapStop);
-}
-/* Keyboard: each place's text is a tab stop. Focusing one scrolls it to the trigger line, so the map
-   switches to that place, the same as scrolling there would. */
-for(const st of steps){const body=st.querySelector('.step-body[tabindex]');if(!body)continue;
-  body.addEventListener('focus',()=>{const line=phone.matches?innerHeight*.42+40:innerHeight*.35;
-    const y=st.getBoundingClientRect().top+scrollY-line+2;scrollTo({top:y,behavior:reduce?'instant':'smooth'});});}
-if(steps.length){
-  addEventListener('scroll',update,{passive:true});
-  addEventListener('resize',()=>{activeStop=null;update();});
-  update();
+const show_=document.querySelector('.story.slideshow');
+const slides=[...document.querySelectorAll('.story-steps .step')];
+if(show_&&slides.length){
+  const hint=show_.querySelector('.story-hint');
+  let i=-1; /* -1 is the overview */
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('current',n===i));
+    show_.classList.toggle('started',i>=0);
+    const verb=matchMedia('(hover: none)').matches?'Tap':'Click'; /* touch screens say tap */
+    if(hint)hint.textContent=i<0?verb+' to begin':i===slides.length-1?verb+' to start over':verb+' for the next place';
+    show(null); /* any county name from the last place goes away */
+    activate(i<0?'intro':slides[i].dataset.stop);
+  }
+  const next=()=>{i=i<slides.length-1?i+1:-1;render();};
+  const prev=()=>{if(i>=0){i--;render();}};
+  show_.addEventListener('click',e=>{
+    if(String(getSelection()).trim())return;        /* finishing a text selection, not a click */
+    next();
+  });
+  show_.addEventListener('keydown',e=>{
+    if(e.target!==show_||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();prev();}
+  });
+  addEventListener('resize',()=>{activeStop=null;render();});
+  render();
 }
 
 /* ---- county labels ---- */
