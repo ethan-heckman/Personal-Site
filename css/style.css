@@ -1447,3 +1447,148 @@ html { scroll-behavior: smooth; }
     .scene-header nav a:hover { color: #000000; text-shadow: none; }
     .scene-header nav a:focus-visible { outline-color: #000000; }
 }
+
+/* ---- About slideshow: a fixed window, map on the right, the current place and its controls on the left.
+   It no longer follows the scroll. All slides share one grid cell, so the window takes the height of
+   the longest one and never jumps; only the current slide is visible. ---- */
+#main-content > .story.slideshow {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    column-gap: 4rem;
+}
+.slideshow .story-map,
+.slideshow .story-map.wide {
+    position: relative;
+    top: auto;
+    grid-column: 2;
+    grid-row: 1;
+    height: clamp(360px, 62vh, 560px);
+    align-self: center;
+    background: none;
+    padding: 0;
+}
+.slideshow .story-map::after { display: none; }
+.slideshow .story-panel { grid-column: 1; grid-row: 1; }
+.slideshow .story-steps {
+    display: grid;
+    padding: 0;
+    margin: 0;
+}
+.slideshow .step {
+    grid-area: 1 / 1;
+    height: auto;
+    min-height: 0;
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.slideshow .step.current {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .3s ease .15s, visibility 0s;
+}
+.slideshow .step-body {
+    position: static;
+    top: auto;
+    transform: none;
+    opacity: 1;
+}
+.slideshow .step p:last-child { margin-bottom: 0; }
+
+/* controls: previous, play/pause, next, then where you are */
+.story-controls {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-top: 1.75rem;
+}
+.story-btn,
+.story-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.story-btn {
+    width: 44px;
+    border: 1.5px solid #2c2b27;
+    background: transparent;
+    color: #2c2b27;
+}
+.story-btn svg { width: 22px; height: 22px; }
+.story-btn:hover { background: #e3dfd8; }
+.story-btn[aria-disabled="true"] { opacity: .35; cursor: default; }
+.story-btn[aria-disabled="true"]:hover { background: transparent; }
+.story-play {
+    gap: .4rem;
+    padding: 0 1.15rem 0 .85rem;
+    border: 0;
+    background: #934d2e;
+    color: #ffffff;
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+}
+.story-play:hover { background: #5a301b; }
+.story-play svg { width: 20px; height: 20px; }
+.story-play .icon-pause,
+.slideshow.playing .story-play .icon-play { display: none; }
+.slideshow.playing .story-play .icon-pause { display: block; }
+.story-btn:focus-visible,
+.story-play:focus-visible { outline: 2px solid #934d2e; outline-offset: 3px; }
+.story-count {
+    margin: 0 0 0 .4rem;
+    font-size: .875rem;
+    color: #625e59;
+    font-variant-numeric: tabular-nums;
+}
+/* a thin bar under the controls fills while a place is up during playback */
+.story-progress {
+    height: 3px;
+    margin-top: 1rem;
+    border-radius: 3px;
+    background: #dcd8d1;
+    overflow: hidden;
+    visibility: hidden;
+}
+.slideshow.playing .story-progress { visibility: visible; }
+.story-progress span { display: block; height: 100%; width: 0; background: #934d2e; }
+@keyframes story-progress { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+    .slideshow .step,
+    .slideshow .step.current { transition: none; }
+}
+@media (forced-colors: active) {
+    .story-btn, .story-play { border: 1px solid ButtonText; }
+    .story-progress span { background: Highlight; }
+}
+
+/* phones: the map on top, the place and controls underneath, in one fixed window */
+@media (max-width: 760px) {
+    #main-content > .story.slideshow { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1rem; padding: 0 1rem; }
+    .slideshow .story-map,
+    .slideshow .story-map.wide { grid-column: 1; grid-row: 1; height: min(70vw, 320px); }
+    .slideshow .story-panel { grid-column: 1; grid-row: 2; }
+    .slideshow .step p:not(.step-kicker) { font-size: 1rem; line-height: 1.6; }
+    .story-controls { margin-top: 1.25rem; }
+}
+/* the slideshow buttons skip the site's default button shadow and press effect */
+.story-btn, .story-play,
+.story-btn:hover, .story-play:hover,
+.story-btn:active, .story-play:active { box-shadow: none; transform: none; animation: none; }
+@media (max-width: 760px) {
+    /* phones: controls sit right under the map so they never move; the place's text hangs below them */
+    .slideshow .story-panel { display: flex; flex-direction: column; }
+    .slideshow .story-controls { order: -2; margin: 0; }
+    .slideshow .story-progress { order: -1; margin: .75rem 0 1.25rem; visibility: visible; }
+    .slideshow:not(.playing) .story-progress span { width: 0; }
+}

@@ -53,7 +53,7 @@ function activate(stop){
   /* on wide screens the opening map spans the whole story (nothing is in the text column yet),
      centred on the page; it moves into its column when the first place comes in. The width change
      happens while the map is faded out, and the framing is worked out after it. */
-  const wide=stop==='intro'&&!phone.matches;
+  const wide=false;
   const frame=()=>{mapBox.classList.toggle('wide',wide);return frameFor(stop);};
   /* highlights change while the map is faded out, together with the new framing */
   goTo(frame,()=>{
@@ -75,31 +75,56 @@ function activate(stop){
     for(const p of pins){p.classList.remove('pulse');if(p.classList.contains('show')&&!reduce){void p.getBBox();p.classList.add('pulse');}}
   });
 }
-const steps=[...document.querySelectorAll('.story-steps .step')];
-/* The current step is the last one whose top has passed the trigger line (mid-screen on desktop,
-   mid-way down the space under the map on phones). Above the first step the map returns to its
-   opening state, so scrolling back up always gets there. */
+/* ---- Slideshow ----
+   The story is a fixed window that starts on the overview map. Play steps through the five places
+   on a timer (longer text stays up longer); Previous, Next and the left/right arrow keys move one
+   place at a time and pause playback. Follows the WAI-ARIA carousel pattern: the slide region is
+   announced politely when moved by hand, and kept quiet while it plays on its own. */
 const phone=matchMedia('(max-width: 760px)');
-function update(){
-  const line=phone.matches?innerHeight*.42+40:innerHeight*.35; /* where each step's text pins (see .step-body) */
-  let k=-1;steps.forEach((st,n)=>{if(st.getBoundingClientRect().top<=line)k=n;});
-  let textStep=k>=0?steps[k]:null,mapStop=textStep?textStep.dataset.stop:'intro';
-  /* once a step's text starts to scroll away, its highlight goes with it: the map moves on to the next
-     state straight away instead of lingering until the next text arrives */
-  if(textStep){const body=textStep.querySelector('.step-body');
-    if(body&&textStep.getBoundingClientRect().bottom<line+body.offsetHeight-2){textStep=null;const nx=steps[k+1];mapStop=nx?nx.dataset.stop:'intro';}}
-  steps.forEach(st=>st.classList.toggle('current',st===textStep));
-  activate(mapStop);
-}
-/* Keyboard: each place's text is a tab stop. Focusing one scrolls it to the trigger line, so the map
-   switches to that place, the same as scrolling there would. */
-for(const st of steps){const body=st.querySelector('.step-body[tabindex]');if(!body)continue;
-  body.addEventListener('focus',()=>{const line=phone.matches?innerHeight*.42+40:innerHeight*.35;
-    const y=st.getBoundingClientRect().top+scrollY-line+2;scrollTo({top:y,behavior:reduce?'instant':'smooth'});});}
-if(steps.length){
-  addEventListener('scroll',update,{passive:true});
-  addEventListener('resize',()=>{activeStop=null;update();});
-  update();
+const show_=document.querySelector('.story.slideshow');
+const slides=[...document.querySelectorAll('.story-steps .step')];
+if(show_&&slides.length){
+  const region=show_.querySelector('.story-steps'),prevB=show_.querySelector('.story-prev'),nextB=show_.querySelector('.story-next'),
+        playB=show_.querySelector('.story-play'),playL=show_.querySelector('.story-play-label'),count=show_.querySelector('.story-count'),
+        bar=show_.querySelector('.story-progress span');
+  const last=slides.length-1;let i=0,playing=false,timer=0;
+  /* reading time: at least 6 seconds, about 60ms per character of text */
+  const dwell=n=>Math.max(6000,slides[n].textContent.replace(/\s+/g,' ').trim().length*60);
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('current',n===i));
+    prevB.setAttribute('aria-disabled',i===0);
+    nextB.setAttribute('aria-disabled',i===last);
+    count.textContent=i===0?'':i+' of '+last;
+    activate(slides[i].dataset.stop);
+  }
+  function setPlaying(p){
+    playing=p;clearTimeout(timer);
+    show_.classList.toggle('playing',p);
+    region.setAttribute('aria-live',p?'off':'polite');
+    playB.setAttribute('aria-label',p?'Pause':(i===last?'Play again':'Play'));
+    playL.textContent=p?'Pause':(i===last?'Replay':'Play');
+    bar.style.animation='none';
+    if(p){void bar.offsetWidth;bar.style.animation=`story-progress ${dwell(i)}ms linear forwards`;
+      timer=setTimeout(()=>{if(i<last){i++;render();setPlaying(true);}else setPlaying(false);},dwell(i));}
+  }
+  function go(n){if(n<0||n>last)return;i=n;render();setPlaying(false);}
+  playB.addEventListener('click',()=>{
+    if(playing){setPlaying(false);return;}
+    if(i===0||i===last){i=1;render();}
+    setPlaying(true);
+  });
+  prevB.addEventListener('click',()=>go(i-1));
+  nextB.addEventListener('click',()=>go(i+1));
+  /* left/right arrows anywhere in the slideshow, except on the map, where they move between counties */
+  show_.addEventListener('keydown',e=>{
+    if(e.target.closest('svg')||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}
+  });
+  /* stop the clock while the tab is hidden */
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)setPlaying(false);});
+  addEventListener('resize',()=>{activeStop=null;activate(slides[i].dataset.stop);});
+  render();setPlaying(false);
 }
 
 /* ---- county labels ---- */
