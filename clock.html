@@ -110,8 +110,8 @@
 
         /* Phones and touch tablets: much bigger keys, and the clock as big as the screen allows.
            The face measures the space it's given (container units), so each face is sized to fill it.
-           Held upright, the keys stay along the bottom; turned sideways, they move to the right in a
-           horizontal row, with the footer under them, and the clock takes the full height on the left. */
+           Held upright, the keys stay along the bottom; turned sideways, they stack in a column down the
+           right side, with the footer under them, and the clock takes the full height on the left. */
         @media (hover: none) and (pointer: coarse) {
             .key { min-width: 76px; gap: .55rem; font-size: 1rem; padding: .2rem .25rem; }
             .key .dot { width: 52px; height: 52px; box-shadow: 0 4px 7px rgba(0, 0, 0, var(--drop)); }
@@ -127,7 +127,9 @@
         @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
             body.clock-page { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; }
             .face { grid-column: 1; grid-row: 1 / span 2; padding: 2vh 2vw calc(2vh + env(safe-area-inset-bottom)) max(2vw, env(safe-area-inset-left)); }
-            .clock-bar { grid-column: 2; grid-row: 1; align-self: end; padding: 1rem max(1.25rem, env(safe-area-inset-right)) .9rem 1.25rem; }
+            .clock-bar { grid-column: 2; grid-row: 1; align-self: center; padding: .5rem max(1.25rem, env(safe-area-inset-right)) .6rem 1.25rem; }
+            /* the keys stack in a column down the right side */
+            .keys, .keys .face-pick { flex-direction: column; align-items: center; gap: .6rem; }
             .clock-page .clock-footer { grid-column: 2; grid-row: 2; align-self: start; text-align: center; }
             /* both faces side by side rather than stacked */
             .both.face, .both .face { flex-direction: row; gap: 4cqw; }
