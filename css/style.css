@@ -1412,4 +1412,6 @@ html { scroll-behavior: smooth; }
     .project { aspect-ratio: auto; }
     .project-art .project-logo { flex: 0 0 auto; height: 24vw; }
     .project-art { grid-template-rows: auto auto auto; align-content: start; }
+    /* the Shpruce logo is type, not a picture, so it scales by font size */
+    #projects .project-shpruce .shpruce-lockup { font-size: 5.6vw; }
 }
