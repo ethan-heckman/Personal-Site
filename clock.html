@@ -134,10 +134,9 @@
             .keys, .keys .face-pick { flex-direction: column; align-items: center; gap: .6rem; }
             /* the grey line and footer stay across the bottom, under both the clock and the keys */
             .clock-page .clock-footer { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); padding-top: .5rem !important; padding-bottom: calc(.6rem + env(safe-area-inset-bottom)) !important; }
-            /* both faces side by side rather than stacked */
-            .both.face, .both .face { flex-direction: row; gap: 4cqw; }
-            .both .dial { width: min(50cqw, 92cqh); }
-            .both .time, .both .time.with-seconds { margin-top: 0; font-size: min(10cqw, 20cqh); }
+            /* both faces: the dial over the digital time, as when upright, sized to share the height */
+            .both .dial { width: min(60cqw, 68cqh); }
+            .both .time, .both .time.with-seconds { margin-top: 2cqh; font-size: min(12cqw, 19cqh); }
         }
     </style>
 </head>
