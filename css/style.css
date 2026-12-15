@@ -777,11 +777,13 @@ h1 {
     left: calc(var(--R) - var(--ring) + var(--xt));
     background: radial-gradient(circle var(--fillet) at 100% calc(var(--yt) - var(--fillet)), transparent calc(var(--fillet) - .35px), #efede9 calc(var(--fillet) + .35px));
 }
-/* On the narrowest phones the photo, ring and fillets are wider than the screen; clip the overflow so
-   the page never scrolls sideways */
-.about-margin {
-    overflow-x: clip;
-}
+/* On narrow phones the photo shrinks so the ring and both fillets fit on screen (they span about the
+   photo plus 112px), so nothing needs clipping. The page used overflow-x: clip here, but Safari also
+   clipped vertically, cutting off the top half of the ring and the fillets above the body's edge. */
+.header-photo { --photo: min(clamp(280px, 36vw, 440px), 100vw - 120px); }
+/* the county map in the About story runs a few pixels past the edges on phones; clip just that section
+   (it has no rounded corners, so Safari clips only its sides) */
+#main-content > .story { overflow-x: clip; }
 
 /* ---- Body text section: one centered reading column, spacing from CSS instead of <br>/spacer divs ---- */
 #main-content > .intro,
