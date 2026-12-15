@@ -79,7 +79,7 @@ function activate(stop){
    The story is a fixed window that opens on the overview map. Nothing moves on its own: each click
    or tap in the window (or Enter, Space or the right arrow key once it has focus) brings in the next
    place, the left arrow key goes back, and after the last place the next click returns to the
-   overview. Clicking a shaded county still just shows its name. */
+   overview. Clicks on the map, shaded counties included, move it on too. */
 const phone=matchMedia('(max-width: 760px)');
 const show_=document.querySelector('.story.slideshow');
 const slides=[...document.querySelectorAll('.story-steps .step')];
@@ -91,12 +91,12 @@ if(show_&&slides.length){
     show_.classList.toggle('started',i>=0);
     const verb=matchMedia('(hover: none)').matches?'Tap':'Click'; /* touch screens say tap */
     if(hint)hint.textContent=i<0?verb+' to begin':i===slides.length-1?verb+' to start over':verb+' for the next place';
+    show(null); /* any county name from the last place goes away */
     activate(i<0?'intro':slides[i].dataset.stop);
   }
   const next=()=>{i=i<slides.length-1?i+1:-1;render();};
   const prev=()=>{if(i>=0){i--;render();}};
   show_.addEventListener('click',e=>{
-    if(find(e.target))return;                       /* a shaded county: show its name instead */
     if(String(getSelection()).trim())return;        /* finishing a text selection, not a click */
     next();
   });
