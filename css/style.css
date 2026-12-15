@@ -1437,15 +1437,16 @@ html { scroll-behavior: smooth; }
     #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
 }
 
-/* Phones: no water scene. The header is plain sand and the nav links are black. */
+/* Phones: no 3D water scene. Instead a side view of the water (js/side-water.js) is drawn over a dark
+   grey sky, the average colour of the 3D scene, with white nav links (10.9:1 contrast). */
 @media (max-width: 760px) {
-    .scene-header { background: #d6c7b4; } /* the sand of the Twin Tiers counties on the About map */
+    .scene-header { background: #3f3d37; }
     .scene-header canvas,
     .scene-header::before { display: none; }
     .scene-header nav a:link,
     .scene-header nav a:visited,
-    .scene-header nav a:hover { color: #000000; text-shadow: none; }
-    .scene-header nav a:focus-visible { outline-color: #000000; }
+    .scene-header nav a:hover { color: #ffffff; text-shadow: none; }
+    .scene-header nav a:focus-visible { outline-color: #ffffff; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
@@ -1518,4 +1519,8 @@ html { scroll-behavior: smooth; }
     /* the overview map's box is sized to the drawing (900 x 640, inside the 28px edge fade) rather than
        a fixed share of the screen, so there's no empty band above or below it */
     .slideshow:not(.started) .story-map { height: calc((100vw - 2rem) * 0.711 + 16px); }
+}
+/* phones: the side view of the water (js/side-water.js) fills the header behind the links */
+@media (max-width: 760px) {
+    .scene-header canvas.side-water { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; filter: none; transform: none; }
 }

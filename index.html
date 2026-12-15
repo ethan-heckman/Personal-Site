@@ -202,7 +202,7 @@
         });
     })();
     </script>
-    <!-- the water scene runs on larger screens only; phones get a plain white header (see css/style.css) -->
+    <!-- the 3D water scene runs on larger screens; phones get a side view of the water drawn in 2D -->
     <script>
         if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) {
             const three = document.createElement('script');
@@ -213,6 +213,11 @@
                 document.body.appendChild(pond);
             };
             document.body.appendChild(three);
+        } else {
+            /* phones: the side view of the water instead (no three.js) */
+            const side = document.createElement('script');
+            side.src = 'js/side-water.js';
+            document.body.appendChild(side);
         }
     </script>
     <script src="js/photo-fillet.js"></script>
