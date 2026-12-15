@@ -69,8 +69,8 @@
         .toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1D1D1B; }
         .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         /* Controls: four round keys in a row with their names underneath, after Braun's push keys.
-           Beige keys switch something on and off; the orange key (Full screen) does one thing when
-           pressed. An up key floats on a soft shadow; a key that is on sinks, its shadow moving
+           Beige keys switch something on and off; the yellow key at the end (Full screen) does one
+           thing when pressed. Phones and touch tablets have no Full screen key, so Dark is the yellow one. An up key floats on a soft shadow; a key that is on sinks, its shadow moving
            inside the top edge. */
         .keys { display: flex; align-items: flex-start; gap: .5rem; padding-bottom: 3px; }
         .keys .face-pick { display: flex; gap: .5rem; }
@@ -87,6 +87,7 @@
             box-shadow: 0 3px 5px rgba(0, 0, 0, var(--drop));
             transition: transform .08s ease, box-shadow .08s ease;
         }
+        .key[hidden] { display: none; } /* the key's display: flex would otherwise override hidden */
         .key.orange .dot { background: #F2B400; } /* Braun signal yellow, the same as the second hand */
         .key[aria-pressed="true"] .dot,
         .key:active .dot {
@@ -257,7 +258,13 @@
 
         /* full screen, where the browser allows it */
         const fsBtn = $('fsBtn');
-        if (!document.documentElement.requestFullscreen) fsBtn.hidden = true;
+        /* phones and touch tablets don't get Full screen (iPhone can't do it at all, and on a phone the
+           browser's own full-screen view does the job); Dark becomes the yellow key at the end instead */
+        const touchDevice = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
+        if (touchDevice || !document.documentElement.requestFullscreen) {
+            fsBtn.hidden = true;
+            $('darkBtn').classList.add('orange');
+        }
         fsBtn.addEventListener('click', async () => {
             try {
                 if (document.fullscreenElement) await document.exitFullscreen();
