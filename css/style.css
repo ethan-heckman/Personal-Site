@@ -1801,3 +1801,36 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     body#top #main-content > .projects,
     body#top #main-content > .contact { position: relative; }
 }
+
+/* ---- Projects as circles in a daisy of seven: one in the middle and six petals around it, packed like
+   a honeycomb. With four projects, Shpruce is the middle and the petals fill clockwise from the top
+   (Succseat, Big Clock, Game Night); the other three petals are left open. The cluster is centred as a
+   group. Each circle is its own size container, so the type inside scales with it (cqw).
+   Positions are in units of one circle (D), with the centres spaced 1.06 D apart:
+     Shpruce (0, 1.06)  Succseat (0, 0)  Big Clock (.918, .53)  Game Night (.918, 1.59)
+   so the cluster is 1.918 D wide and 2.59 D tall. The page order is unchanged. */
+.project-grid {
+    --D: 250px;
+    display: block; position: relative;
+    width: min(100%, calc(1.918 * var(--D))); aspect-ratio: 1.918 / 2.59;
+    margin: 0 auto; padding: 0;
+    container-type: inline-size;
+}
+@media (max-width: 760px) {
+    .project-grid { --D: 200px; }
+    body#top #main-content > .projects { padding-left: .75rem; padding-right: .75rem; }
+}
+.project-grid > .project {
+    position: absolute; width: 52.14%; height: 38.61%;
+    aspect-ratio: auto; box-sizing: border-box;
+    border-radius: 50%;
+    /* 17% / 14% / 15% of one circle, written as shares of the cluster's width (one circle = 52.14%) */
+    padding: 8.86% 7.3% 7.82%;
+    container-type: inline-size;
+}
+.project-grid > .project:nth-child(1) { left: 0;      top: 40.93%; }   /* Shpruce, the middle */
+.project-grid > .project:nth-child(2) { left: 0;      top: 0; }        /* Succseat, the top petal */
+.project-grid > .project:nth-child(3) { left: 47.86%; top: 20.46%; }   /* Big Clock, upper right */
+.project-grid > .project:nth-child(4) { left: 47.86%; top: 61.39%; }   /* Game Night, lower right */
+.project-grid > .project .project-name { font-size: 9cqw; }
+.project-grid > .project p { font-size: 6.8cqw; line-height: 1.3; min-height: 0; }
