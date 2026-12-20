@@ -1528,15 +1528,16 @@ html { scroll-behavior: smooth; }
     box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(60, 40, 20, .1);
 }
 /* ---- Imperfections, so the print doesn't look factory-new ----
-   The laminate isn't perfectly flat, so the reflection is a little uneven: the window and the sky are
-   masked with a soft mottle that is counter-moved so it stays put on the card while the light slides. */
-.polaroid .window,
-.polaroid .sky {
+   The laminate isn't perfectly flat, so the reflection is a little uneven. The window and the sky sit
+   in one layer that stays put on the card; that layer is masked with a soft mottle and screened onto
+   the print, so the light slides under a fixed pattern and keeps its soft, blurred edges. */
+.polaroid .reflect {
+    inset: 0;
+    mix-blend-mode: screen;
     -webkit-mask-image: url("../images/polaroid-mottle.webp"); mask-image: url("../images/polaroid-mottle.webp");
     -webkit-mask-size: var(--w); mask-size: var(--w);
 }
-.polaroid .window { -webkit-mask-position: calc(-1 * var(--ex)) calc(-1 * var(--ey)); mask-position: calc(-1 * var(--ex)) calc(-1 * var(--ey)); }
-.polaroid .sky { -webkit-mask-position: calc(-.5 * var(--ex)) calc(-.5 * var(--ey)); mask-position: calc(-.5 * var(--ex)) calc(-.5 * var(--ey)); }
+.polaroid .reflect > span { position: absolute; pointer-events: none; mix-blend-mode: normal; }
 /* Wear on the laminate: hairline scratches (mostly running one way, from sliding in a stack), dust,
    a few long faint arcs and a fingerprint near the lower right. A faint copy is always there; a second
    copy shows only where the reflected light is, so the scratches catch the light as the card tilts. */
