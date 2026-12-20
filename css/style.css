@@ -1587,7 +1587,7 @@ html { scroll-behavior: smooth; }
     line-height: 1;
     color: #26252b;
     mix-blend-mode: multiply;
-    transform: translateY(-15%) rotate(2deg);
+    transform: translateY(-10%) rotate(2deg);
 }
 /* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. Its width
    matches the old typed name (about a quarter of the card) */
