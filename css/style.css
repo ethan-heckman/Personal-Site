@@ -1408,7 +1408,8 @@ html { scroll-behavior: smooth; }
         position: relative; z-index: 5;
         background: #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
     }
-    body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; }
+    /* the Polaroid lies on top of the text below it, so its shadow and tilted corners aren't cut off */
+    body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; z-index: 6; }
     body#top .header-polaroid .polaroid { margin: 0 auto; }
     body#top #main-content > .intro { margin: 0; padding-top: 2.5rem; padding-bottom: 2rem; }
     body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
