@@ -1853,3 +1853,37 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 @media (prefers-reduced-motion: reduce) { .project-grid > .project { transition: none; } }
 /* the project circles have no border */
 .project-grid > .project { border: 0; }
+
+/* ---- Large screens: the photo is a round pin-back button instead of a Polaroid. The same card, with
+   its paper and label stripped back: the photo fills a domed circle with a rolled, shaded rim and a
+   glossy highlight; the reflection still slides and the card still tilts toward the pointer. The
+   marker name sits under the button. (The script's card shadow is replaced by the button's own.) */
+@media (min-width: 761px) {
+    .polaroid { background: none; box-shadow: none !important; border-radius: 50%; }
+    .polaroid .paper,
+    .polaroid .laminate,
+    .polaroid .label::after { display: none; }
+    .polaroid .top {
+        padding: 0; border-radius: 50%; overflow: hidden;
+        box-shadow: 0 1px 2px rgba(40, 26, 14, .22), 0 5px 10px rgba(40, 26, 14, .14), 0 12px 24px rgba(40, 26, 14, .1);
+    }
+    .polaroid .photo { border-radius: 50%; }
+    .polaroid .photo .edge { border-radius: 50%; }
+    .polaroid .gloss { border-radius: 50%; }
+    /* the rolled rim: darker where the print wraps over the edge, a bright line where it catches the light */
+    .polaroid .bevel {
+        border-radius: 50%;
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, .35),
+            inset 0 0 0 calc(var(--w) * .018) rgba(30, 18, 8, .12),
+            inset 0 calc(var(--w) * .03) calc(var(--w) * .05) rgba(255, 255, 255, .22),
+            inset 0 calc(var(--w) * -.04) calc(var(--w) * .07) rgba(30, 18, 8, .3);
+    }
+    /* the dome: a soft highlight up and to the left */
+    .polaroid .gloss::before {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .38), rgba(255, 255, 255, .08) 32%, transparent 55%);
+        mix-blend-mode: screen; pointer-events: none;
+    }
+    .polaroid .label { background: none; height: calc(var(--w) * .24); margin-top: calc(var(--w) * .02); }
+}
