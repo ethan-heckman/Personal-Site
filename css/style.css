@@ -1859,7 +1859,13 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
    glossy highlight; the reflection still slides and the card still tilts toward the pointer. The
    marker name sits under the button. (The script's card shadow is replaced by the button's own.) */
 @media (min-width: 761px) {
-    .polaroid { background: none; box-shadow: none !important; border-radius: 50%; }
+    .polaroid { background: none; box-shadow: none !important; }
+    /* it pivots around the centre of the circle (not the middle of circle + name), with a gentle
+       perspective, so a tilt foreshortens it evenly instead of pinching one end into an egg */
+    .polaroid {
+        transform-origin: 50% calc(var(--w) / 2);
+        transform: perspective(2600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
+    }
     .polaroid .paper,
     .polaroid .laminate,
     .polaroid .label::after { display: none; }
