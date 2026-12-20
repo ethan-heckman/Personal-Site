@@ -1369,9 +1369,24 @@ html { scroll-behavior: smooth; }
     body#top .card-grid,
     body#top .white-space,
     body#top .story-map { background: transparent; }
-    /* On desktop the page slides up over the pinned pond; on phones there's no pond, and with the
-       sections see-through the pinned nav would show through them, so the header scrolls away. */
-    body#top .scene-header { position: relative; }
+    /* The header is a strip of whiter paper torn off along the bottom, lying on the watercolour page.
+       It is only as tall as the nav and scrolls away with the page (on desktop the page slides up over
+       the pinned pond instead). The tear is a seamless tile (images/torn-edge.webp, drawn at 2x): the
+       sheet's surface in the same colour as the strip, then the white fibrous core where the paper
+       pulled apart, then a soft shadow on the page. The Polaroid sits on the page below it. */
+    body#top .scene-header {
+        position: relative; z-index: 2;
+        height: auto; overflow: visible;
+        padding-bottom: .15rem;
+        background: #f7f6f3;
+    }
+    body#top .scene-header::after {
+        content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 14px); height: 50px;
+        background: url("../images/torn-edge.webp") 0 0 / 600px 50px repeat-x;
+        pointer-events: none;
+    }
+    body#top #main-content { margin-top: 0; border-radius: 0; }
+    body#top .header-polaroid { margin-top: 2.5rem; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
