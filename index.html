@@ -119,7 +119,11 @@
                 </li>
                 <li class="project project-art project-game">
                     <h3 class="project-name"><a href="gamenight.html">Game Night</a></h3>
-                    <div class="project-logo" aria-hidden="true"></div>
+                    <picture class="project-logo">
+                        <!-- a still stack for people who ask for reduced motion -->
+                        <source srcset="images/projects/chip-still.png" media="(prefers-reduced-motion: reduce)">
+                        <img src="images/projects/chip-shuffle.webp" alt="">
+                    </picture>
                     <p>Tabletop simulator powered by Three.js and Photon.</p>
                 </li>
             </ul>
