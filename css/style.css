@@ -1388,56 +1388,81 @@ html { scroll-behavior: smooth; }
     body#top #main-content { margin-top: 0; border-radius: 0; }
     body#top .header-polaroid { margin-top: 2.5rem; }
 
-    /* ---- Cascading sheets: Projects, Contact and About are each a sheet of the same watercolour
-       paper, a touch lighter at each level, lying on top of the one above with a torn top edge.
-       Each sheet starts right where the one above ends; its tear (drawn above its box) laps over the
-       bottom of the sheet above. js/sheets.js slides each sheet up into place as it comes into view.
-       The About sheet is three boxes (its heading, the slideshow and the footer) sharing one
-       background, so the gaps between them are padding rather than margins. */
-    body#top #main-content > .projects { --lift: .3; margin-top: 3rem; padding-top: 1.75rem; padding-bottom: 4.5rem; }
-    body#top #main-content > .contact { --lift: .45; margin-top: 0; padding-top: 1.75rem; padding-bottom: 4.5rem; }
-    body#top #main-content > .story-heading { --lift: .6; margin: 0; padding: 1.75rem 1.5rem 1.25rem; max-width: none; }
-    body#top #main-content > .story.slideshow { --lift: .6; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
-    body#top #main-content > .site-footer { --lift: .6; margin-top: 0; max-width: none; }
+    /* ---- A stack of torn sheets. The header is the top sheet; each section lies under the one
+       before it, and every sheet is torn along its bottom, the same way as the header, lapping over
+       the next. The intro (Polaroid, tagline and paragraph) is the watercolour paper with a white
+       fibrous tear; Projects, Contact and About are flat colours with plain torn edges. Underneath it
+       all is a slightly darker "table", seen only while a sheet slides up into place (js/sheets.js). */
+    body#top { background: #e4e0d9 url("../images/paper.webp") 0 0 / 550px repeat; }
+    body#top::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(70, 52, 34, .1); pointer-events: none; }
+    body#top .scene-header { z-index: 10; }
+
+    /* the intro sheet: three boxes sharing the textured paper, spaced with padding so it has no gaps */
+    body#top .header-polaroid,
+    body#top #main-content > .intro,
+    body#top #main-content > .prose {
+        position: relative; z-index: 5;
+        background: #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
+    }
+    body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; }
+    body#top .header-polaroid .polaroid { margin: 0 auto; }
+    body#top #main-content > .intro { margin: 0; padding-top: 2.5rem; padding-bottom: 2rem; }
+    body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
+
+    /* the flat sheets */
+    body#top #main-content > .projects { --sheet: #f3f1ec; --tear-x: -190px; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .contact { --sheet: #ebe8e2; --tear-x: -380px; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .story-heading { --sheet: #f5f3ef; z-index: 2; margin: 0; padding: 3rem 1.5rem 1.25rem; max-width: none; }
+    body#top #main-content > .story.slideshow { --sheet: #f5f3ef; z-index: 2; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
+    body#top #main-content > .site-footer { --sheet: #f5f3ef; z-index: 2; margin-top: 0; max-width: none; }
     body#top .story-hint { top: auto; bottom: 3.1rem; }
     body#top #main-content > .projects,
     body#top #main-content > .contact,
     body#top #main-content > .story-heading,
     body#top #main-content > .story.slideshow,
-    body#top #main-content > .site-footer {
-        position: relative;
-        background:
-            linear-gradient(rgba(255, 255, 255, var(--lift)), rgba(255, 255, 255, var(--lift))),
-            url("../images/paper.webp") 0 0 / 550px, #efede9;
-        transition: transform .9s cubic-bezier(.2, .75, .25, 1);
-    }
-    /* the torn top edge: the sheet's own paper, cut to the tear's shape, with the white core over it;
-       the texture is shifted 50px so it lines up with the sheet below the tear */
+    body#top #main-content > .site-footer { position: relative; background: var(--sheet); }
+
+    /* torn bottom edges: a soft shadow on the sheet below (::before), then the sheet's own paper cut to
+       the tear (::after). The tile is shifted a different amount on each sheet so no two tears match. */
+    body#top #main-content > .prose::before,
     body#top #main-content > .projects::before,
     body#top #main-content > .contact::before,
-    body#top #main-content > .story-heading::before {
-        content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 50px; pointer-events: none;
-        background:
-            url("../images/sheet-tear-core.webp") 0 0 / 600px 50px repeat-x,
-            linear-gradient(rgba(255, 255, 255, var(--lift)), rgba(255, 255, 255, var(--lift))),
-            url("../images/paper.webp") 0 50px / 550px, #efede9;
-        -webkit-mask: url("../images/sheet-tear-mask.webp") 0 0 / 600px 50px repeat-x;
-                mask: url("../images/sheet-tear-mask.webp") 0 0 / 600px 50px repeat-x;
-    }
-    /* its soft shadow on the sheet above */
+    body#top #main-content > .prose::after,
     body#top #main-content > .projects::after,
-    body#top #main-content > .contact::after,
-    body#top #main-content > .story-heading::after {
-        content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 50px; pointer-events: none;
-        background: url("../images/sheet-tear-shadow.webp") 0 0 / 600px 50px repeat-x;
+    body#top #main-content > .contact::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 50px; pointer-events: none;
     }
-    /* waiting below the fold: a little lower, until js/sheets.js lets it slide up */
+    body#top #main-content > .prose::before { background: url("../images/tear-fibre-shadow.webp") 0 0 / 600px 50px repeat-x; }
+    body#top #main-content > .prose::after {
+        background:
+            url("../images/tear-fibre-core.webp") 0 0 / 600px 50px repeat-x,
+            #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
+        -webkit-mask: url("../images/tear-fibre-mask.webp") 0 0 / 600px 50px repeat-x;
+                mask: url("../images/tear-fibre-mask.webp") 0 0 / 600px 50px repeat-x;
+    }
+    body#top #main-content > .projects::before,
+    body#top #main-content > .contact::before { background: url("../images/tear-flat-shadow.webp") var(--tear-x) 0 / 600px 50px repeat-x; }
+    body#top #main-content > .projects::after,
+    body#top #main-content > .contact::after {
+        background: var(--sheet);
+        -webkit-mask: url("../images/tear-flat-mask.webp") var(--tear-x) 0 / 600px 50px repeat-x;
+                mask: url("../images/tear-flat-mask.webp") var(--tear-x) 0 / 600px 50px repeat-x;
+    }
+
+    /* sliding into place: a sheet below the screen waits lower down, then slides up under the torn
+       edge of the sheet above */
+    body#top #main-content > .projects,
+    body#top #main-content > .contact,
+    body#top #main-content > .story-heading,
+    body#top #main-content > .story.slideshow,
+    body#top #main-content > .site-footer { transition: transform .9s cubic-bezier(.2, .75, .25, 1); }
     body#top #main-content > .sheet-waiting { transform: translateY(90px); }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
     body#top #main-content > * { transition: none; }
     body#top #main-content > .sheet-waiting { transform: none; }
 }
+
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
    then each place's text on the left with the map on the right), but in one fixed window that steps
