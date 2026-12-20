@@ -15,8 +15,8 @@
     /* what the nav jumps to, and how many sheets are already stacked above each */
     const targets = [[pick('.projects'), 1], [pick('.contact'), 2], [pick('.story-heading'), 3]].filter(t => t[0]);
     if (!header || !sheets.length) return;
-    const STEP = 14;    /* px between one stacked edge and the next */
-    const TUCK = 6;     /* the first edge tucks this far up under the header's own torn edge */
+    const STEP = 26;    /* px between one stacked edge and the next */
+    const TUCK = -6;    /* the first edge sits this far below the header box (negative: lower) */
     const TEAR = 30;    /* roughly how far a torn edge hangs below its sheet */
 
     function layout() {
