@@ -1851,3 +1851,5 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .project-grid > .project:has(.project-name a:focus-visible) { outline: 2px solid #934d2e; outline-offset: 4px; }
 .project-grid > .project p a { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .project-grid > .project { transition: none; } }
+/* the project circles have no border */
+.project-grid > .project { border: 0; }
