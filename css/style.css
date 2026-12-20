@@ -1834,3 +1834,20 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .project-grid > .project:nth-child(4) { left: 47.86%; top: 61.39%; }   /* Game Night, lower right */
 .project-grid > .project .project-name { font-size: 9cqw; }
 .project-grid > .project p { font-size: 6.8cqw; line-height: 1.3; min-height: 0; }
+
+/* ---- The whole circle is the link: the project's name stays a real link (so it is announced once,
+   by name) but looks like a plain title, and its click area is stretched over the circle. Hovering or
+   tabbing to a circle makes it grow and lift above its neighbours; tabbing also rings it. The Braun
+   link in Big Clock's blurb sits above the stretched area, so it still works on its own. */
+.project-grid > .project { transition: transform .25s ease, box-shadow .25s ease; }
+.project-grid > .project:hover,
+.project-grid > .project:focus-within { transform: scale(1.08); z-index: 2; box-shadow: 0 8px 22px rgba(50, 32, 16, .14); }
+.project-grid > .project .project-name a:link,
+.project-grid > .project .project-name a:visited,
+.project-grid > .project .project-name a:hover,
+.project-grid > .project .project-name a:focus-visible { color: #2c2b27; text-decoration: none; }
+.project-grid > .project .project-name a::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.project-grid > .project .project-name a:focus-visible { outline: none; }
+.project-grid > .project:has(.project-name a:focus-visible) { outline: 2px solid #934d2e; outline-offset: 4px; }
+.project-grid > .project p a { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .project-grid > .project { transition: none; } }
