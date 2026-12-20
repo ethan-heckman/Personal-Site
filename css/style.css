@@ -1436,7 +1436,8 @@ html { scroll-behavior: smooth; }
     }
 
     /* torn bottom edges: a soft shadow on the sheet below (::before), then the sheet's own paper cut to
-       the tear (::after). Every sheet, the header included, has a tear of its own. */
+       the tear (::after), with the exposed fibrous core over it. Every sheet, the header included, has a
+       tear of its own. */
     body#top #main-content > .prose::before,
     body#top #main-content > .projects::before,
     body#top #main-content > .contact::before,
@@ -1465,6 +1466,13 @@ html { scroll-behavior: smooth; }
                 mask: 0 0 / 600px 50px repeat-x;
     }
     body#top #main-content > .projects::after { -webkit-mask-image: url("../images/tear-projects-mask.webp"); mask-image: url("../images/tear-projects-mask.webp"); }
+    body#top #main-content > .projects::after {
+        background:
+            url("../images/tear-projects-core.webp") 0 0 / 600px 50px repeat-x,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 calc(-1 * var(--h, 0px)) / 200px,
+            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) - var(--h, 0px)) / 400px,
+            var(--sheet);
+    }
     body#top #main-content > .contact::after { -webkit-mask-image: url("../images/tear-contact-mask.webp"); mask-image: url("../images/tear-contact-mask.webp"); }
 
     /* stacking: the intro's last box, Projects and Contact are pinned by their bottom edges, one step
@@ -1714,7 +1722,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
    the link colour still reads (5.5:1). The torn edge continues the paper from the sheet. */
 @media (max-width: 760px) {
     body#top #main-content > .contact { background: #a98f73 url("../images/kraft.webp") 0 0 / 600px; }
-    body#top #main-content > .contact::after { background: #a98f73 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
+    body#top #main-content > .contact::after { background: url("../images/tear-contact-core.webp") 0 0 / 600px 50px repeat-x, #a98f73 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
     body#top .contact h2,
     body#top .contact p { color: #110e0b; }
     body#top .contact-email:link,
