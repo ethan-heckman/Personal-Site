@@ -20,6 +20,8 @@
     const TEAR = 30;    /* roughly how far a torn edge hangs below its sheet */
 
     function layout() {
+        /* each sheet's height, so the texture on its torn edge continues from the sheet itself */
+        sheets.forEach(el => el.style.setProperty('--h', el.offsetHeight + 'px'));
         if (!phone.matches) {
             sheets.forEach(el => el.style.removeProperty('top'));
             targets.forEach(([el]) => el.style.removeProperty('scroll-margin-top'));

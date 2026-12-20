@@ -1414,17 +1414,25 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
 
     /* the flat sheets */
-    body#top #main-content > .projects { --sheet: #f3f1ec; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
-    body#top #main-content > .contact { --sheet: #ebe8e2; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
-    body#top #main-content > .story-heading { --sheet: #f5f3ef; z-index: 2; margin: 0; padding: 3rem 1.5rem 1.25rem; max-width: none; }
-    body#top #main-content > .story.slideshow { --sheet: #f5f3ef; z-index: 2; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
-    body#top #main-content > .site-footer { --sheet: #f5f3ef; z-index: 2; margin-top: 0; max-width: none; }
+    body#top #main-content > .projects { --sheet: #f3f1ec; --gx: 0px; --gy: 0px; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .contact { --sheet: #ebe8e2; --gx: 137px; --gy: 251px; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .story-heading { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin: 0; padding: 3rem 1.5rem 1.25rem; max-width: none; }
+    body#top #main-content > .story.slideshow { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
+    body#top #main-content > .site-footer { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin-top: 0; max-width: none; }
     body#top .story-hint { top: auto; bottom: 3.1rem; }
     body#top #main-content > .projects,
     body#top #main-content > .contact,
     body#top #main-content > .story-heading,
     body#top #main-content > .story.slideshow,
-    body#top #main-content > .site-footer { position: relative; background: var(--sheet); }
+    body#top #main-content > .site-footer {
+        position: relative;
+        /* flat colour, roughened: fine grain, faint blotches, specks of dirt and stray fibres
+           (images/sheet-grime.webp), started at a different spot on each sheet */
+        background:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px,
+            url("../images/sheet-grime.webp") var(--gx, 0px) var(--gy, 0px) / 400px,
+            var(--sheet);
+    }
 
     /* torn bottom edges: a soft shadow on the sheet below (::before), then the sheet's own paper cut to
        the tear (::after). Every sheet, the header included, has a tear of its own. */
@@ -1448,7 +1456,10 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .contact::before { background: url("../images/tear-contact-shadow.webp") 0 0 / 600px 50px repeat-x; }
     body#top #main-content > .projects::after,
     body#top #main-content > .contact::after {
-        background: var(--sheet);
+        background:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 calc(-1 * var(--h, 0px)) / 200px,
+            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) - var(--h, 0px)) / 400px,
+            var(--sheet);
         -webkit-mask: 0 0 / 600px 50px repeat-x;
                 mask: 0 0 / 600px 50px repeat-x;
     }
