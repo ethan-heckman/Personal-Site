@@ -1841,7 +1841,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
    link in Big Clock's blurb sits above the stretched area, so it still works on its own. */
 .project-grid > .project { transition: transform .25s ease, box-shadow .25s ease; }
 .project-grid > .project:hover,
-.project-grid > .project:focus-within { transform: scale(1.08); z-index: 2; box-shadow: 0 8px 22px rgba(50, 32, 16, .14); }
+.project-grid > .project:focus-within { transform: scale(1.08); z-index: 2; box-shadow: 0 6px 20px rgba(50, 32, 16, .08); }
 .project-grid > .project .project-name a:link,
 .project-grid > .project .project-name a:visited,
 .project-grid > .project .project-name a:hover,
