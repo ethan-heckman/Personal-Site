@@ -1369,6 +1369,19 @@ html { scroll-behavior: smooth; }
     .scene-header nav a:visited,
     .scene-header nav a:hover { color: #000000; text-shadow: none; }
     .scene-header nav a:focus-visible { outline-color: #000000; }
+
+    /* Home page on phones: watercolour paper behind everything. The tile is seamless, tinted to the
+       page colour (which stays underneath as the fallback, and is what Safari uses around the Dynamic
+       Island), and drawn at half its pixel size so it stays crisp on 2x screens. The sections that
+       normally paint the page colour go see-through so the paper shows through them. */
+    body#top { background: #efede9 url("../images/paper.webp") 0 0 / 550px repeat; }
+    body#top #main-content,
+    body#top .card-grid,
+    body#top .white-space,
+    body#top .story-map { background: transparent; }
+    /* On desktop the page slides up over the pinned pond; on phones there's no pond, and with the
+       sections see-through the pinned nav would show through them, so the header scrolls away. */
+    body#top .scene-header { position: relative; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
