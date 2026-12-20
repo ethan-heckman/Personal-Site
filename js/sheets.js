@@ -1,7 +1,6 @@
-/* Phones: the page is a stack of torn sheets under the pinned header (styles in css/style.css). As you
-   scroll down, each sheet slides up and then stays put with only its torn bottom edge showing, just
-   below the edge of the sheet above, so the edges pile up under the header like a cascade. The next
-   sheet slides up from underneath. Scrolling back up unstacks them.
+/* Phones: torn sheets under the pinned header (styles in css/style.css). As you scroll down, the intro
+   slides up and then stays put with only its torn bottom edge showing under the header's edge, and
+   the rest of the page slides up from underneath it. Scrolling back up brings it back.
 
    Each sheet is position: sticky; this sets its `top` so that its bottom edge (where its tear hangs)
    stops at the header's bottom plus one step per level. Sections that the nav jumps to leave room
@@ -10,10 +9,11 @@
     const phone = matchMedia('(max-width: 760px)');
     const header = document.querySelector('.scene-header');
     const pick = sel => document.querySelector('#main-content > ' + sel);
-    /* the sheets with a torn bottom edge, top to bottom: the intro (its last box), Projects, Contact */
-    const sheets = [pick('.prose'), pick('.projects'), pick('.contact')].filter(Boolean);
-    /* what the nav jumps to, and how many sheets are already stacked above each */
-    const targets = [[pick('.projects'), 1], [pick('.contact'), 2], [pick('.story-heading'), 3]].filter(t => t[0]);
+    /* the sheets that stack under the header: just the intro (its last box). Projects, the Contact band
+       and About scroll normally. */
+    const sheets = [pick('.prose')].filter(Boolean);
+    /* what the nav jumps to, and how many sheets are stacked above each */
+    const targets = [[pick('.projects'), 1], [pick('.contact'), 1], [pick('.story-heading'), 1]].filter(t => t[0]);
     /* sheets made of several boxes: the texture is shifted in the lower boxes so it runs on unbroken */
     const multi = [[document.querySelector('.header-polaroid'), pick('.intro'), pick('.prose')],
                    [pick('.story-heading'), pick('.story'), pick('.site-footer')]].map(g => g.filter(Boolean));

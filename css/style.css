@@ -1475,12 +1475,9 @@ html { scroll-behavior: smooth; }
     }
     body#top #main-content > .contact::after { -webkit-mask-image: url("../images/tear-contact-mask.webp"); mask-image: url("../images/tear-contact-mask.webp"); }
 
-    /* stacking: the intro's last box, Projects and Contact are pinned by their bottom edges, one step
-       apart, under the header, so as you scroll each slides up and stays with just its torn edge
-       showing below the one above (js/sheets.js sets each one's top) */
-    body#top #main-content > .prose,
-    body#top #main-content > .projects,
-    body#top #main-content > .contact { position: sticky; }
+    /* stacking: the intro's last box is pinned by its bottom edge under the header, so as you scroll it
+       slides up and stays with just its torn edge showing (js/sheets.js sets its top) */
+    body#top #main-content > .prose { position: sticky; }
 }
 
 
@@ -1755,4 +1752,52 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     font-size: clamp(1.875rem, 4.5vw, 2.1rem);
     letter-spacing: 0;
     line-height: 1.1;
+}
+
+/* ---- Phones: Projects and About are one strip of paper, and Contact is a band of kraft lying across
+   it, torn along its top and bottom. The band's paper is drawn by its ::after (cut by a top tear, a
+   solid middle and a bottom tear, all as one mask), its shadows by its ::before; the box itself has no
+   background, so the band can lap over the strip above and below. Only the intro still stacks under
+   the header (js/sheets.js); Projects, Contact and About scroll normally. */
+@media (max-width: 760px) {
+    body#top #main-content > .projects { --sheet: #f5f3ef; z-index: 3; position: relative; padding-bottom: 3.5rem; }
+    body#top #main-content > .projects::before,
+    body#top #main-content > .projects::after { content: none; }
+    body#top #main-content > .story-heading,
+    body#top #main-content > .story.slideshow,
+    body#top #main-content > .site-footer { z-index: 2; }
+    body#top #main-content > .story-heading { padding-top: 3.5rem; }
+
+    body#top #main-content > .contact {
+        position: relative; z-index: 4;
+        background: none;
+        padding-top: 1.75rem; padding-bottom: 2.25rem;
+    }
+    body#top #main-content > .contact::before,
+    body#top #main-content > .contact::after {
+        content: ""; position: absolute; left: 0; right: 0; top: -50px; bottom: -50px; height: auto; pointer-events: none;
+    }
+    body#top #main-content > .contact::before {
+        z-index: -2;
+        background:
+            url("../images/tear-contact-top-shadow.webp") 0 0 / 600px 50px repeat-x,
+            url("../images/tear-contact-shadow.webp") 0 100% / 600px 50px repeat-x;
+    }
+    body#top #main-content > .contact::after {
+        z-index: -1;
+        background:
+            url("../images/tear-contact-top-core.webp") 0 0 / 600px 50px repeat-x,
+            url("../images/tear-contact-core.webp") 0 100% / 600px 50px repeat-x,
+            #a98f73 url("../images/kraft.webp") 0 0 / 600px;
+        -webkit-mask:
+            url("../images/tear-contact-top-mask.webp") 0 0 / 600px 50px repeat-x,
+            linear-gradient(#000, #000) 0 50px / 100% calc(100% - 100px) no-repeat,
+            url("../images/tear-contact-mask.webp") 0 100% / 600px 50px repeat-x;
+                mask:
+            url("../images/tear-contact-top-mask.webp") 0 0 / 600px 50px repeat-x,
+            linear-gradient(#000, #000) 0 50px / 100% calc(100% - 100px) no-repeat,
+            url("../images/tear-contact-mask.webp") 0 100% / 600px 50px repeat-x;
+    }
+    body#top #main-content > .projects,
+    body#top #main-content > .contact { position: relative; }
 }
