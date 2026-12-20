@@ -1699,3 +1699,11 @@ html { scroll-behavior: smooth; }
     .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
     .polaroid { border: 1px solid CanvasText; }
 }
+
+/* ---- Body text in Courier Prime (home page). The headings, nav and bold project links keep their
+   fonts. Courier Prime has no light weight, so the text is set in its regular. */
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+body#top,
+body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; }
