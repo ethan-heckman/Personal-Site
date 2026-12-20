@@ -1547,7 +1547,15 @@ html { scroll-behavior: smooth; }
     background: url("../images/polaroid-wear.webp") 0 0 / 100% 100% no-repeat;
     mix-blend-mode: screen;
 }
-.polaroid .wear { opacity: .45; }
+.polaroid .wear { opacity: .6; }
+/* the dark side of the same marks (dust grains, the grooves beside scratches, fibres), so they also show
+   on the white border and the bright parts of the photo, where light marks would disappear */
+.polaroid .grime {
+    inset: 0;
+    background: url("../images/polaroid-grime.webp") 0 0 / 100% 100% no-repeat;
+    mix-blend-mode: multiply;
+    opacity: .7;
+}
 .polaroid .glint {
     -webkit-mask-image: radial-gradient(ellipse 42% 55% at calc(34% + var(--ex)) calc(18% + var(--ey)), #000, transparent);
             mask-image: radial-gradient(ellipse 42% 55% at calc(34% + var(--ex)) calc(18% + var(--ey)), #000, transparent);
