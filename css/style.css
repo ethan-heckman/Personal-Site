@@ -1744,7 +1744,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 #main-content > .contact h2 {
     font-family: "Courier Prime", "Courier New", monospace;
     font-weight: 400;
-    font-size: clamp(2.25rem, 5.5vw, 2.6rem);
+    font-size: clamp(1.875rem, 4.5vw, 2.1rem);
     letter-spacing: 0;
     line-height: 1.1;
 }
