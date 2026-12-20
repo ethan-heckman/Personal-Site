@@ -1387,6 +1387,56 @@ html { scroll-behavior: smooth; }
     }
     body#top #main-content { margin-top: 0; border-radius: 0; }
     body#top .header-polaroid { margin-top: 2.5rem; }
+
+    /* ---- Cascading sheets: Projects, Contact and About are each a sheet of the same watercolour
+       paper, a touch lighter at each level, lying on top of the one above with a torn top edge.
+       Each sheet starts right where the one above ends; its tear (drawn above its box) laps over the
+       bottom of the sheet above. js/sheets.js slides each sheet up into place as it comes into view.
+       The About sheet is three boxes (its heading, the slideshow and the footer) sharing one
+       background, so the gaps between them are padding rather than margins. */
+    body#top #main-content > .projects { --lift: .3; margin-top: 3rem; padding-top: 1.75rem; padding-bottom: 4.5rem; }
+    body#top #main-content > .contact { --lift: .45; margin-top: 0; padding-top: 1.75rem; padding-bottom: 4.5rem; }
+    body#top #main-content > .story-heading { --lift: .6; margin: 0; padding: 1.75rem 1.5rem 1.25rem; max-width: none; }
+    body#top #main-content > .story.slideshow { --lift: .6; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
+    body#top #main-content > .site-footer { --lift: .6; margin-top: 0; max-width: none; }
+    body#top .story-hint { top: auto; bottom: 3.1rem; }
+    body#top #main-content > .projects,
+    body#top #main-content > .contact,
+    body#top #main-content > .story-heading,
+    body#top #main-content > .story.slideshow,
+    body#top #main-content > .site-footer {
+        position: relative;
+        background:
+            linear-gradient(rgba(255, 255, 255, var(--lift)), rgba(255, 255, 255, var(--lift))),
+            url("../images/paper.webp") 0 0 / 550px, #efede9;
+        transition: transform .9s cubic-bezier(.2, .75, .25, 1);
+    }
+    /* the torn top edge: the sheet's own paper, cut to the tear's shape, with the white core over it;
+       the texture is shifted 50px so it lines up with the sheet below the tear */
+    body#top #main-content > .projects::before,
+    body#top #main-content > .contact::before,
+    body#top #main-content > .story-heading::before {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 50px; pointer-events: none;
+        background:
+            url("../images/sheet-tear-core.webp") 0 0 / 600px 50px repeat-x,
+            linear-gradient(rgba(255, 255, 255, var(--lift)), rgba(255, 255, 255, var(--lift))),
+            url("../images/paper.webp") 0 50px / 550px, #efede9;
+        -webkit-mask: url("../images/sheet-tear-mask.webp") 0 0 / 600px 50px repeat-x;
+                mask: url("../images/sheet-tear-mask.webp") 0 0 / 600px 50px repeat-x;
+    }
+    /* its soft shadow on the sheet above */
+    body#top #main-content > .projects::after,
+    body#top #main-content > .contact::after,
+    body#top #main-content > .story-heading::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 50px; pointer-events: none;
+        background: url("../images/sheet-tear-shadow.webp") 0 0 / 600px 50px repeat-x;
+    }
+    /* waiting below the fold: a little lower, until js/sheets.js lets it slide up */
+    body#top #main-content > .sheet-waiting { transform: translateY(90px); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+    body#top #main-content > * { transition: none; }
+    body#top #main-content > .sheet-waiting { transform: none; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
