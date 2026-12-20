@@ -1736,3 +1736,6 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     body#top .intro-tagline { color: #3f3a34; }
     body#top #main-content > .prose p { color: #1a1612; }
 }
+
+/* the tagline under the photo is set in italic */
+.intro-tagline { font-style: italic; }
