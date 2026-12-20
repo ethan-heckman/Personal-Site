@@ -1430,8 +1430,8 @@ html { scroll-behavior: smooth; }
         /* flat colour, roughened: fine grain, faint blotches, specks of dirt and stray fibres
            (images/sheet-grime.webp), started at a different spot on each sheet */
         background:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px,
-            url("../images/sheet-grime.webp") var(--gx, 0px) var(--gy, 0px) / 400px,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 var(--sy, 0px) / 200px,
+            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) + var(--sy, 0px)) / 400px,
             var(--sheet);
     }
 
@@ -1707,3 +1707,18 @@ html { scroll-behavior: smooth; }
 @font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 body#top,
 body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; }
+
+/* ---- Phones: the Contact sheet is kraft paper (Resource Boy kraft paper texture 45, cut to a seamless
+   tile, images/kraft.webp, drawn at half its pixel size). Its text is near-black ink, which keeps at
+   least 4.8:1 even over the darkest patches of the paper, and the email is a cream label stuck on it so
+   the link colour still reads (5.5:1). The torn edge continues the paper from the sheet. */
+@media (max-width: 760px) {
+    body#top #main-content > .contact { background: #9f8569 url("../images/kraft.webp") 0 0 / 600px; }
+    body#top #main-content > .contact::after { background: #9f8569 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
+    body#top .contact h2,
+    body#top .contact p { color: #1a1612; }
+    body#top .contact-email:link,
+    body#top .contact-email:visited { background: #f3efe7; }
+    body#top .contact-email:hover,
+    body#top .contact-email:focus-visible { background: #934d2e; color: #f9f8f6; }
+}
