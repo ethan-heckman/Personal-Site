@@ -1395,7 +1395,12 @@ html { scroll-behavior: smooth; }
        all is a slightly darker "table", seen only while a sheet slides up into place (js/sheets.js). */
     body#top { background: #e4e0d9 url("../images/paper.webp") 0 0 / 550px repeat; }
     body#top::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(70, 52, 34, .1); pointer-events: none; }
-    body#top .scene-header { z-index: 10; }
+    /* the header stays pinned at the top with its torn edge hanging over whatever scrolls under it.
+       It has a background of its own here, which iPhone Safari copies into the strip around the
+       Dynamic Island; that is the header's own colour, so the strip matches it. Sections leave room
+       for it when a nav link jumps to them. */
+    body#top .scene-header { position: sticky; top: 0; z-index: 10; }
+    body#top #main-content > [id], body#top #main-content > .story-heading { scroll-margin-top: 5.5rem; }
 
     /* the intro sheet: three boxes sharing the textured paper, spaced with padding so it has no gaps */
     body#top .header-polaroid,
@@ -1410,8 +1415,8 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
 
     /* the flat sheets */
-    body#top #main-content > .projects { --sheet: #f3f1ec; --tear-x: -190px; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
-    body#top #main-content > .contact { --sheet: #ebe8e2; --tear-x: -380px; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .projects { --sheet: #f3f1ec; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
+    body#top #main-content > .contact { --sheet: #ebe8e2; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
     body#top #main-content > .story-heading { --sheet: #f5f3ef; z-index: 2; margin: 0; padding: 3rem 1.5rem 1.25rem; max-width: none; }
     body#top #main-content > .story.slideshow { --sheet: #f5f3ef; z-index: 2; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
     body#top #main-content > .site-footer { --sheet: #f5f3ef; z-index: 2; margin-top: 0; max-width: none; }
@@ -1423,7 +1428,7 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .site-footer { position: relative; background: var(--sheet); }
 
     /* torn bottom edges: a soft shadow on the sheet below (::before), then the sheet's own paper cut to
-       the tear (::after). The tile is shifted a different amount on each sheet so no two tears match. */
+       the tear (::after). Every sheet, the header included, has a tear of its own. */
     body#top #main-content > .prose::before,
     body#top #main-content > .projects::before,
     body#top #main-content > .contact::before,
@@ -1432,22 +1437,24 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .contact::after {
         content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 50px; pointer-events: none;
     }
-    body#top #main-content > .prose::before { background: url("../images/tear-fibre-shadow.webp") 0 0 / 600px 50px repeat-x; }
+    body#top #main-content > .prose::before { background: url("../images/tear-intro-shadow.webp") 0 0 / 600px 50px repeat-x; }
     body#top #main-content > .prose::after {
         background:
-            url("../images/tear-fibre-core.webp") 0 0 / 600px 50px repeat-x,
+            url("../images/tear-intro-core.webp") 0 0 / 600px 50px repeat-x,
             #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
-        -webkit-mask: url("../images/tear-fibre-mask.webp") 0 0 / 600px 50px repeat-x;
-                mask: url("../images/tear-fibre-mask.webp") 0 0 / 600px 50px repeat-x;
+        -webkit-mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
+                mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
     }
-    body#top #main-content > .projects::before,
-    body#top #main-content > .contact::before { background: url("../images/tear-flat-shadow.webp") var(--tear-x) 0 / 600px 50px repeat-x; }
+    body#top #main-content > .projects::before { background: url("../images/tear-projects-shadow.webp") 0 0 / 600px 50px repeat-x; }
+    body#top #main-content > .contact::before { background: url("../images/tear-contact-shadow.webp") 0 0 / 600px 50px repeat-x; }
     body#top #main-content > .projects::after,
     body#top #main-content > .contact::after {
         background: var(--sheet);
-        -webkit-mask: url("../images/tear-flat-mask.webp") var(--tear-x) 0 / 600px 50px repeat-x;
-                mask: url("../images/tear-flat-mask.webp") var(--tear-x) 0 / 600px 50px repeat-x;
+        -webkit-mask: 0 0 / 600px 50px repeat-x;
+                mask: 0 0 / 600px 50px repeat-x;
     }
+    body#top #main-content > .projects::after { -webkit-mask-image: url("../images/tear-projects-mask.webp"); mask-image: url("../images/tear-projects-mask.webp"); }
+    body#top #main-content > .contact::after { -webkit-mask-image: url("../images/tear-contact-mask.webp"); mask-image: url("../images/tear-contact-mask.webp"); }
 
     /* sliding into place: a sheet below the screen waits lower down, then slides up under the torn
        edge of the sheet above */
