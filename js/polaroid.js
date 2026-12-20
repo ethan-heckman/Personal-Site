@@ -1,23 +1,23 @@
 /* Tilts the profile Polaroid toward the pointer, eased each frame, and lets it settle flat again.
    The reflection slides about twice as far as the card turns, the opposite way to the tilt, the way a
    fixed window's reflection moves across a glossy print; the laminate reflects more at steeper angles.
-   The shadow moves with the tilt. It only follows a pointer near the card, stops when the card is off
+   The shadow moves with the tilt. It only follows a pointer on or right next to the card, stops when the card is off
    screen, and stays still for people who ask for reduced motion. On touch screens, dragging sideways
    across the card tilts it. */
 (function () {
     const card = document.getElementById('polaroid');
     if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const MAX_X = 15, MAX_Y = 18;
+    const MAX_X = 15, MAX_Y = 18, NEAR = 24; /* NEAR: px beyond the edge that still count */
     let tx = 0, ty = 0, tl = 0, cx = 0, cy = 0, cl = 0, raf = 0, visible = true;
 
     function aim(e) {
         if (!visible) return;
         const r = card.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        /* only a pointer within about one and a half cards of the middle moves it */
-        if (Math.abs(dx) > r.width * 1.6 || Math.abs(dy) > r.height * 1.4) { rest(); return; }
-        ty = Math.max(-1, Math.min(1, dx / (r.width * .85))) * MAX_Y;
-        tx = -Math.max(-1, Math.min(1, dy / (r.height * .85))) * MAX_X;
+        /* only a pointer on the card, or within a small margin of its edge, moves it */
+        if (Math.abs(dx) > r.width / 2 + NEAR || Math.abs(dy) > r.height / 2 + NEAR) { rest(); return; }
+        ty = Math.max(-1, Math.min(1, dx / (r.width / 2))) * MAX_Y;
+        tx = -Math.max(-1, Math.min(1, dy / (r.height / 2))) * MAX_X;
         tl = (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) ? 1 : 0;
         run();
     }
@@ -36,8 +36,9 @@
         const angle = Math.hypot(cx, cy) / Math.hypot(MAX_X, MAX_Y);
         s.setProperty('--gloss', (.1 + angle * .22).toFixed(3));
         const layer = (k, base, blur, col) => (-cy * k).toFixed(1) + 'px ' + (cx * k + base).toFixed(1) + 'px ' + blur + 'px ' + col;
-        s.boxShadow = [layer(.5, 1, 1.5, 'rgba(50,32,16,.2)'), layer(.8, 8, 14, 'rgba(50,32,16,.12)'),
-            layer(1.2, 22, 38, 'rgba(50,32,16,' + (.14 + cl * .06).toFixed(3) + ')')].join(',');
+        /* a short, soft shadow that shifts only a little with the tilt */
+        s.boxShadow = [layer(.1, 1, 2, 'rgba(50,32,16,.16)'), layer(.2, 4, 10, 'rgba(50,32,16,.1)'),
+            layer(.35, 10, 22, 'rgba(50,32,16,' + (.08 + cl * .04).toFixed(3) + ')')].join(',');
         if (Math.abs(tx - cx) > .01 || Math.abs(ty - cy) > .01 || Math.abs(tl - cl) > .002) run();
     }
     addEventListener('pointermove', aim, { passive: true });

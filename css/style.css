@@ -1475,7 +1475,7 @@ html { scroll-behavior: smooth; }
     transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
     touch-action: pan-y; /* sideways drags tilt the card on touch screens; vertical drags still scroll */
     /* a resting shadow; the script moves it with the tilt */
-    box-shadow: 0 1px 1.5px rgba(50, 32, 16, .2), 0 8px 14px rgba(50, 32, 16, .12), 0 22px 38px rgba(50, 32, 16, .14);
+    box-shadow: 0 1px 2px rgba(50, 32, 16, .16), 0 4px 10px rgba(50, 32, 16, .1), 0 10px 22px rgba(50, 32, 16, .08);
 }
 .polaroid .paper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .polaroid .paper .tooth { mix-blend-mode: multiply; opacity: .2; }
