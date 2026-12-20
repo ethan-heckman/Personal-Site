@@ -1391,16 +1391,15 @@ html { scroll-behavior: smooth; }
     /* ---- A stack of torn sheets. The header is the top sheet; each section lies under the one
        before it, and every sheet is torn along its bottom, the same way as the header, lapping over
        the next. The intro (Polaroid, tagline and paragraph) is the watercolour paper with a white
-       fibrous tear; Projects, Contact and About are flat colours with plain torn edges. Underneath it
-       all is a slightly darker "table", seen only while a sheet slides up into place (js/sheets.js). */
+       fibrous tear; Projects, Contact and About are flat colours with plain torn edges. As you scroll,
+       the sheets stack up under the header by their torn edges (js/sheets.js). Underneath it all is a
+       slightly darker "table". */
     body#top { background: #e4e0d9 url("../images/paper.webp") 0 0 / 550px repeat; }
     body#top::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(70, 52, 34, .1); pointer-events: none; }
     /* the header stays pinned at the top with its torn edge hanging over whatever scrolls under it.
        It has a background of its own here, which iPhone Safari copies into the strip around the
-       Dynamic Island; that is the header's own colour, so the strip matches it. Sections leave room
-       for it when a nav link jumps to them. */
+       Dynamic Island; that is the header's own colour, so the strip matches it. */
     body#top .scene-header { position: sticky; top: 0; z-index: 10; }
-    body#top #main-content > [id], body#top #main-content > .story-heading { scroll-margin-top: 5.5rem; }
 
     /* the intro sheet: three boxes sharing the textured paper, spaced with padding so it has no gaps */
     body#top .header-polaroid,
@@ -1456,19 +1455,14 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .projects::after { -webkit-mask-image: url("../images/tear-projects-mask.webp"); mask-image: url("../images/tear-projects-mask.webp"); }
     body#top #main-content > .contact::after { -webkit-mask-image: url("../images/tear-contact-mask.webp"); mask-image: url("../images/tear-contact-mask.webp"); }
 
-    /* sliding into place: a sheet below the screen waits lower down, then slides up under the torn
-       edge of the sheet above */
+    /* stacking: the intro's last box, Projects and Contact are pinned by their bottom edges, one step
+       apart, under the header, so as you scroll each slides up and stays with just its torn edge
+       showing below the one above (js/sheets.js sets each one's top) */
+    body#top #main-content > .prose,
     body#top #main-content > .projects,
-    body#top #main-content > .contact,
-    body#top #main-content > .story-heading,
-    body#top #main-content > .story.slideshow,
-    body#top #main-content > .site-footer { transition: transform .9s cubic-bezier(.2, .75, .25, 1); }
-    body#top #main-content > .sheet-waiting { transform: translateY(90px); }
+    body#top #main-content > .contact { position: sticky; }
 }
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-    body#top #main-content > * { transition: none; }
-    body#top #main-content > .sheet-waiting { transform: none; }
-}
+
 
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
