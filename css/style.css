@@ -618,7 +618,7 @@ h1 {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-/* The body's top corners are rounded with the same 18px radius as the photo fillets. The scene runs
+/* The body's top corners are rounded with an 18px radius. The scene runs
    18px further down behind the body so the cut-away corners show the river rather than the page. */
 :root { --corner: 18px; }
 #main-content {
@@ -626,7 +626,7 @@ h1 {
     z-index: 1;
     margin-top: calc(-1 * var(--corner));
     border-radius: var(--corner) var(--corner) 0 0;
-    display: flow-root; /* keeps the photo's negative top margin from dragging this background up over the scene */
+    display: flow-root; /* keeps the Polaroid's negative top margin from dragging this background up over the scene */
     background-color: #efede9;
 }
 .scene-header canvas {
@@ -725,62 +725,6 @@ h1 {
     .scene-header .bar { font-size: .44rem; }
 }
 
-/* Profile photo straddling the header and body */
-.header-photo {
-    --photo: clamp(280px, 36vw, 440px);
-    --ring: 20px;
-    --fillet: 18px; /* radius of the curve where the ring meets the body's top edge */
-    --R: calc(var(--photo) / 2 + var(--ring)); /* outer radius of the ring */
-    position: relative;
-    z-index: 101; /* above the header, which keeps z-index 100 from the base header rule */
-    width: var(--photo);
-    height: var(--photo);
-    margin: calc(var(--photo) / -2 - var(--ring)) auto 0;
-    border: var(--ring) solid #efede9;
-    border-radius: 50%;
-    background: #efede9;
-}
-.header-photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-}
-/* Fillets, drawn as a tangent-tangent-radius circle: radius --fillet, tangent to the header's bottom
-   edge and to the outside of the ring. For a ring of outer radius R and fillet radius f:
-     --xc = sqrt((R+f)^2 - f^2)   horizontal distance from the photo's centre to the circle's centre
-     --xt = xc * R / (R+f)        horizontal distance to where the circle touches the ring
-     --yt = f * R / (R+f)         height above the edge of that touching point
-   js/photo-fillet.js sets these exactly from the ring's real size; the values here are close fallbacks.
-   Each box runs from the ring tangent point to the edge tangent point and is coloured everywhere outside
-   the circle, which fills only the concave corner between ring, circle and edge. */
-.header-photo {
-    --xc: calc(var(--R) + var(--fillet) - .8px);
-    --xt: calc(var(--R) - .5px);
-    --yt: calc(var(--fillet) * .92);
-}
-.header-photo::before,
-.header-photo::after {
-    content: "";
-    position: absolute;
-    top: calc(var(--R) - var(--ring) - var(--yt));
-    width: calc(var(--xc) - var(--xt));
-    height: var(--yt);
-    pointer-events: none;
-}
-.header-photo::before {
-    left: calc(var(--R) - var(--ring) - var(--xc));
-    background: radial-gradient(circle var(--fillet) at 0 calc(var(--yt) - var(--fillet)), transparent calc(var(--fillet) - .35px), #efede9 calc(var(--fillet) + .35px));
-}
-.header-photo::after {
-    left: calc(var(--R) - var(--ring) + var(--xt));
-    background: radial-gradient(circle var(--fillet) at 100% calc(var(--yt) - var(--fillet)), transparent calc(var(--fillet) - .35px), #efede9 calc(var(--fillet) + .35px));
-}
-/* On narrow phones the photo shrinks so the ring and both fillets fit on screen (they span about the
-   photo plus 112px), so nothing needs clipping. The page used overflow-x: clip here, but Safari also
-   clipped vertically, cutting off the top half of the ring and the fillets above the body's edge. */
-.header-photo { --photo: min(clamp(280px, 36vw, 440px), 100vw - 120px); }
 /* the county map in the About story runs a few pixels past the edges on phones; clip just that section
    (it has no rounded corners, so Safari clips only its sides) */
 #main-content > .story { overflow-x: clip; }
@@ -1377,28 +1321,6 @@ html { scroll-behavior: smooth; }
    pixel-art logos fill more of the space above the name */
 #main-content > .projects { max-width: 72rem; }
 .project-art .project-logo img { height: 92%; max-width: 92%; }
-/* Fillets, drawn crisply: each pseudo-element is the fillet circle itself (radius --fillet, tangent
-   to the body's top edge and to the ring), and a solid box-shadow around it supplies the off-white.
-   clip-path keeps only the corner between the two tangent points, running 1px past the body edge and
-   into the ring (both the same colour) so no seam can show. A rounded border is drawn as a vector
-   edge, so the curve stays sharp at any size, unlike the gradient it replaces. */
-.header-photo::before,
-.header-photo::after {
-    top: calc(var(--R) - var(--ring) - 2 * var(--fillet) + var(--snap, 0px));
-    width: calc(2 * var(--fillet));
-    height: calc(2 * var(--fillet));
-    border-radius: 50%;
-    background: none;
-    box-shadow: 0 0 0 calc(2 * var(--fillet)) #efede9;
-}
-.header-photo::before {
-    left: calc(var(--R) - var(--ring) - var(--xc) - var(--fillet));
-    clip-path: inset(calc(2 * var(--fillet) - var(--yt)) calc(var(--fillet) - var(--xc) + var(--xt) - 1px) -1px var(--fillet));
-}
-.header-photo::after {
-    left: calc(var(--R) - var(--ring) + var(--xc) - var(--fillet));
-    clip-path: inset(calc(2 * var(--fillet) - var(--yt)) var(--fillet) -1px calc(var(--fillet) - var(--xc) + var(--xt) - 1px));
-}
 /* Contact now sits between Projects and About: same gap above it as above About */
 #main-content > .contact { margin-top: 4rem; }
 /* every logo 48px tall (Temple included); the slot is as wide as the widest (Commonwealth, ~57px)
@@ -1437,16 +1359,16 @@ html { scroll-behavior: smooth; }
     #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
 }
 
-/* Phones: no 3D water scene. Instead a side view of the water (js/side-water.js) is drawn over a dark
-   grey sky, the average colour of the 3D scene, with white nav links (10.9:1 contrast). */
+/* Phones: no water scene. The header is the plain page colour (it has no background of its own, so
+   iPhone Safari has none to copy into the strip around the Dynamic Island) with black nav links. */
 @media (max-width: 760px) {
-    .scene-header { background: transparent; } /* the grey sky (#3f3d37) is painted by js/side-water.js; see the note there */
+    .scene-header { background: transparent; }
     .scene-header canvas,
     .scene-header::before { display: none; }
     .scene-header nav a:link,
     .scene-header nav a:visited,
-    .scene-header nav a:hover { color: #ffffff; text-shadow: none; }
-    .scene-header nav a:focus-visible { outline-color: #ffffff; }
+    .scene-header nav a:hover { color: #000000; text-shadow: none; }
+    .scene-header nav a:focus-visible { outline-color: #000000; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
@@ -1520,7 +1442,115 @@ html { scroll-behavior: smooth; }
        a fixed share of the screen, so there's no empty band above or below it */
     .slideshow:not(.started) .story-map { height: calc((100vw - 2rem) * 0.711 + 16px); }
 }
-/* phones: the side view of the water (js/side-water.js) fills the header behind the links */
-@media (max-width: 760px) {
-    .scene-header canvas.side-water { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; filter: none; transform: none; }
+
+/* ---- Profile Polaroid, straddling the header and the body ----
+   Two materials, as on a real print: a paper base across the whole card (warm white with a fine raised
+   tooth, lit from one fixed direction, so it stays matte), and a thick, smooth plastic laminate over the
+   photo and its even border, which smooths the paper under it, catches a thin highlight on its edge and
+   reflects a soft, blurred window of light that slides across as the card tilts (more strongly at steeper
+   angles). The label at the bottom is the bare paper, with the name in marker. js/polaroid.js tilts the
+   card toward the pointer: --rx/--ry are the tilt, --ex/--ey move the reflection, --gloss is how
+   strongly the laminate reflects. */
+@font-face { font-family: "Marker Mark"; src: url("../fonts/MarkerMark-Regular.woff2") format("woff2"); font-display: swap; }
+.header-polaroid {
+    --w: clamp(250px, 27vw, 370px);
+    position: relative;
+    z-index: 101; /* above the header */
+    width: var(--w);
+    margin: calc(var(--w) * -.62) auto 0; /* about half the card rises above the body's top edge */
+}
+@media (max-width: 760px) { .header-polaroid { --w: min(290px, 72vw); } }
+.polaroid {
+    --b: calc(var(--w) * .06);
+    --rx: 0deg; --ry: 0deg; --ex: 0px; --ey: 0px; --gloss: .12; --lift: 0;
+    position: relative;
+    width: var(--w);
+    margin: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #f4f1ea;
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
+    touch-action: pan-y; /* sideways drags tilt the card on touch screens; vertical drags still scroll */
+    /* a resting shadow; the script moves it with the tilt */
+    box-shadow: 0 1px 1.5px rgba(50, 32, 16, .2), 0 8px 14px rgba(50, 32, 16, .12), 0 22px 38px rgba(50, 32, 16, .14);
+}
+.polaroid .paper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.polaroid .paper .tooth { mix-blend-mode: multiply; opacity: .2; }
+.polaroid .paper .mottle { mix-blend-mode: multiply; opacity: .35; }
+.polaroid .top { position: relative; padding: var(--b); }
+.polaroid .photo { position: relative; z-index: 1; aspect-ratio: 1; overflow: hidden; background: #2b1a10; }
+.polaroid .photo img {
+    display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0;
+    /* warm film: a little sepia and warmth, gentle contrast */
+    filter: sepia(.24) saturate(1.02) contrast(1.06) brightness(1.03) hue-rotate(-6deg);
+}
+.polaroid .photo > span, .polaroid .laminate { position: absolute; inset: 0; pointer-events: none; }
+.polaroid .warm { background: linear-gradient(180deg, rgba(255,196,130,.18), rgba(255,140,60,.14)); mix-blend-mode: soft-light; }
+.polaroid .fade { background: #2a170c; mix-blend-mode: lighten; opacity: .5; }
+.polaroid .vignette { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(50, 25, 8, .32) 100%); mix-blend-mode: multiply; }
+.polaroid .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    opacity: .09; mix-blend-mode: overlay;
+}
+.polaroid .photo .edge { box-shadow: inset 0 0 0 1px rgba(40, 25, 12, .22), inset 0 1px 3px rgba(40, 25, 12, .25); }
+/* the laminate: a clear film over the same paper, smoothing the tooth and lifting the white a touch */
+.polaroid .laminate { background: rgba(250, 248, 243, .5); z-index: 0; }
+.polaroid .gloss { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.polaroid .gloss > span { position: absolute; pointer-events: none; }
+/* the reflected window of light: soft, rounded and blurred, sliding with the tilt */
+.polaroid .window {
+    left: 8%; top: -30%; width: 52%; height: 95%;
+    border-radius: 18%;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
+    filter: blur(calc(var(--w) * .05));
+    transform: translate(var(--ex), var(--ey)) rotate(-14deg);
+    mix-blend-mode: screen;
+    opacity: var(--gloss);
+}
+/* the sky above it: a layer five times the card's size whose bright band fades out on both sides, so
+   no edge can slide into view at any angle (the card's top is at 40% of this layer, its bottom at 60%) */
+.polaroid .sky {
+    inset: -200%;
+    background: linear-gradient(170deg,
+      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 35.5%,
+      rgba(255,255,255,.55) 40.5%, rgba(255,255,255,.12) 46%,
+      rgba(255,255,255,0) 52%, rgba(255,255,255,0) 100%);
+    transform: translate(calc(var(--ex) * .5), calc(var(--ey) * .5));
+    mix-blend-mode: screen;
+    opacity: calc(var(--gloss) * .9);
+}
+/* the laminate's edge: a thin bright line along its top and left, a faint darker one down the right */
+.polaroid .bevel {
+    inset: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(60, 40, 20, .1);
+}
+/* the label: the card's paper left bare, very matte, with fibres and a little unevenness */
+.polaroid .label {
+    position: relative; height: calc(var(--w) * .19);
+    background-color: #f4f1ea;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.68' diffuseConstant='1.25' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.6' diffuseConstant='1.2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
+    background-blend-mode: multiply, multiply;
+}
+.polaroid .label::after { content: ""; position: absolute; inset: 0; background: rgba(244, 241, 234, .65); }
+/* the name in marker: the ink soaks into the paper and thins a little across the word */
+.polaroid .name {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0;
+    font-family: "Marker Mark", "Segoe Print", "Bradley Hand", cursive;
+    font-size: calc(var(--w) * .15);
+    font-weight: 400;
+    line-height: 1;
+    color: #26252b;
+    mix-blend-mode: multiply;
+    opacity: .9;
+    transform: translateY(-15%) rotate(2deg);
+    -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.82) 75%);
+            mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.82) 75%);
+}
+@media (forced-colors: active) {
+    .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
+    .polaroid { border: 1px solid CanvasText; }
 }
