@@ -758,15 +758,6 @@ h1 {
     font-weight: 300;
     letter-spacing: -.01em;
 }
-.intro .intro-name {
-    margin: 0;
-    font-family: "Vividly", "Inter", system-ui, sans-serif;
-    font-size: clamp(2.25rem, 6vw, 3rem);
-    font-weight: 400;
-    letter-spacing: 0;
-    line-height: 1.1;
-    color: #2c2b27;
-}
 .intro-tagline {
     margin: .5rem 0 0;
     font-size: 1rem;
@@ -1159,7 +1150,6 @@ html { scroll-behavior: smooth; }
     .step-body { top: calc(42vh + 1.75rem); } /* start just below the fade */
 }
 /* Vividly's built-in spacing is loose; pull its letters together everywhere it's used */
-.intro .intro-name,
 #main-content > .section-heading,
 .projects .section-heading,
 .contact h2,
