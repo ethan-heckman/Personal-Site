@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Ethan is an accessibility professional in Bloomsburg, PA, who builds tools like Shpruce for accessible documents and Succseat for testing center seating.">
     <title>Ethan, accessibility and web</title>
-    <link rel="stylesheet" href="css/style.css?v=20261220h">
+    <link rel="stylesheet" href="css/style.css?v=20261220i">
     <!--Scroll Reset Func-->
     <script>
         if('history' in window && 'scrollRestoration' in window){
@@ -67,7 +67,12 @@
                         <span class="bevel"></span>
                     </span>
                 </div>
-                <div class="label"><h1 class="name">Ethan</h1></div>
+                <div class="label">
+                    <!-- the name in real marker ink (from Marker Mark's colour version). The image's alt text
+                         is the heading's name, so it is still a level-1 heading "Ethan" to screen readers
+                         and search, and the word shows as text if the image doesn't load. -->
+                    <h1 class="name"><img src="images/ethan-marker.webp" alt="Ethan" width="420" height="195"></h1>
+                </div>
             </figure>
         </div>
         <header class="intro">
@@ -258,8 +263,8 @@
             document.body.appendChild(three);
         }
     </script>
-    <script src="js/polaroid.js?v=20261220h"></script>
-    <script src="js/county-map.js?v=20261220h"></script>
-    <script src="js/contact.js?v=20261220h"></script>
+    <script src="js/polaroid.js?v=20261220i"></script>
+    <script src="js/county-map.js?v=20261220i"></script>
+    <script src="js/contact.js?v=20261220i"></script>
 </body>
 </html>

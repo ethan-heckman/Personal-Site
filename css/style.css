@@ -1454,7 +1454,6 @@ html { scroll-behavior: smooth; }
    angles). The label at the bottom is the bare paper, with the name in marker. js/polaroid.js tilts the
    card toward the pointer: --rx/--ry are the tilt, --ex/--ey move the reflection, --gloss is how
    strongly the laminate reflects. */
-@font-face { font-family: "Marker Mark"; src: url("../fonts/MarkerMark-Regular.woff2") format("woff2"); font-display: swap; }
 .header-polaroid {
     --w: clamp(250px, 27vw, 370px);
     position: relative;
@@ -1577,12 +1576,12 @@ html { scroll-behavior: smooth; }
     background-blend-mode: multiply, multiply;
 }
 .polaroid .label::after { content: ""; position: absolute; inset: 0; background: rgba(244, 241, 234, .65); }
-/* the name in marker: the ink soaks into the paper and thins a little across the word */
+/* the name in marker: a scan of real marker ink, multiplied into the paper at 60% */
 .polaroid .name {
     position: absolute; inset: 0; z-index: 1;
     display: flex; align-items: center; justify-content: center;
     margin: 0;
-    font-family: "Marker Mark", "Segoe Print", "Bradley Hand", cursive;
+    font-family: "Segoe Print", "Bradley Hand", cursive; /* only for the alt text, if the image fails */
     font-size: calc(var(--w) * .15);
     font-weight: 400;
     line-height: 1;
@@ -1591,6 +1590,9 @@ html { scroll-behavior: smooth; }
     opacity: .6;
     transform: translateY(-15%) rotate(2deg);
 }
+/* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. Its width
+   matches the old typed name (about a quarter of the card) */
+.polaroid .name img { display: block; width: calc(var(--w) * .256); height: auto; }
 @media (forced-colors: active) {
     .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
     .polaroid { border: 1px solid CanvasText; }
