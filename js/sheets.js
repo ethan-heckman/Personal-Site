@@ -14,7 +14,9 @@
     const sheets = [pick('.prose'), pick('.projects'), pick('.contact')].filter(Boolean);
     /* what the nav jumps to, and how many sheets are already stacked above each */
     const targets = [[pick('.projects'), 1], [pick('.contact'), 2], [pick('.story-heading'), 3]].filter(t => t[0]);
-    const about = [pick('.story-heading'), pick('.story'), pick('.site-footer')].filter(Boolean);
+    /* sheets made of several boxes: the texture is shifted in the lower boxes so it runs on unbroken */
+    const multi = [[document.querySelector('.header-polaroid'), pick('.intro'), pick('.prose')],
+                   [pick('.story-heading'), pick('.story'), pick('.site-footer')]].map(g => g.filter(Boolean));
     if (!header || !sheets.length) return;
     const STEP = 26;    /* px between one stacked edge and the next */
     const TUCK = -6;    /* the first edge sits this far below the header box (negative: lower) */
@@ -23,9 +25,7 @@
     function layout() {
         /* each sheet's height, so the texture on its torn edge continues from the sheet itself */
         sheets.forEach(el => el.style.setProperty('--h', el.offsetHeight + 'px'));
-        /* the About sheet is three boxes; shift the texture in the lower two so it runs on unbroken */
-        let above = 0;
-        about.forEach(el => { el.style.setProperty('--sy', -above + 'px'); above += el.offsetHeight; });
+        multi.forEach(g => { let above = 0; g.forEach(el => { el.style.setProperty('--sy', -above + 'px'); above += el.offsetHeight; }); });
         if (!phone.matches) {
             sheets.forEach(el => el.style.removeProperty('top'));
             targets.forEach(([el]) => el.style.removeProperty('scroll-margin-top'));
@@ -38,7 +38,7 @@
     layout();
     if ('ResizeObserver' in window) {
         const ro = new ResizeObserver(layout);
-        ro.observe(header); sheets.concat(about).forEach(el => ro.observe(el));
+        ro.observe(header); sheets.concat(...multi).forEach(el => ro.observe(el));
     } else addEventListener('resize', layout);
     phone.addEventListener('change', layout);
     addEventListener('load', layout);

@@ -1406,7 +1406,7 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .intro,
     body#top #main-content > .prose {
         position: relative; z-index: 5;
-        background: #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
+        background: #efede9 url("../images/paper.webp") 0 var(--sy, 0px) / 550px repeat;
     }
     /* the Polaroid lies on top of the text below it, so its shadow and tilted corners aren't cut off */
     body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; z-index: 6; }
@@ -1449,7 +1449,7 @@ html { scroll-behavior: smooth; }
     body#top #main-content > .prose::after {
         background:
             url("../images/tear-intro-core.webp") 0 0 / 600px 50px repeat-x,
-            #efede9 url("../images/paper.webp") 0 0 / 550px repeat;
+            #efede9 url("../images/paper.webp") 0 calc(var(--sy, 0px) - var(--h, 0px)) / 550px repeat;
         -webkit-mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
                 mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
     }
@@ -1721,4 +1721,13 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     body#top .contact-email:visited { background: #f3efe7; }
     body#top .contact-email:hover,
     body#top .contact-email:focus-visible { background: #934d2e; color: #f9f8f6; }
+}
+
+/* ---- Phones: a faint shadow under text that sits directly on a textured sheet (the intro's
+   watercolour paper and Contact's kraft), so the letters sit a hair above the grain */
+@media (max-width: 760px) {
+    body#top #main-content > .intro,
+    body#top #main-content > .prose { text-shadow: 0 1px 1.5px rgba(60, 42, 24, .2); }
+    body#top .contact h2,
+    body#top .contact p { text-shadow: 0 1px 1.5px rgba(40, 24, 10, .3); }
 }
