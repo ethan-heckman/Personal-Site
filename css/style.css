@@ -1576,7 +1576,7 @@ html { scroll-behavior: smooth; }
     background-blend-mode: multiply, multiply;
 }
 .polaroid .label::after { content: ""; position: absolute; inset: 0; background: rgba(244, 241, 234, .65); }
-/* the name in marker: a scan of real marker ink, multiplied into the paper at 60% */
+/* the name in marker: a scan of real marker ink, multiplied into the paper at full strength */
 .polaroid .name {
     position: absolute; inset: 0; z-index: 1;
     display: flex; align-items: center; justify-content: center;
@@ -1587,7 +1587,6 @@ html { scroll-behavior: smooth; }
     line-height: 1;
     color: #26252b;
     mix-blend-mode: multiply;
-    opacity: .6;
     transform: translateY(-15%) rotate(2deg);
 }
 /* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. Its width
