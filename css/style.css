@@ -1709,25 +1709,30 @@ body#top,
 body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; }
 
 /* ---- Phones: the Contact sheet is kraft paper (Resource Boy kraft paper texture 45, cut to a seamless
-   tile, images/kraft.webp, drawn at half its pixel size). Its text is near-black ink, which keeps at
-   least 4.8:1 even over the darkest patches of the paper, and the email is a cream label stuck on it so
+   tile, lightened a touch, images/kraft.webp, drawn at half its pixel size). Its text is near-black
+   ink, which keeps about 6:1 even over the darkest patches of the paper (before the ink effect), and the email is a cream label stuck on it so
    the link colour still reads (5.5:1). The torn edge continues the paper from the sheet. */
 @media (max-width: 760px) {
-    body#top #main-content > .contact { background: #9f8569 url("../images/kraft.webp") 0 0 / 600px; }
-    body#top #main-content > .contact::after { background: #9f8569 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
+    body#top #main-content > .contact { background: #a98f73 url("../images/kraft.webp") 0 0 / 600px; }
+    body#top #main-content > .contact::after { background: #a98f73 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
     body#top .contact h2,
-    body#top .contact p { color: #1a1612; }
+    body#top .contact p { color: #110e0b; }
     body#top .contact-email:link,
     body#top .contact-email:visited { background: #f3efe7; }
     body#top .contact-email:hover,
     body#top .contact-email:focus-visible { background: #934d2e; color: #f9f8f6; }
 }
 
-/* ---- Phones: a faint shadow under text that sits directly on a textured sheet (the intro's
-   watercolour paper and Contact's kraft), so the letters sit a hair above the grain */
+/* ---- Phones: text that sits directly on a textured sheet (the intro's watercolour paper and
+   Contact's kraft) looks like ink on the paper: it multiplies into the sheet so the grain shows through
+   the letters, and the #ink filter (index.html) roughens and bleeds the edges a hair and varies the
+   ink's density between about 90% and 100% */
 @media (max-width: 760px) {
-    body#top #main-content > .intro,
-    body#top #main-content > .prose { text-shadow: 0 1px 1.5px rgba(60, 42, 24, .2); }
+    body#top .intro-tagline,
+    body#top #main-content > .prose p,
     body#top .contact h2,
-    body#top .contact p { text-shadow: 0 1px 1.5px rgba(40, 24, 10, .3); }
+    body#top .contact p { mix-blend-mode: multiply; filter: url("#ink"); }
+    /* the ink thins the letters a little, so the inked text is set darker to keep its contrast */
+    body#top .intro-tagline { color: #3f3a34; }
+    body#top #main-content > .prose p { color: #1a1612; }
 }
