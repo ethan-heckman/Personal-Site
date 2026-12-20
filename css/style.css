@@ -1690,11 +1690,11 @@ html { scroll-behavior: smooth; }
     line-height: 1;
     color: #26252b;
     mix-blend-mode: multiply;
-    transform: translateY(var(--name-y, -10%)) rotate(2deg);
+    transform: rotate(2deg);
 }
-/* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. Its width
-   matches the old typed name (about a quarter of the card) */
-.polaroid .name img { display: block; width: calc(var(--w) * .256 * var(--name-scale, 1)); height: auto; }
+/* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. It is
+   about a third of the card's width, centred on the label */
+.polaroid .name img { display: block; width: calc(var(--w) * .32); height: auto; }
 @media (forced-colors: active) {
     .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
     .polaroid { border: 1px solid CanvasText; }
