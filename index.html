@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Ethan is an accessibility professional in Bloomsburg, PA, who builds tools like Shpruce for accessible documents and Succseat for testing center seating.">
     <title>Ethan, accessibility and web</title>
-    <link rel="stylesheet" href="css/style.css?v=20261221y">
+    <link rel="stylesheet" href="css/style.css?v=20261222a">
     <!--Scroll Reset Func-->
     <script>
         if('history' in window && 'scrollRestoration' in window){
@@ -68,14 +68,15 @@
                     </span>
                 </div>
                 <div class="label">
-                    <!-- the name in real marker ink (from Marker Mark's colour version). The image's alt text
-                         is the heading's name, so it is still a level-1 heading "Ethan" to screen readers
-                         and search, and the word shows as text if the image doesn't load. -->
-                    <h1 class="name"><img src="images/ethan-marker.webp" alt="Ethan" width="420" height="195"></h1>
+                    <!-- the name in real marker ink (from Marker Mark's colour version), shown on phones only.
+                         It's decorative: the page's heading is the "Ethan" h1 below, which phones hide visually
+                         because this shows the same word -->
+                    <p class="name" aria-hidden="true"><img src="images/ethan-marker.webp" alt="" width="420" height="195"></p>
                 </div>
             </figure>
         </div>
         <header class="intro">
+            <h1 class="intro-name">Ethan</h1>
             <p class="intro-tagline">Accessibility Professional, Aspiring Designer, Idiot.</p>
         </header>
         <article class="prose">

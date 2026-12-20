@@ -1893,3 +1893,31 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     }
     .polaroid .label { background: none; height: calc(var(--w) * .24); margin-top: calc(var(--w) * .02); }
 }
+
+/* ---- The page heading: "Ethan" in Vividly under the photo on larger screens. On phones the marker name
+   on the Polaroid's label shows the same word, so the heading is hidden visually there but stays the
+   page's h1 for screen readers and search. */
+.intro .intro-name {
+    margin: 0;
+    font-family: "Vividly", "Inter", system-ui, sans-serif;
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    color: #2c2b27;
+}
+@media (max-width: 760px) {
+    .intro .intro-name {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+}
+/* ---- Larger screens: the button has no label (the heading is below it), its centre sits exactly on the
+   line where the pond meets the page, and the pond is shorter, so the page starts closer to the nav */
+@media (min-width: 761px) {
+    .polaroid .label { display: none; }
+    .polaroid { overflow: visible; }   /* let the button's shadow spill below it */
+    .header-polaroid { margin-top: calc(var(--w) * -.5); }
+    .scene-header { height: calc(clamp(280px, 26vw, 400px) + var(--corner)); }
+    .intro { margin-top: 1rem; }
+}
