@@ -1739,3 +1739,12 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 
 /* the tagline under the photo is set in italic, in the paragraph's colour */
 .intro-tagline { font-style: italic; color: #2c2b27; }
+
+/* the Contact heading is typed: Courier Prime, big */
+#main-content > .contact h2 {
+    font-family: "Courier Prime", "Courier New", monospace;
+    font-weight: 400;
+    font-size: clamp(2.75rem, 7vw, 3.25rem);
+    letter-spacing: 0;
+    line-height: 1.1;
+}
