@@ -748,7 +748,7 @@ h1 {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     text-align: center;
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
     margin-bottom: 3.5rem;
     word-spacing: normal;
 }
@@ -1411,7 +1411,7 @@ html { scroll-behavior: smooth; }
     /* the Polaroid lies on top of the text below it, so its shadow and tilted corners aren't cut off */
     body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; z-index: 6; }
     body#top .header-polaroid .polaroid { margin: 0 auto; }
-    body#top #main-content > .intro { margin: 0; padding-top: 2.5rem; padding-bottom: 2rem; }
+    body#top #main-content > .intro { margin: 0; padding-top: 1.25rem; padding-bottom: 2rem; }
     body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
 
     /* the flat sheets */
@@ -1690,11 +1690,11 @@ html { scroll-behavior: smooth; }
     line-height: 1;
     color: #26252b;
     mix-blend-mode: multiply;
-    transform: translateY(-10%) rotate(2deg);
+    transform: translateY(var(--name-y, -10%)) rotate(2deg);
 }
 /* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. Its width
    matches the old typed name (about a quarter of the card) */
-.polaroid .name img { display: block; width: calc(var(--w) * .256); height: auto; }
+.polaroid .name img { display: block; width: calc(var(--w) * .256 * var(--name-scale, 1)); height: auto; }
 @media (forced-colors: active) {
     .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
     .polaroid { border: 1px solid CanvasText; }
@@ -1733,9 +1733,9 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     body#top .contact h2,
     body#top .contact p { mix-blend-mode: multiply; filter: url("#ink"); }
     /* the ink thins the letters a little, so the inked text is set darker to keep its contrast */
-    body#top .intro-tagline { color: #3f3a34; }
+    body#top .intro-tagline { color: #1a1612; }
     body#top #main-content > .prose p { color: #1a1612; }
 }
 
-/* the tagline under the photo is set in italic */
-.intro-tagline { font-style: italic; }
+/* the tagline under the photo is set in italic, in the paragraph's colour */
+.intro-tagline { font-style: italic; color: #2c2b27; }
