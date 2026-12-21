@@ -379,7 +379,7 @@ new ResizeObserver(resize).observe(cv);
    pause once the body's top edge has covered it */
 const bodyEl=document.getElementById('main-content');
 const setVis=vis=>{if(vis&&!running&&ready){running=true;last=performance.now();requestAnimationFrame(frame);}running=vis;};
-const checkVis=()=>setVis(document.documentElement.classList.contains('sideways')||!bodyEl||bodyEl.getBoundingClientRect().top>0); /* sideways layout: a strip of pond always shows */
+const checkVis=()=>setVis(!bodyEl||bodyEl.getBoundingClientRect().top>0);
 addEventListener('scroll',checkVis,{passive:true});addEventListener('resize',checkVis);
 const base=cv.dataset.assets||'';
 Promise.all([fetch(base+'js/stones.txt').then(r=>{if(!r.ok)throw 0;return r.text();}),new Promise((res,rej)=>new THREE.TextureLoader().load(base+'images/stones.jpg',res,undefined,rej))]).then(([txt,tex])=>{

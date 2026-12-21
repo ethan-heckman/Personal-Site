@@ -31,11 +31,6 @@
         svg.style.height = Ro + 1 + 'px';
         svg.style.left = `calc(50% - ${xc}px)`;
         svg.style.top = R - Ro + 'px';
-        /* sideways layout: the page's edge is vertical, with the pond to its left, so the shape turns a
-           quarter to the left around the circle's centre */
-        const side = document.documentElement.classList.contains('sideways');
-        svg.style.transformOrigin = `${xc}px ${Ro}px`;
-        svg.style.transform = side ? 'rotate(-90deg)' : '';
         svg.innerHTML = `
             <defs><mask id="fillet-cut" maskUnits="userSpaceOnUse" x="${-xc}" y="${-F}" width="${2 * xc}" height="${F + 1}">
                 <rect x="${-xc}" y="${-F}" width="${2 * xc}" height="${F + 1}" fill="#fff"/>
@@ -48,6 +43,5 @@
     draw();
     if ('ResizeObserver' in window) new ResizeObserver(draw).observe(face);
     wide.addEventListener('change', draw);
-    addEventListener('sideways', draw);
     addEventListener('load', draw);
 })();
