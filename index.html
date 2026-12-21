@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Ethan is an accessibility professional in Bloomsburg, PA, who builds tools like Shpruce for accessible documents and Succseat for testing center seating.">
     <title>Ethan, accessibility and web</title>
-    <link rel="stylesheet" href="css/style.css?v=20261223d">
+    <link rel="stylesheet" href="css/style.css?v=20261223e">
     <!--Scroll Reset Func-->
     <script>
         if('history' in window && 'scrollRestoration' in window){
@@ -26,6 +26,7 @@
         </nav>
     </header>
     <main class="about-margin" id="main-content">
+        <div class="slide slide-intro">
         <!-- the profile photo: a plain round photo (styles in css/style.css) -->
         <div class="header-photo">
             <img src="images/profile_crop.jpg" alt="Ethan as a child, standing at the edge of a lake with a stick" width="1000" height="1000">
@@ -37,6 +38,8 @@
         <article class="prose">
             <p>Spawn of the Twin Tiers, currently living and working in the town of Bloomsburg. BA from Temple University circa 2023. I make things.</p>
         </article>
+        </div>
+        <div class="slide slide-projects">
         <section class="projects" id="projects" aria-labelledby="projects-heading">
             <h2 class="section-heading" id="projects-heading">Projects</h2>
             <ul class="project-grid">
@@ -94,6 +97,8 @@
                 </li>
             </ul>
         </section>
+        </div>
+        <div class="slide slide-contact">
         <section class="contact" id="contact" aria-labelledby="contact-heading">
             <h2 id="contact-heading">Contact</h2>
             <p>The best way to reach me is email.</p>
@@ -101,6 +106,8 @@
                  which keeps it away from spam bots that scan HTML for addresses. -->
             <a class="contact-email" data-u="nahtenamkceh" data-d="moc.liamg" href="#contact">Email (turn on JavaScript to see the address)</a>
         </section>
+        </div>
+        <div class="slide slide-about">
         <h2 class="section-heading story-heading" id="about">About</h2>
         <section class="story slideshow" aria-roledescription="carousel" aria-labelledby="about" aria-describedby="story-help" tabindex="0">
             <p id="story-help" class="sr-only">Five places on a map. Press Enter or the right arrow key to go to the next place, and the left arrow key to go back.</p>
@@ -173,6 +180,7 @@
             <p class="story-hint" aria-hidden="true">Click to begin</p>
         </section>
         <footer class="site-footer">&copy; Ethan</footer>
+        </div>
     </main>
     <!-- Back to top: pinned bottom right, shown once the page has scrolled past the header -->
     <a class="to-top" href="#top" aria-label="Back to top">
@@ -208,6 +216,7 @@
     </script>
     <script src="js/project-open.js?v=20261222b"></script>
     <script src="js/county-map.js?v=20261220u"></script>
+    <script src="js/slides.js?v=20261223e"></script>
     <script src="js/contact.js?v=20261220u"></script>
 </body>
 </html>
