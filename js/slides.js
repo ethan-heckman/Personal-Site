@@ -10,8 +10,9 @@
    with a transform. The header (nav) moves into the first panel, so the panels that follow cover it.
 
    Links to a section (#projects, #contact, #about) scroll to the point where that panel has fully come in,
-   and keyboard focus inside a panel brings that panel in. For people who ask for reduced motion the page
-   scrolls normally, with each section pinned as a sticky sheet under the next one instead. */
+   and keyboard focus inside a panel brings that panel in. Panels are for larger screens only: on phones,
+   and for people who ask for reduced motion, the page scrolls normally, with each section pinned as a
+   sticky sheet that the next one slides up over. */
 (function () {
     const root = document.documentElement, main = document.getElementById('main-content');
     if (!main) return;
@@ -19,7 +20,7 @@
     if (!sheets.length) return;
     const header = document.querySelector('.scene-header');
     const headerParent = header && header.parentNode, headerNext = header && header.nextSibling;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 761px)');
     let on = false, spacer = null, plan = [], raf = 0;
 
     /* reduced motion: sticky sheets pinned by their bottom edge, so a tall one scrolls through first */
@@ -127,10 +128,11 @@
         sheets.forEach(el => { el.style.transform = ''; el.style.removeProperty('--pad'); });
         sticky();
     }
-    function mode() { if (reduce.matches) { if (on) disable(); else sticky(); } else if (!on) enable(); }
+    function mode() { if (reduce.matches || !wide.matches) { if (on) disable(); else sticky(); } else if (!on) enable(); }
 
     mode();
     reduce.addEventListener('change', mode);
+    wide.addEventListener('change', mode);
     addEventListener('scroll', () => { if (on) queue(); }, { passive: true });
     addEventListener('resize', () => { if (on) { build(); render(); } else sticky(); });
     addEventListener('load', () => { if (on) { build(); render(); } else sticky(); });
