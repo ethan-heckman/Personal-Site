@@ -1404,128 +1404,6 @@ html { scroll-behavior: smooth; }
     .slideshow:not(.started) .story-map { height: calc((100vw - 2rem) * 0.711 + 16px); }
 }
 
-/* ---- Profile Polaroid, straddling the header and the body ----
-   Two materials, as on a real print: a paper base across the whole card (warm white with a fine raised
-   tooth, lit from one fixed direction, so it stays matte), and a thick, smooth plastic laminate over the
-   photo and its even border, which smooths the paper under it, catches a thin highlight on its edge and
-   reflects a soft, blurred window of light that slides across as the card tilts (more strongly at steeper
-   angles). The label at the bottom is the bare paper, with the name in marker. js/polaroid.js tilts the
-   card toward the pointer: --rx/--ry are the tilt, --ex/--ey move the reflection, --gloss is how
-   strongly the laminate reflects. (It is now shown as a round button; see below.) */
-.header-polaroid {
-    --w: clamp(250px, 27vw, 370px);
-    position: relative;
-    z-index: 101; /* above the header */
-    width: var(--w);
-    margin: calc(var(--w) * -.62) auto 0; /* about half the card rises above the body's top edge */
-}
-@media (max-width: 760px) { .header-polaroid { --w: min(290px, 72vw); } }
-.polaroid {
-    --b: calc(var(--w) * .06);
-    --rx: 0deg; --ry: 0deg; --ex: 0px; --ey: 0px; --gloss: .12; --lift: 0;
-    position: relative;
-    width: var(--w);
-    margin: 0;
-    border-radius: 2px;
-    overflow: hidden;
-    background: #f4f1ea;
-    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
-    touch-action: pan-y; /* sideways drags tilt the card on touch screens; vertical drags still scroll */
-    /* a resting shadow; the script moves it with the tilt */
-    box-shadow: 0 1px 2px rgba(50, 32, 16, .16), 0 4px 10px rgba(50, 32, 16, .1), 0 10px 22px rgba(50, 32, 16, .08);
-}
-.polaroid .top { position: relative; padding: var(--b); }
-.polaroid .photo { position: relative; z-index: 1; aspect-ratio: 1; overflow: hidden; background: #2b1a10; }
-.polaroid .photo img {
-    display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0;
-    /* warm film: a little sepia and warmth, gentle contrast */
-    filter: sepia(.24) saturate(1.02) contrast(1.06) brightness(1.03) hue-rotate(-6deg);
-}
-.polaroid .photo > span, .polaroid .laminate { position: absolute; inset: 0; pointer-events: none; }
-.polaroid .warm { background: linear-gradient(180deg, rgba(255,196,130,.18), rgba(255,140,60,.14)); mix-blend-mode: soft-light; }
-.polaroid .fade { background: #2a170c; mix-blend-mode: lighten; opacity: .5; }
-.polaroid .vignette { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(50, 25, 8, .32) 100%); mix-blend-mode: multiply; }
-.polaroid .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    opacity: .09; mix-blend-mode: overlay;
-}
-.polaroid .photo .edge { box-shadow: inset 0 0 0 1px rgba(40, 25, 12, .22), inset 0 1px 3px rgba(40, 25, 12, .25); }
-/* the laminate: a clear film over the same paper, smoothing the tooth and lifting the white a touch */
-.polaroid .laminate { background: rgba(250, 248, 243, .5); z-index: 0; }
-.polaroid .gloss { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-.polaroid .gloss > span { position: absolute; pointer-events: none; }
-/* the reflected window of light: soft, rounded and blurred, sliding with the tilt */
-.polaroid .window {
-    left: 8%; top: -30%; width: 52%; height: 95%;
-    border-radius: 18%;
-    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
-    filter: blur(calc(var(--w) * .05));
-    transform: translate(var(--ex), var(--ey)) rotate(-14deg);
-    mix-blend-mode: screen;
-    opacity: var(--gloss);
-}
-/* the sky above it: a layer five times the card's size whose bright band fades out on both sides, so
-   no edge can slide into view at any angle (the card's top is at 40% of this layer, its bottom at 60%) */
-.polaroid .sky {
-    inset: -200%;
-    background: linear-gradient(170deg,
-      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 35.5%,
-      rgba(255,255,255,.55) 40.5%, rgba(255,255,255,.12) 46%,
-      rgba(255,255,255,0) 52%, rgba(255,255,255,0) 100%);
-    transform: translate(calc(var(--ex) * .5), calc(var(--ey) * .5));
-    mix-blend-mode: screen;
-    opacity: calc(var(--gloss) * .9);
-}
-/* the laminate's edge: a thin bright line along its top and left, a faint darker one down the right */
-.polaroid .bevel {
-    inset: 0;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(60, 40, 20, .1);
-}
-/* ---- Imperfections, so the print doesn't look factory-new ----
-   The laminate isn't perfectly flat, so the reflection is a little uneven. The window and the sky sit
-   in one layer that stays put on the card; that layer is masked with a soft mottle and screened onto
-   the print, so the light slides under a fixed pattern and keeps its soft, blurred edges. */
-.polaroid .reflect {
-    inset: 0;
-    mix-blend-mode: screen;
-    -webkit-mask-image: url("../images/polaroid-mottle.webp"); mask-image: url("../images/polaroid-mottle.webp");
-    -webkit-mask-size: var(--w); mask-size: var(--w);
-}
-.polaroid .reflect > span { position: absolute; pointer-events: none; mix-blend-mode: normal; }
-/* Wear on the laminate: hairline scratches (mostly running one way, from sliding in a stack), dust,
-   a few long faint arcs and a fingerprint near the lower right. A faint copy is always there; a second
-   copy shows only where the reflected light is, so the scratches catch the light as the card tilts. */
-.polaroid .wear,
-.polaroid .glint {
-    inset: 0;
-    background: url("../images/polaroid-wear.webp") 0 0 / 100% 100% no-repeat;
-    mix-blend-mode: screen;
-}
-.polaroid .wear { opacity: .6; }
-/* the dark side of the same marks (dust grains, the grooves beside scratches, fibres), so they also show
-   on the white border and the bright parts of the photo, where light marks would disappear */
-.polaroid .grime {
-    inset: 0;
-    background: url("../images/polaroid-grime.webp") 0 0 / 100% 100% no-repeat;
-    mix-blend-mode: multiply;
-    opacity: .7;
-}
-.polaroid .glint {
-    -webkit-mask-image: radial-gradient(ellipse 42% 55% at calc(34% + var(--ex)) calc(18% + var(--ey)), #000, transparent);
-            mask-image: radial-gradient(ellipse 42% 55% at calc(34% + var(--ex)) calc(18% + var(--ey)), #000, transparent);
-    opacity: min(1, calc(var(--gloss) * 4.5));
-}
-/* The photo's own edge: instant-film developer spreads unevenly, so the picture ends in a slightly
-   ragged, darker line (most uneven along the top, where the developer runs out), with faint blotches. */
-.polaroid .photo .emulsion {
-    background: url("../images/polaroid-emulsion.webp") 0 0 / 100% 100% no-repeat;
-    mix-blend-mode: multiply;
-}
-@media (forced-colors: active) {
-    .polaroid .photo > span, .polaroid .gloss { display: none; }
-    .polaroid { border: 1px solid CanvasText; }
-}
-
 /* ---- Body text in Courier Prime (home page). The headings, nav and bold project links keep their
    fonts. Courier Prime has no light weight, so the text is set in its regular. */
 @font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -1590,41 +1468,6 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 /* the project circles have no border */
 .project-grid > .project { border: 0; }
 
-/* ---- The photo is a round pin-back button: it fills a domed circle with a rolled, shaded rim and a glossy
-   highlight; the reflection still slides and the button still tilts toward the pointer. (The script's card
-   shadow is replaced by the button's own.) */
-.polaroid { background: none; box-shadow: none !important; }
-/* it pivots around the centre of the circle (not the middle of circle + name), with a gentle
-   perspective, so a tilt foreshortens it evenly instead of pinching one end into an egg */
-.polaroid {
-    transform-origin: 50% calc(var(--w) / 2);
-    transform: perspective(2600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
-}
-.polaroid .laminate { display: none; }
-.polaroid .top {
-    padding: 0; border-radius: 50%; overflow: hidden;
-    box-shadow: 0 1px 2px rgba(40, 26, 14, .22), 0 5px 10px rgba(40, 26, 14, .14), 0 12px 24px rgba(40, 26, 14, .1);
-}
-.polaroid .photo { border-radius: 50%; }
-.polaroid .photo .edge { border-radius: 50%; }
-.polaroid .gloss { border-radius: 50%; }
-/* the rolled rim: darker where the print wraps over the edge, a bright line where it catches the light */
-.polaroid .bevel {
-    border-radius: 50%;
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, .35),
-        inset 0 0 0 calc(var(--w) * .018) rgba(30, 18, 8, .12),
-        inset 0 calc(var(--w) * .03) calc(var(--w) * .05) rgba(255, 255, 255, .22),
-        inset 0 calc(var(--w) * -.04) calc(var(--w) * .07) rgba(30, 18, 8, .3);
-}
-/* the dome: a soft highlight up and to the left */
-.polaroid .gloss::before {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .38), rgba(255, 255, 255, .08) 32%, transparent 55%);
-    mix-blend-mode: screen; pointer-events: none;
-}
-
-
 /* ---- The page heading: "Ethan" in Vividly under the photo */
 .intro .intro-name {
     margin: 0;
@@ -1635,9 +1478,6 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     line-height: 1.1;
     color: #2c2b27;
 }
-/* ---- The button's centre sits on the line where the header meets the page */
-.polaroid { overflow: visible; }   /* let the button's shadow spill below it */
-.header-polaroid { margin-top: calc(var(--w) * -.5); }
 .intro { margin-top: 1rem; }
 
 
@@ -1713,6 +1553,9 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .scene-header nav a:visited,
 .scene-header nav a:hover { color: #000; text-shadow: none; }
 .scene-header nav a:focus-visible { outline-color: #000; }
-.header-polaroid { --w: var(--btn); margin-top: calc(var(--btn) * -.5); }
 :root { --corner: 0px; }
 #main-content { border-radius: 0; }
+
+/* ---- The profile photo: a flat round photo, centred, rising half its height into the header */
+.header-photo { position: relative; z-index: 2; width: var(--btn); margin: calc(var(--btn) * -.5) auto 0; }
+.header-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
