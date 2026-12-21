@@ -1578,3 +1578,20 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 #main-content > .slide > .projects,
 #main-content > .slide > .contact,
 #main-content > .slide > .story-heading { margin-top: 0; }
+
+/* ---- Four full-window panels (js/slides.js adds html.panels; not for people who ask for reduced motion):
+   the page is pinned to the window and the panels move over each other as you scroll. Projects rises over
+   the intro, Contact wipes in from the right, About rises over Contact. Each panel is at least one window
+   tall, with its content centred in it; the nav sits at the top of the first panel. */
+html.panels body { background: #efede9; }
+html.panels #main-content { position: sticky; top: 0; height: var(--vh, 100vh); overflow: hidden; display: block; margin-top: 0; }
+html.panels #main-content > .slide { position: absolute; top: 0; left: 0; right: 0; min-height: var(--vh, 100vh); box-sizing: border-box; will-change: transform; }
+html.panels .scene-header { position: relative; height: auto; background: none; }
+html.panels .header-photo { margin-top: 2.25rem; }
+/* content centred in the window: js/slides.js sets --pad to half the room left over */
+html.panels .slide-projects { padding-top: calc(3rem + var(--pad, 0px)); }
+html.panels .slide-contact { padding-top: calc(4rem + var(--pad, 0px)); }
+html.panels .slide-about { padding-top: calc(4rem + var(--pad, 0px)); }
+/* the edge of the incoming panel: along its top for the ones that rise, along its left for Contact */
+html.panels .slide-contact { box-shadow: -8px 0 24px -6px rgba(40, 26, 14, .1), -1px 0 0 rgba(40, 26, 14, .045); }
+html.panels .slide-about { padding-bottom: 0; }
