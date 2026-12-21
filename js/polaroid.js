@@ -9,15 +9,31 @@
     if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const MAX_X = 15, MAX_Y = 18, NEAR = 24; /* NEAR: px beyond the edge that still count */
     let tx = 0, ty = 0, tl = 0, cx = 0, cy = 0, cl = 0, raf = 0, visible = true;
+    /* on larger screens the card is a round button (css/style.css); its face is the photo's circle */
+    const round = matchMedia('(min-width: 761px)'), face = card.querySelector('.top') || card;
 
+    const clamp = v => Math.max(-1, Math.min(1, v));
     function aim(e) {
         if (!visible) return;
+        if (round.matches) {
+            /* larger screens: the photo is a round button, so it answers to a circle, not its square box:
+               a pointer within the circle (or a small margin around it) tilts it, by its distance from
+               the centre */
+            const r = face.getBoundingClientRect(), R = r.width / 2;
+            const dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy);
+            if (d > R + NEAR) { rest(); return; }
+            ty = clamp(dx / R) * MAX_Y;
+            tx = -clamp(dy / R) * MAX_X;
+            tl = d <= R ? 1 : 0;
+            run();
+            return;
+        }
         const r = card.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
         /* only a pointer on the card, or within a small margin of its edge, moves it */
         if (Math.abs(dx) > r.width / 2 + NEAR || Math.abs(dy) > r.height / 2 + NEAR) { rest(); return; }
-        ty = Math.max(-1, Math.min(1, dx / (r.width / 2))) * MAX_Y;
-        tx = -Math.max(-1, Math.min(1, dy / (r.height / 2))) * MAX_X;
+        ty = clamp(dx / (r.width / 2)) * MAX_Y;
+        tx = -clamp(dy / (r.height / 2)) * MAX_X;
         tl = (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) ? 1 : 0;
         run();
     }
