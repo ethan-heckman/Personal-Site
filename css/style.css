@@ -1559,3 +1559,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 /* ---- The profile photo: a flat round photo, centred, rising half its height into the header */
 .header-photo { position: relative; z-index: 2; width: var(--btn); margin: calc(var(--btn) * -.5) auto 0; }
 .header-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+/* the photo grows on hover like the project circles (it is not a link, so only the pointer triggers it) */
+.header-photo img { transition: transform .25s ease, box-shadow .25s ease; }
+.header-photo img:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(50, 32, 16, .08); }
+@media (prefers-reduced-motion: reduce) { .header-photo img { transition: none; } }
