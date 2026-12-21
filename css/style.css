@@ -1969,3 +1969,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
    taller; Shpruce's wordmark stays compact so its three-line blurb keeps clear of the curve */
 .project-grid > .project .project-logo { height: 44cqw; }
 .project-grid > .project.project-shpruce .shpruce-lockup { height: 26cqw; }
+
+/* the ring and fillets behind the desktop photo button (js/button-fillet.js) */
+.button-fillet { position: absolute; z-index: -1; pointer-events: none; display: block; overflow: visible; }
+@media (max-width: 760px) { .button-fillet { display: none; } }
