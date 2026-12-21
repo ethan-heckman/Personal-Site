@@ -1973,5 +1973,5 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .button-fillet { position: absolute; z-index: -1; pointer-events: none; display: block; overflow: visible; }
 @media (max-width: 760px) { .button-fillet { display: none; } }
 /* Shpruce's wordmark scaled to sit with the other pictures (it is text, so its size follows the type) */
-.project-grid > .project.project-shpruce .shpruce-lockup { font-size: 8.4cqw; height: 22cqw; }
+.project-grid > .project.project-shpruce .shpruce-lockup { font-size: 11.5cqw; height: 26cqw; }
 .project-grid > .project.project-shpruce .shpruce-lockup svg { height: 1.6em; }
