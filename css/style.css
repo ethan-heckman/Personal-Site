@@ -1948,3 +1948,24 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 
 /* the project circles' text is all Inter, like their names */
 .project-grid > .project p { font-family: "Inter", system-ui, sans-serif; font-weight: 400; }
+
+/* ---- Text inside the project circles stays well clear of the curve: the name, picture and blurb are
+   centred as a group (so nothing sits low where the circle narrows), the picture has a fixed height,
+   and the blurb is a narrow, balanced column */
+.project-grid > .project { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; }
+.project-grid > .project .project-name { margin: 0; }
+.project-grid > .project .project-logo,
+.project-grid > .project .shpruce-lockup { flex: 0 0 auto; height: 36cqw; width: 100%; margin: 0; min-height: 0; }
+.project-grid > .project p { flex: none; margin: 0; max-width: 64cqw; text-wrap: balance; align-self: center; }
+.project-grid > .project .project-logo img,
+.project-grid > .project .project-logo svg { height: 100%; max-height: 100%; width: auto; max-width: 100%; }
+.project-grid > .project .shpruce-lockup { font-size: 11cqw; }
+.project-grid > .project .shpruce-lockup svg { height: 1.3em; }
+.project-grid > .project p { max-width: 70cqw; }
+.project-grid > .project .project-logo > picture,
+.project-grid > .project picture.project-logo { display: flex; justify-content: center; align-items: center; }
+.project-grid > .project picture.project-logo img { height: 100%; }
+/* the pictures (sizes in cqw are shares of the circle's inner width): the chair, clock and chips a bit
+   taller; Shpruce's wordmark stays compact so its three-line blurb keeps clear of the curve */
+.project-grid > .project .project-logo { height: 44cqw; }
+.project-grid > .project.project-shpruce .shpruce-lockup { height: 26cqw; }
