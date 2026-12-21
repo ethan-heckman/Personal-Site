@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Ethan is an accessibility professional in Bloomsburg, PA, who builds tools like Shpruce for accessible documents and Succseat for testing center seating.">
     <title>Ethan, accessibility and web</title>
-    <link rel="stylesheet" href="css/style.css?v=20261222t">
+    <link rel="stylesheet" href="css/style.css?v=20261223a">
     <!--Scroll Reset Func-->
     <script>
         if('history' in window && 'scrollRestoration' in window){
@@ -16,7 +16,6 @@
 <body id="top">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <header class="scene-header">
-        <canvas id="pond" aria-hidden="true"></canvas>
         <nav aria-label="Main">
             <ul>
                 <li><a href="#top">Home</a></li>
@@ -27,24 +26,10 @@
         </nav>
     </header>
     <main class="about-margin" id="main-content">
-        <!-- the profile photo as a Polaroid: a glossy laminated photo and border over a matte paper label
-             (styles in css/style.css; js/polaroid.js tilts it toward the pointer) -->
+        <!-- the profile photo as a large round button on the seam between the black header and the page
+             (styles in css/style.css; js/polaroid.js tilts it toward the pointer, js/button-fillet.js draws the curve around it) -->
         <div class="header-polaroid">
             <figure class="polaroid" id="polaroid">
-                <svg class="paper" aria-hidden="true" focusable="false">
-                    <filter id="pol-tooth" x="0" y="0" width="100%" height="100%">
-                        <feTurbulence type="fractalNoise" baseFrequency="1.3 1.1" numOctaves="2" seed="11" result="n"/>
-                        <feDiffuseLighting in="n" surfaceScale=".9" diffuseConstant="1.2" lighting-color="#ffffff">
-                            <feDistantLight azimuth="225" elevation="58"/>
-                        </feDiffuseLighting>
-                    </filter>
-                    <filter id="pol-mottle" x="0" y="0" width="100%" height="100%">
-                        <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="3"/>
-                        <feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  0 0 0 -1.4 1.05"/>
-                    </filter>
-                    <rect class="tooth" width="100%" height="100%" filter="url(#pol-tooth)"/>
-                    <rect class="mottle" width="100%" height="100%" filter="url(#pol-mottle)"/>
-                </svg>
                 <div class="top">
                     <span class="laminate" aria-hidden="true"></span>
                     <div class="photo">
@@ -66,12 +51,6 @@
                         <span class="glint"></span>
                         <span class="bevel"></span>
                     </span>
-                </div>
-                <div class="label">
-                    <!-- the name in real marker ink (from Marker Mark's colour version), shown on phones only.
-                         It's decorative: the page's heading is the "Ethan" h1 below, which phones hide visually
-                         because this shows the same word -->
-                    <p class="name" aria-hidden="true"><img src="images/ethan-marker.webp" alt="" width="420" height="195"></p>
                 </div>
             </figure>
         </div>
@@ -251,35 +230,9 @@
         });
     })();
     </script>
-    <!-- the 3D water scene runs on larger screens only; phones get a plain header (see css/style.css) -->
-    <script>
-        if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) {
-            const three = document.createElement('script');
-            three.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-            three.onload = () => {
-                const pond = document.createElement('script');
-                pond.src = 'js/pond-header.js';
-                document.body.appendChild(pond);
-            };
-            document.body.appendChild(three);
-        }
-    </script>
-    <!-- "ink on paper" for text on the textured sheets on phones (css/style.css): the letter edges are
-         roughened a hair and bleed slightly, and the ink's density varies a little (90 to 100%), like typewriter ink -->
-    <svg class="filters" width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
-        <filter id="ink" x="-2%" y="-15%" width="104%" height="130%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" result="rough"/>
-            <feDisplacementMap in="SourceGraphic" in2="rough" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="edge"/>
-            <feGaussianBlur in="edge" stdDeviation=".3" result="bleed"/>
-            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="8" result="grain"/>
-            <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 .78" result="density"/>
-            <feComposite in="bleed" in2="density" operator="in"/>
-        </filter>
-    </svg>
-    <script src="js/polaroid.js?v=20261222e"></script>
-    <script src="js/button-fillet.js?v=20261222q"></script>
+    <script src="js/polaroid.js?v=20261223a"></script>
+    <script src="js/button-fillet.js?v=20261223a"></script>
     <script src="js/project-open.js?v=20261222b"></script>
-    <script src="js/sheets.js?v=20261221o"></script>
     <script src="js/county-map.js?v=20261220u"></script>
     <script src="js/contact.js?v=20261220u"></script>
 </body>

@@ -9,8 +9,8 @@
     if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const MAX_X = 15, MAX_Y = 18, NEAR = 24; /* NEAR: px beyond the edge that still count */
     let tx = 0, ty = 0, tl = 0, cx = 0, cy = 0, cl = 0, raf = 0, visible = true;
-    /* on larger screens the card is a round button (css/style.css); its face is the photo's circle */
-    const round = matchMedia('(min-width: 761px)'), face = card.querySelector('.top') || card;
+    /* the card is a round button (css/style.css); its face is the photo's circle */
+    const round = { matches: true }, face = card.querySelector('.top') || card;
 
     const clamp = v => Math.max(-1, Math.min(1, v));
     function aim(e) {

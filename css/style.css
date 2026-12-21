@@ -604,8 +604,7 @@ h1 {
     align-items: center;
 }
 
-/* Cobble pond header */
-/* The scene stays pinned at the top while the page body scrolls up and slides over it */
+/* Header: pinned at the top while the page body scrolls up and slides over it */
 .scene-header {
     position: sticky;
     top: 0;
@@ -618,8 +617,8 @@ h1 {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-/* The body's top corners are rounded with an 18px radius. The scene runs
-   18px further down behind the body so the cut-away corners show the river rather than the page. */
+/* The body's top corners are rounded with an 18px radius. The header runs
+   18px further down behind the body so the cut-away corners show the header rather than the page. */
 :root { --corner: 18px; }
 #main-content {
     position: relative;
@@ -628,20 +627,6 @@ h1 {
     border-radius: var(--corner) var(--corner) 0 0;
     display: flow-root; /* keeps the Polaroid's negative top margin from dragging this background up over the scene */
     background-color: #efede9;
-}
-.scene-header canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    filter: blur(1px);
-    transform: scale(1.01);
-    opacity: 0;
-    transition: opacity .8s ease;
-}
-.scene-header canvas.ready {
-    opacity: 1;
 }
 .scene-header::before {
     content: "";
@@ -713,7 +698,6 @@ h1 {
     border-radius: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-    .scene-header canvas,
     .scene-header nav a:link,
     .scene-header nav a:visited { transition: none; }
 }
@@ -1348,139 +1332,6 @@ html { scroll-behavior: smooth; }
     /* the Shpruce logo is type, not a picture, so it scales by font size */
 }
 
-/* Phones: no water scene. The header is the plain page colour (it has no background of its own, so
-   iPhone Safari has none to copy into the strip around the Dynamic Island) with black nav links. */
-@media (max-width: 760px) {
-    .scene-header { background: transparent; }
-    .scene-header canvas,
-    .scene-header::before { display: none; }
-    .scene-header nav a:link,
-    .scene-header nav a:visited,
-    .scene-header nav a:hover { color: #000000; text-shadow: none; }
-    .scene-header nav a:focus-visible { outline-color: #000000; }
-
-    /* Home page on phones: watercolour paper behind everything. The tile is seamless, tinted to the
-       page colour (which stays underneath as the fallback, and is what Safari uses around the Dynamic
-       Island), and drawn at half its pixel size so it stays crisp on 2x screens. The sections that
-       normally paint the page colour go see-through so the paper shows through them. */
-    body#top { background: #efede9 url("../images/paper.webp") 0 0 / 550px repeat; }
-    body#top #main-content,
-    body#top .card-grid,
-    body#top .white-space,
-    body#top .story-map { background: transparent; }
-    /* The header is a strip of whiter paper torn off along the bottom, lying on the watercolour page.
-       It is only as tall as the nav and scrolls away with the page (on desktop the page slides up over
-       the pinned pond instead). The tear is a seamless tile (images/torn-edge.webp, drawn at 2x): the
-       sheet's surface in the same colour as the strip, then the white fibrous core where the paper
-       pulled apart, then a soft shadow on the page. The Polaroid sits on the page below it. */
-    body#top .scene-header {
-        position: relative; z-index: 2;
-        height: auto; overflow: visible;
-        padding-bottom: .15rem;
-        background: #f7f6f3;
-    }
-    body#top .scene-header::after {
-        content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 14px); height: 50px;
-        background: url("../images/torn-edge.webp") 0 0 / 600px 50px repeat-x;
-        pointer-events: none;
-    }
-    body#top #main-content { margin-top: 0; border-radius: 0; }
-    body#top .header-polaroid { margin-top: 2.5rem; }
-
-    /* ---- A stack of torn sheets. The header is the top sheet; each section lies under the one
-       before it, and every sheet is torn along its bottom, the same way as the header, lapping over
-       the next. The intro (Polaroid, tagline and paragraph) is the watercolour paper with a white
-       fibrous tear; Projects, Contact and About are flat colours with plain torn edges. As you scroll,
-       the sheets stack up under the header by their torn edges (js/sheets.js). Underneath it all is a
-       slightly darker "table". */
-    body#top { background: #e4e0d9 url("../images/paper.webp") 0 0 / 550px repeat; }
-    body#top::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(70, 52, 34, .1); pointer-events: none; }
-    /* the header stays pinned at the top with its torn edge hanging over whatever scrolls under it.
-       It has a background of its own here, which iPhone Safari copies into the strip around the
-       Dynamic Island; that is the header's own colour, so the strip matches it. */
-    body#top .scene-header { position: sticky; top: 0; z-index: 10; }
-
-    /* the intro sheet: three boxes sharing the textured paper, spaced with padding so it has no gaps */
-    body#top .header-polaroid,
-    body#top #main-content > .intro,
-    body#top #main-content > .prose {
-        position: relative; z-index: 5;
-        background: #efede9 url("../images/paper.webp") 0 var(--sy, 0px) / 550px repeat;
-    }
-    /* the Polaroid lies on top of the text below it, so its shadow and tilted corners aren't cut off */
-    body#top .header-polaroid { width: auto; margin: 0; padding-top: 2.5rem; z-index: 6; }
-    body#top .header-polaroid .polaroid { margin: 0 auto; }
-    body#top #main-content > .intro { margin: 0; padding-top: 1.25rem; padding-bottom: 2rem; }
-    body#top #main-content > .prose { margin: 0; padding-bottom: 2.25rem; }
-
-    /* the flat sheets */
-    body#top #main-content > .projects { --sheet: #f3f1ec; --gx: 0px; --gy: 0px; z-index: 4; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
-    body#top #main-content > .contact { --sheet: #ebe8e2; --gx: 137px; --gy: 251px; z-index: 3; margin-top: 0; padding-top: 3rem; padding-bottom: 3.25rem; }
-    body#top #main-content > .story-heading { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin: 0; padding: 3rem 1.5rem 1.25rem; max-width: none; }
-    body#top #main-content > .story.slideshow { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin-top: 0; margin-bottom: 0; padding-top: .75rem; padding-bottom: 5.5rem; border-radius: 0; }
-    body#top #main-content > .site-footer { --sheet: #f5f3ef; --gx: 263px; --gy: 89px; z-index: 2; margin-top: 0; max-width: none; }
-    body#top .story-hint { top: auto; bottom: 3.1rem; }
-    body#top #main-content > .projects,
-    body#top #main-content > .contact,
-    body#top #main-content > .story-heading,
-    body#top #main-content > .story.slideshow,
-    body#top #main-content > .site-footer {
-        position: relative;
-        /* flat colour, roughened: fine grain, faint blotches, specks of dirt and stray fibres
-           (images/sheet-grime.webp), started at a different spot on each sheet */
-        background:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 var(--sy, 0px) / 200px,
-            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) + var(--sy, 0px)) / 400px,
-            var(--sheet);
-    }
-
-    /* torn bottom edges: a soft shadow on the sheet below (::before), then the sheet's own paper cut to
-       the tear (::after), with the exposed fibrous core over it. Every sheet, the header included, has a
-       tear of its own. */
-    body#top #main-content > .prose::before,
-    body#top #main-content > .projects::before,
-    body#top #main-content > .contact::before,
-    body#top #main-content > .prose::after,
-    body#top #main-content > .projects::after,
-    body#top #main-content > .contact::after {
-        content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 50px; pointer-events: none;
-    }
-    body#top #main-content > .prose::before { background: url("../images/tear-intro-shadow.webp") 0 0 / 600px 50px repeat-x; }
-    body#top #main-content > .prose::after {
-        background:
-            url("../images/tear-intro-core.webp") 0 0 / 600px 50px repeat-x,
-            #efede9 url("../images/paper.webp") 0 calc(var(--sy, 0px) - var(--h, 0px)) / 550px repeat;
-        -webkit-mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
-                mask: url("../images/tear-intro-mask.webp") 0 0 / 600px 50px repeat-x;
-    }
-    body#top #main-content > .projects::before { background: url("../images/tear-projects-shadow.webp") 0 0 / 600px 50px repeat-x; }
-    body#top #main-content > .contact::before { background: url("../images/tear-contact-shadow.webp") 0 0 / 600px 50px repeat-x; }
-    body#top #main-content > .projects::after,
-    body#top #main-content > .contact::after {
-        background:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 calc(-1 * var(--h, 0px)) / 200px,
-            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) - var(--h, 0px)) / 400px,
-            var(--sheet);
-        -webkit-mask: 0 0 / 600px 50px repeat-x;
-                mask: 0 0 / 600px 50px repeat-x;
-    }
-    body#top #main-content > .projects::after { -webkit-mask-image: url("../images/tear-projects-mask.webp"); mask-image: url("../images/tear-projects-mask.webp"); }
-    body#top #main-content > .projects::after {
-        background:
-            url("../images/tear-projects-core.webp") 0 0 / 600px 50px repeat-x,
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .11 .12 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 calc(-1 * var(--h, 0px)) / 200px,
-            url("../images/sheet-grime.webp") var(--gx, 0px) calc(var(--gy, 0px) - var(--h, 0px)) / 400px,
-            var(--sheet);
-    }
-    body#top #main-content > .contact::after { -webkit-mask-image: url("../images/tear-contact-mask.webp"); mask-image: url("../images/tear-contact-mask.webp"); }
-
-    /* stacking: the intro's last box is pinned by its bottom edge under the header, so as you scroll it
-       slides up and stays with just its torn edge showing (js/sheets.js sets its top) */
-    body#top #main-content > .prose { position: sticky; }
-}
-
-
-
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
    then each place's text on the left with the map on the right), but in one fixed window that steps
    forward only when clicked, tapped or given a key press. All places share one grid cell, so the
@@ -1560,7 +1411,7 @@ html { scroll-behavior: smooth; }
    reflects a soft, blurred window of light that slides across as the card tilts (more strongly at steeper
    angles). The label at the bottom is the bare paper, with the name in marker. js/polaroid.js tilts the
    card toward the pointer: --rx/--ry are the tilt, --ex/--ey move the reflection, --gloss is how
-   strongly the laminate reflects. */
+   strongly the laminate reflects. (It is now shown as a round button; see below.) */
 .header-polaroid {
     --w: clamp(250px, 27vw, 370px);
     position: relative;
@@ -1583,9 +1434,6 @@ html { scroll-behavior: smooth; }
     /* a resting shadow; the script moves it with the tilt */
     box-shadow: 0 1px 2px rgba(50, 32, 16, .16), 0 4px 10px rgba(50, 32, 16, .1), 0 10px 22px rgba(50, 32, 16, .08);
 }
-.polaroid .paper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.polaroid .paper .tooth { mix-blend-mode: multiply; opacity: .2; }
-.polaroid .paper .mottle { mix-blend-mode: multiply; opacity: .35; }
 .polaroid .top { position: relative; padding: var(--b); }
 .polaroid .photo { position: relative; z-index: 1; aspect-ratio: 1; overflow: hidden; background: #2b1a10; }
 .polaroid .photo img {
@@ -1673,34 +1521,8 @@ html { scroll-behavior: smooth; }
     background: url("../images/polaroid-emulsion.webp") 0 0 / 100% 100% no-repeat;
     mix-blend-mode: multiply;
 }
-/* the label: the card's paper left bare, very matte, with fibres and a little unevenness */
-.polaroid .label {
-    position: relative; height: calc(var(--w) * .19);
-    background-color: #f4f1ea;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.68' diffuseConstant='1.25' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.6' diffuseConstant='1.2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
-    background-blend-mode: multiply, multiply;
-}
-.polaroid .label::after { content: ""; position: absolute; inset: 0; background: rgba(244, 241, 234, .65); }
-/* the name in marker: a scan of real marker ink, multiplied into the paper at full strength */
-.polaroid .name {
-    position: absolute; inset: 0; z-index: 1;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0;
-    font-family: "Segoe Print", "Bradley Hand", cursive; /* only for the alt text, if the image fails */
-    font-size: calc(var(--w) * .15);
-    font-weight: 400;
-    line-height: 1;
-    color: #26252b;
-    mix-blend-mode: multiply;
-    transform: rotate(2deg);
-}
-/* the scanned ink is black on clear; tinted to the ink colour and multiplied into the paper. It is
-   about a third of the card's width, centred on the label */
-.polaroid .name img { display: block; width: calc(var(--w) * .32); height: auto; }
 @media (forced-colors: active) {
-    .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
+    .polaroid .photo > span, .polaroid .gloss { display: none; }
     .polaroid { border: 1px solid CanvasText; }
 }
 
@@ -1712,86 +1534,9 @@ html { scroll-behavior: smooth; }
 body#top,
 body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; }
 
-/* ---- Phones: the Contact sheet is kraft paper (Resource Boy kraft paper texture 45, cut to a seamless
-   tile, lightened a touch, images/kraft.webp, drawn at half its pixel size). Its text is near-black
-   ink, which keeps about 6:1 even over the darkest patches of the paper (before the ink effect), and the email is a cream label stuck on it so
-   the link colour still reads (5.5:1). The torn edge continues the paper from the sheet. */
-@media (max-width: 760px) {
-    body#top #main-content > .contact { background: #a98f73 url("../images/kraft.webp") 0 0 / 600px; }
-    body#top #main-content > .contact::after { background: url("../images/tear-contact-core.webp") 0 0 / 600px 50px repeat-x, #a98f73 url("../images/kraft.webp") 0 calc(-1 * var(--h, 0px)) / 600px; }
-    body#top .contact h2,
-    body#top .contact p { color: #110e0b; }
-    body#top .contact-email:link,
-    body#top .contact-email:visited { background: #f3efe7; }
-    body#top .contact-email:hover,
-    body#top .contact-email:focus-visible { background: #934d2e; color: #f9f8f6; }
-}
-
-/* ---- Phones: text that sits directly on a textured sheet (the intro's watercolour paper and
-   Contact's kraft) looks like ink on the paper: it multiplies into the sheet so the grain shows through
-   the letters, and the #ink filter (index.html) roughens and bleeds the edges a hair and varies the
-   ink's density between about 90% and 100% */
-@media (max-width: 760px) {
-    body#top .intro-tagline,
-    body#top #main-content > .prose p,
-    body#top .contact h2,
-    body#top .contact p { mix-blend-mode: multiply; filter: url("#ink"); }
-    /* the ink thins the letters a little, so the inked text is set darker to keep its contrast */
-    body#top .intro-tagline { color: #1a1612; }
-    body#top #main-content > .prose p { color: #1a1612; }
-}
-
 /* the tagline under the photo is set in italic, in the paragraph's colour */
 .intro-tagline { font-style: italic; color: #2c2b27; }
 
-
-/* ---- Phones: Projects and About are one strip of paper, and Contact is a band of kraft lying across
-   it, torn along its top and bottom. The band's paper is drawn by its ::after (cut by a top tear, a
-   solid middle and a bottom tear, all as one mask), its shadows by its ::before; the box itself has no
-   background, so the band can lap over the strip above and below. Only the intro still stacks under
-   the header (js/sheets.js); Projects, Contact and About scroll normally. */
-@media (max-width: 760px) {
-    body#top #main-content > .projects { --sheet: #f5f3ef; z-index: 3; position: relative; padding-bottom: 3.5rem; }
-    body#top #main-content > .projects::before,
-    body#top #main-content > .projects::after { content: none; }
-    body#top #main-content > .story-heading,
-    body#top #main-content > .story.slideshow,
-    body#top #main-content > .site-footer { z-index: 2; }
-    body#top #main-content > .story-heading { padding-top: 3.5rem; }
-
-    body#top #main-content > .contact {
-        position: relative; z-index: 4;
-        background: none;
-        padding-top: 1.75rem; padding-bottom: 2.25rem;
-    }
-    body#top #main-content > .contact::before,
-    body#top #main-content > .contact::after {
-        content: ""; position: absolute; left: 0; right: 0; top: -50px; bottom: -50px; height: auto; pointer-events: none;
-    }
-    body#top #main-content > .contact::before {
-        z-index: -2;
-        background:
-            url("../images/tear-contact-top-shadow.webp") 0 0 / 600px 50px repeat-x,
-            url("../images/tear-contact-shadow.webp") 0 100% / 600px 50px repeat-x;
-    }
-    body#top #main-content > .contact::after {
-        z-index: -1;
-        background:
-            url("../images/tear-contact-top-core.webp") 0 0 / 600px 50px repeat-x,
-            url("../images/tear-contact-core.webp") 0 100% / 600px 50px repeat-x,
-            #a98f73 url("../images/kraft.webp") 0 0 / 600px;
-        -webkit-mask:
-            url("../images/tear-contact-top-mask.webp") 0 0 / 600px 50px repeat-x,
-            linear-gradient(#000, #000) 0 50px / 100% calc(100% - 100px) no-repeat,
-            url("../images/tear-contact-mask.webp") 0 100% / 600px 50px repeat-x;
-                mask:
-            url("../images/tear-contact-top-mask.webp") 0 0 / 600px 50px repeat-x,
-            linear-gradient(#000, #000) 0 50px / 100% calc(100% - 100px) no-repeat,
-            url("../images/tear-contact-mask.webp") 0 100% / 600px 50px repeat-x;
-    }
-    body#top #main-content > .projects,
-    body#top #main-content > .contact { position: relative; }
-}
 
 /* ---- Projects as circles in a daisy of seven: one in the middle and six petals around it, packed like
    a honeycomb. With four projects, Shpruce is the middle and the petals fill clockwise from the top
@@ -1845,49 +1590,42 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 /* the project circles have no border */
 .project-grid > .project { border: 0; }
 
-/* ---- Large screens: the photo is a round pin-back button instead of a Polaroid. The same card, with
-   its paper and label stripped back: the photo fills a domed circle with a rolled, shaded rim and a
-   glossy highlight; the reflection still slides and the card still tilts toward the pointer. The
-   marker name sits under the button. (The script's card shadow is replaced by the button's own.) */
-@media (min-width: 761px) {
-    .polaroid { background: none; box-shadow: none !important; }
-    /* it pivots around the centre of the circle (not the middle of circle + name), with a gentle
-       perspective, so a tilt foreshortens it evenly instead of pinching one end into an egg */
-    .polaroid {
-        transform-origin: 50% calc(var(--w) / 2);
-        transform: perspective(2600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
-    }
-    .polaroid .paper,
-    .polaroid .laminate,
-    .polaroid .label::after { display: none; }
-    .polaroid .top {
-        padding: 0; border-radius: 50%; overflow: hidden;
-        box-shadow: 0 1px 2px rgba(40, 26, 14, .22), 0 5px 10px rgba(40, 26, 14, .14), 0 12px 24px rgba(40, 26, 14, .1);
-    }
-    .polaroid .photo { border-radius: 50%; }
-    .polaroid .photo .edge { border-radius: 50%; }
-    .polaroid .gloss { border-radius: 50%; }
-    /* the rolled rim: darker where the print wraps over the edge, a bright line where it catches the light */
-    .polaroid .bevel {
-        border-radius: 50%;
-        box-shadow:
-            inset 0 0 0 1px rgba(255, 255, 255, .35),
-            inset 0 0 0 calc(var(--w) * .018) rgba(30, 18, 8, .12),
-            inset 0 calc(var(--w) * .03) calc(var(--w) * .05) rgba(255, 255, 255, .22),
-            inset 0 calc(var(--w) * -.04) calc(var(--w) * .07) rgba(30, 18, 8, .3);
-    }
-    /* the dome: a soft highlight up and to the left */
-    .polaroid .gloss::before {
-        content: ""; position: absolute; inset: 0; border-radius: 50%;
-        background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .38), rgba(255, 255, 255, .08) 32%, transparent 55%);
-        mix-blend-mode: screen; pointer-events: none;
-    }
-    .polaroid .label { background: none; height: calc(var(--w) * .24); margin-top: calc(var(--w) * .02); }
+/* ---- The photo is a round pin-back button: it fills a domed circle with a rolled, shaded rim and a glossy
+   highlight; the reflection still slides and the button still tilts toward the pointer. (The script's card
+   shadow is replaced by the button's own.) */
+.polaroid { background: none; box-shadow: none !important; }
+/* it pivots around the centre of the circle (not the middle of circle + name), with a gentle
+   perspective, so a tilt foreshortens it evenly instead of pinching one end into an egg */
+.polaroid {
+    transform-origin: 50% calc(var(--w) / 2);
+    transform: perspective(2600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
+}
+.polaroid .laminate { display: none; }
+.polaroid .top {
+    padding: 0; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(40, 26, 14, .22), 0 5px 10px rgba(40, 26, 14, .14), 0 12px 24px rgba(40, 26, 14, .1);
+}
+.polaroid .photo { border-radius: 50%; }
+.polaroid .photo .edge { border-radius: 50%; }
+.polaroid .gloss { border-radius: 50%; }
+/* the rolled rim: darker where the print wraps over the edge, a bright line where it catches the light */
+.polaroid .bevel {
+    border-radius: 50%;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .35),
+        inset 0 0 0 calc(var(--w) * .018) rgba(30, 18, 8, .12),
+        inset 0 calc(var(--w) * .03) calc(var(--w) * .05) rgba(255, 255, 255, .22),
+        inset 0 calc(var(--w) * -.04) calc(var(--w) * .07) rgba(30, 18, 8, .3);
+}
+/* the dome: a soft highlight up and to the left */
+.polaroid .gloss::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .38), rgba(255, 255, 255, .08) 32%, transparent 55%);
+    mix-blend-mode: screen; pointer-events: none;
 }
 
-/* ---- The page heading: "Ethan" in Vividly under the photo on larger screens. On phones the marker name
-   on the Polaroid's label shows the same word, so the heading is hidden visually there but stays the
-   page's h1 for screen readers and search. */
+
+/* ---- The page heading: "Ethan" in Vividly under the photo */
 .intro .intro-name {
     margin: 0;
     font-family: "Vividly", "Inter", system-ui, sans-serif;
@@ -1897,21 +1635,11 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     line-height: 1.1;
     color: #2c2b27;
 }
-@media (max-width: 760px) {
-    .intro .intro-name {
-        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
-    }
-}
-/* ---- Larger screens: the button has no label (the heading is below it), its centre sits exactly on the
-   line where the pond meets the page, and the pond is shorter, so the page starts closer to the nav */
-@media (min-width: 761px) {
-    .polaroid .label { display: none; }
-    .polaroid { overflow: visible; }   /* let the button's shadow spill below it */
-    .header-polaroid { margin-top: calc(var(--w) * -.5); }
-    .scene-header { height: calc(clamp(280px, 26vw, 400px) + var(--corner)); }
-    .intro { margin-top: 1rem; }
-}
+/* ---- The button's centre sits on the line where the header meets the page */
+.polaroid { overflow: visible; }   /* let the button's shadow spill below it */
+.header-polaroid { margin-top: calc(var(--w) * -.5); }
+.intro { margin-top: 1rem; }
+
 
 /* ---- Opening a project (js/project-open.js): the white disc that grows from the circle to cover the page */
 .page-veil { position: fixed; inset: 0; z-index: 10000; background: #fff; }
@@ -1971,7 +1699,20 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 
 /* the ring and fillets behind the desktop photo button (js/button-fillet.js) */
 .button-fillet { position: absolute; z-index: -1; pointer-events: none; display: block; overflow: visible; }
-@media (max-width: 760px) { .button-fillet { display: none; } }
 /* Shpruce's wordmark scaled to sit with the other pictures (it is text, so its size follows the type) */
 .project-grid > .project.project-shpruce .shpruce-lockup { font-size: 11.5cqw; height: 26cqw; }
 .project-grid > .project.project-shpruce .shpruce-lockup svg { height: 1.6em; }
+
+/* ---- The header is a plain black band with the nav in white (the pond scene is gone). The page slides up
+   over it, and the large round photo sits on the seam, with the page colour curving up around it
+   (js/button-fillet.js). One size setting drives the photo and the band's height, so the photo always
+   rises halfway into the black with the same room above it. */
+:root { --btn: clamp(280px, 30vw, 420px); }
+@media (max-width: 760px) { :root { --btn: min(270px, 68vw); } }
+.scene-header { background: #000; height: calc(var(--btn) / 2 + 7rem + var(--corner)); }
+@media (max-width: 760px) { .scene-header { height: calc(var(--btn) / 2 + 6.75rem + var(--corner)); } }
+.scene-header::before { content: none; }
+.scene-header nav a:link,
+.scene-header nav a:visited,
+.scene-header nav a:hover { color: #fff; text-shadow: none; }
+.header-polaroid { --w: var(--btn); margin-top: calc(var(--btn) * -.5); }

@@ -1,4 +1,4 @@
-/* Larger screens: the photo button sits in a ring of page colour that curves into the page's top edge
+/* The photo button sits in a ring of page colour that curves into the page's top edge
    with fillets, as the round photo did before. Drawn as one small SVG shape behind the button (it doesn't
    tilt with it), only above the page's edge, sized from the button's real radius:
      ring outer radius  Ro = R + RING
@@ -9,7 +9,7 @@
 (function () {
     const holder = document.querySelector('.header-polaroid'), face = document.querySelector('.polaroid .top');
     if (!holder || !face) return;
-    const wide = matchMedia('(min-width: 761px)');
+    const wide = matchMedia('all');
     const RING = 20, F = 18, PAGE = '#efede9', NS = 'http://www.w3.org/2000/svg';
     let svg = null;
 
