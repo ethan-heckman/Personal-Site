@@ -1697,22 +1697,22 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .project-grid > .project .project-logo { height: 44cqw; }
 .project-grid > .project.project-shpruce .shpruce-lockup { height: 26cqw; }
 
-/* the ring and fillets behind the desktop photo button (js/button-fillet.js) */
-.button-fillet { position: absolute; z-index: -1; pointer-events: none; display: block; overflow: visible; }
 /* Shpruce's wordmark scaled to sit with the other pictures (it is text, so its size follows the type) */
 .project-grid > .project.project-shpruce .shpruce-lockup { font-size: 11.5cqw; height: 26cqw; }
 .project-grid > .project.project-shpruce .shpruce-lockup svg { height: 1.6em; }
 
-/* ---- The header is a plain black band with the nav in white (the pond scene is gone). The page slides up
-   over it, and the large round photo sits on the seam, with the page colour curving up around it
-   (js/button-fillet.js). One size setting drives the photo and the band's height, so the photo always
-   rises halfway into the black with the same room above it. */
+/* ---- The header is the page colour with the nav in black (the pond scene is gone), and the page has square
+   corners, so header and page read as one surface. One size setting drives the photo and the header's
+   height, so the photo always sits the same distance below the nav. */
 :root { --btn: clamp(280px, 30vw, 420px); }
 @media (max-width: 760px) { :root { --btn: min(270px, 68vw); } }
-.scene-header { background: #000; height: calc(var(--btn) / 2 + 7rem + var(--corner)); }
+.scene-header { background: #efede9; height: calc(var(--btn) / 2 + 7rem + var(--corner)); }
 @media (max-width: 760px) { .scene-header { height: calc(var(--btn) / 2 + 6.75rem + var(--corner)); } }
 .scene-header::before { content: none; }
 .scene-header nav a:link,
 .scene-header nav a:visited,
-.scene-header nav a:hover { color: #fff; text-shadow: none; }
+.scene-header nav a:hover { color: #000; text-shadow: none; }
+.scene-header nav a:focus-visible { outline-color: #000; }
 .header-polaroid { --w: var(--btn); margin-top: calc(var(--btn) * -.5); }
+:root { --corner: 0px; }
+#main-content { border-radius: 0; }
