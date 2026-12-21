@@ -1921,3 +1921,35 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     .scene-header { height: calc(clamp(280px, 26vw, 400px) + var(--corner)); }
     .intro { margin-top: 1rem; }
 }
+
+/* ---- Opening a project (js/project-open.js): the white disc that grows from the circle to cover the page */
+.page-veil { position: fixed; inset: 0; z-index: 10000; background: #fff; }
+
+/* the Shpruce letters roll whenever its circle is hovered or focused, not only the word itself */
+@media (prefers-reduced-motion: no-preference) {
+    .project-shpruce:hover .wave-word > span,
+    .project-shpruce:focus-within .wave-word > span { animation: letter-wave .32s ease calc(var(--i) * 55ms) 1 both; }
+    .project-shpruce:hover .wave-word .wave-bang,
+    .project-shpruce:focus-within .wave-word .wave-bang { animation-name: bang-wave; }
+}
+
+/* ---- Project landing pages (shpruce.html, succseat.html, big-clock.html, game-night.html): white, so the
+   page meets the white cover the circle opened into; the content fades in. Each project's picture is
+   the one from its circle. .project-more is where the longer write-up goes. */
+.project-page-body { background: #fff; }
+.project-page-body #main-content { background: none; margin-top: 0; border-radius: 0; }
+.project-page-body .project-page { font-family: "Courier Prime", "Courier New", monospace; }
+.project-page-art { display: flex; justify-content: center; align-items: center; height: clamp(120px, 26vw, 170px); margin: 0 auto 1.5rem; }
+.project-page-art .project-logo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; }
+.project-page-art .project-logo img { height: 100%; width: auto; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.project-page-art .project-logo svg { height: 100%; width: auto; max-width: 100%; }
+.project-page-art.project-shpruce .shpruce-lockup { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 9vw, 3.4rem); color: #2c2b27; gap: .35em; }
+.project-page-art.project-shpruce .shpruce-lockup svg { height: 1.4em; }
+.project-page-lede a { color: #934d2e; }
+.project-more:empty { display: none; }
+.project-more { margin-top: 2.5rem; text-align: left; line-height: 1.7; color: #2c2b27; }
+.project-page-body .site-footer { margin-top: 3rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .project-page-body .project-page { animation: page-in .45s ease-out both; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
