@@ -16,12 +16,11 @@
     function aim(e) {
         if (!visible) return;
         if (round.matches) {
-            /* larger screens: the photo is a round button, so it answers to a circle, not its square box:
-               a pointer within the circle (or a small margin around it) tilts it, by its distance from
-               the centre */
+            /* larger screens: the photo is a round button, so only a pointer on the round photo itself tilts
+               it (not its square box, and no margin around it), by its distance from the centre */
             const r = face.getBoundingClientRect(), R = r.width / 2;
             const dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy);
-            if (d > R + NEAR) { rest(); return; }
+            if (d > R) { rest(); return; }
             ty = clamp(dx / R) * MAX_Y;
             tx = -clamp(dy / R) * MAX_X;
             tl = d <= R ? 1 : 0;
