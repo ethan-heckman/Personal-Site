@@ -1745,14 +1745,6 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 /* the tagline under the photo is set in italic, in the paragraph's colour */
 .intro-tagline { font-style: italic; color: #2c2b27; }
 
-/* the Contact heading is typed: Courier Prime, big */
-#main-content > .contact h2 {
-    font-family: "Courier Prime", "Courier New", monospace;
-    font-weight: 400;
-    font-size: clamp(1.875rem, 4.5vw, 2.1rem);
-    letter-spacing: 0;
-    line-height: 1.1;
-}
 
 /* ---- Phones: Projects and About are one strip of paper, and Contact is a band of kraft lying across
    it, torn along its top and bottom. The band's paper is drawn by its ::after (cut by a top tear, a
@@ -1953,3 +1945,6 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
     .project-page-body .project-page { animation: page-in .45s ease-out both; }
     @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+/* the project circles' text is all Inter, like their names */
+.project-grid > .project p { font-family: "Inter", system-ui, sans-serif; font-weight: 400; }
