@@ -1605,4 +1605,4 @@ html.panels .slide-about { padding-bottom: 0; }
     font-display: swap;
     unicode-range: U+5934, U+6478, U+6CB3, U+7740, U+77F3, U+8FC7;
 }
-.motto { font-family: "DymonShouXieTi", "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 1.3em; line-height: 1; white-space: nowrap; letter-spacing: .04em; }
+.motto { display: block; margin-top: .6em; font-family: "DymonShouXieTi", "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 1.3em; line-height: 1.2; white-space: nowrap; letter-spacing: .04em; }
