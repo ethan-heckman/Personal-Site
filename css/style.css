@@ -1595,3 +1595,14 @@ html.panels .slide-about { padding-top: calc(4rem + var(--pad, 0px)); }
 /* the edge of the incoming panel: along its top for the ones that rise, along its left for Contact */
 html.panels .slide-contact { box-shadow: -8px 0 24px -6px rgba(40, 26, 14, .1), -1px 0 0 rgba(40, 26, 14, .045); }
 html.panels .slide-about { padding-bottom: 0; }
+
+/* ---- 摸着石头过河 ("cross the river by feeling for the stones") after the intro, in Dymon ShouXieTi, a
+   handwritten Chinese font by K99Xmas (SIL Open Font License 1.1, fonts/DymonShouXieTi-OFL.txt). The file
+   holds only these six characters, so it is about 3.5 KB instead of the full font's 2 MB. */
+@font-face {
+    font-family: "DymonShouXieTi";
+    src: url("../fonts/DymonShouXieTi-motto.woff2") format("woff2");
+    font-display: swap;
+    unicode-range: U+5934, U+6478, U+6CB3, U+7740, U+77F3, U+8FC7;
+}
+.motto { font-family: "DymonShouXieTi", "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 1.3em; line-height: 1; white-space: nowrap; letter-spacing: .04em; }
