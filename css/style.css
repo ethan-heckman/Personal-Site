@@ -325,7 +325,7 @@ body {
 
 
 
-.about-margin > * {
+.about-margin > * ,.about-margin > :where(.slide) > * {
     margin-left: 4rem;
     margin-right: 4rem;
 }
@@ -541,7 +541,7 @@ a.button:hover {
     .card-grid {
         grid-template-columns: 1fr;
     }
-    .about-margin > * {
+    .about-margin > * ,    .about-margin > :where(.slide) > * {
     margin-left: 1rem;
     margin-right: 1rem;
 }
@@ -604,8 +604,7 @@ h1 {
     align-items: center;
 }
 
-/* Cobble pond header */
-/* The scene stays pinned at the top while the page body scrolls up and slides over it */
+/* Header: pinned at the top while the page body scrolls up and slides over it */
 .scene-header {
     position: sticky;
     top: 0;
@@ -618,8 +617,8 @@ h1 {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-/* The body's top corners are rounded with an 18px radius. The scene runs
-   18px further down behind the body so the cut-away corners show the river rather than the page. */
+/* The body's top corners are rounded with an 18px radius. The header runs
+   18px further down behind the body so the cut-away corners show the header rather than the page. */
 :root { --corner: 18px; }
 #main-content {
     position: relative;
@@ -628,20 +627,6 @@ h1 {
     border-radius: var(--corner) var(--corner) 0 0;
     display: flow-root; /* keeps the Polaroid's negative top margin from dragging this background up over the scene */
     background-color: #efede9;
-}
-.scene-header canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    filter: blur(1px);
-    transform: scale(1.01);
-    opacity: 0;
-    transition: opacity .8s ease;
-}
-.scene-header canvas.ready {
-    opacity: 1;
 }
 .scene-header::before {
     content: "";
@@ -713,7 +698,6 @@ h1 {
     border-radius: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-    .scene-header canvas,
     .scene-header nav a:link,
     .scene-header nav a:visited { transition: none; }
 }
@@ -727,12 +711,13 @@ h1 {
 
 /* the county map in the About story runs a few pixels past the edges on phones; clip just that section
    (it has no rounded corners, so Safari clips only its sides) */
-#main-content > .story { overflow-x: clip; }
+#main-content > .story ,#main-content > :where(.slide) > .story { overflow-x: clip; }
 
 /* ---- Body text section: one centered reading column, spacing from CSS instead of <br>/spacer divs ---- */
-#main-content > .intro,
-#main-content > .prose,
-#main-content > .site-footer {
+#main-content > .intro,#main-content > :where(.slide) > .intro,
+#main-content > .prose,#main-content > :where(.slide) > .prose,
+#main-content .intro-text > .intro, #main-content .intro-text > .prose,
+#main-content > .site-footer ,#main-content > :where(.slide) > .site-footer {
     margin-left: auto;
     margin-right: auto;
     padding: 0 1.5rem;
@@ -748,7 +733,7 @@ h1 {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     text-align: center;
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
     margin-bottom: 3.5rem;
     word-spacing: normal;
 }
@@ -757,15 +742,6 @@ h1 {
     font-size: 2rem;
     font-weight: 300;
     letter-spacing: -.01em;
-}
-.intro .intro-name {
-    margin: 0;
-    font-family: "Vividly", "Inter", system-ui, sans-serif;
-    font-size: clamp(2.25rem, 6vw, 3rem);
-    font-weight: 400;
-    letter-spacing: 0;
-    line-height: 1.1;
-    color: #2c2b27;
 }
 .intro-tagline {
     margin: .5rem 0 0;
@@ -806,7 +782,7 @@ h1 {
 .intro { margin-bottom: 2rem; }
 
 /* ---- County map (New York and Pennsylvania) ---- */
-#main-content > .map-section {
+#main-content > .map-section ,#main-content > :where(.slide) > .map-section {
     margin: 3.5rem auto 0;
     padding: 0 1.5rem;
     max-width: 52rem;
@@ -880,7 +856,7 @@ h1 {
 .key-mark { background: #934d2e; }
 
 /* ---- Work page scroll story: steps scroll on the left, the map stays pinned on the right ---- */
-#main-content > .story {
+#main-content > .story ,#main-content > :where(.slide) > .story {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     gap: 3rem;
@@ -946,7 +922,7 @@ h1 {
 .county-map .county.hl.on { fill: #5a301b; }
 @media (max-width: 760px) {
     /* phones: the map pins to the top half of the screen and the steps scroll underneath it */
-    #main-content > .story { display: block; padding: 0 1rem; }
+    #main-content > .story ,    #main-content > :where(.slide) > .story { display: block; padding: 0 1rem; }
     .story-map { top: 0; height: 42vh; z-index: 2; background: #efede9; padding: .5rem 0; }
     .story-steps { padding: 0 0 20vh; }
     .step { min-height: 58vh; justify-content: center; } /* fills the space under the pinned map */
@@ -1007,7 +983,7 @@ h1 {
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 #about, #projects, #contact { scroll-margin-top: 1.5rem; }
-#main-content > .story { margin-top: 2rem; }
+#main-content > .story ,#main-content > :where(.slide) > .story { margin-top: 2rem; }
 /* room above the first step so the opening (whole two-state) map is its own state you can scroll back to */
 .story-steps { padding-top: 70vh; }
 @media (max-width: 760px) { .story-steps { padding-top: 80vh; } }
@@ -1031,7 +1007,7 @@ html { scroll-behavior: smooth; }
 .step-logo-temple { width: 72px; margin: 10px 0; }
 
 /* ---- Contact ---- */
-#main-content > .contact {
+#main-content > .contact ,#main-content > :where(.slide) > .contact {
     max-width: 38rem;
     margin: 2rem auto 0;
     padding: 0 1.5rem;
@@ -1067,7 +1043,7 @@ html { scroll-behavior: smooth; }
 .contact-email:focus-visible { outline: 2px solid #5a301b; outline-offset: 3px; }
 
 /* ---- Projects: four blocks in a row, wrapping to two and then one on narrow screens ---- */
-#main-content > .projects {
+#main-content > .projects ,#main-content > :where(.slide) > .projects {
     max-width: 60rem;
     margin: 2.5rem auto 0;
     padding: 0 1.5rem;
@@ -1106,7 +1082,7 @@ html { scroll-behavior: smooth; }
 .project-empty { background: none; border-style: dashed; }
 
 /* section headings (Projects, About) match the CONTACT heading */
-#main-content > .section-heading,
+#main-content > .section-heading,#main-content > :where(.slide) > .section-heading,
 .projects .section-heading,
 .contact h2 {
     margin: 0 0 1.25rem;
@@ -1117,7 +1093,7 @@ html { scroll-behavior: smooth; }
     text-align: center;
     color: #2c2b27;
 }
-#main-content > .story-heading { margin: 4rem auto 0; }
+#main-content > .story-heading ,#main-content > :where(.slide) > .story-heading { margin: 4rem auto 0; }
 
 /* keyboard focus on a county: the overlay outline draws on top of its neighbours */
 .county-map .county:focus { outline: none; }
@@ -1159,8 +1135,7 @@ html { scroll-behavior: smooth; }
     .step-body { top: calc(42vh + 1.75rem); } /* start just below the fade */
 }
 /* Vividly's built-in spacing is loose; pull its letters together everywhere it's used */
-.intro .intro-name,
-#main-content > .section-heading,
+#main-content > .section-heading,#main-content > :where(.slide) > .section-heading,
 .projects .section-heading,
 .contact h2,
 .step h3,
@@ -1209,7 +1184,7 @@ html { scroll-behavior: smooth; }
 
 /* About story: a little more room between the place descriptions and the map
    (beside it on wide screens, under it on phones) */
-#main-content > .story { column-gap: 4.5rem; }
+#main-content > .story ,#main-content > :where(.slide) > .story { column-gap: 4.5rem; }
 @media (max-width: 760px) { .step-body { top: calc(42vh + 2.5rem); } }
 
 /* Back to top: Bootstrap's arrow-up-circle-fill in Rust, pinned bottom right. The icon is the whole
@@ -1319,10 +1294,10 @@ html { scroll-behavior: smooth; }
 .project-art .shpruce-lockup { margin-bottom: .35rem; }
 /* bigger project squares on large screens (same width as the About story), and the
    pixel-art logos fill more of the space above the name */
-#main-content > .projects { max-width: 72rem; }
+#main-content > .projects ,#main-content > :where(.slide) > .projects { max-width: 72rem; }
 .project-art .project-logo img { height: 92%; max-width: 92%; }
 /* Contact now sits between Projects and About: same gap above it as above About */
-#main-content > .contact { margin-top: 4rem; }
+#main-content > .contact ,#main-content > :where(.slide) > .contact { margin-top: 4rem; }
 /* every logo 48px tall (Temple included); the slot is as wide as the widest (Commonwealth, ~57px)
    so the headings beside them still line up */
 .step-logo, .step-logo-temple { height: 48px; width: 58px; margin: 0; object-fit: contain; object-position: center; }
@@ -1356,26 +1331,13 @@ html { scroll-behavior: smooth; }
     .project-art .project-name { margin-bottom: .2rem; }
     .project-art p { margin-top: .2rem; }
     /* the Shpruce logo is type, not a picture, so it scales by font size */
-    #projects .project-shpruce .shpruce-lockup { font-size: 5vw; }
-}
-
-/* Phones: no water scene. The header is the plain page colour (it has no background of its own, so
-   iPhone Safari has none to copy into the strip around the Dynamic Island) with black nav links. */
-@media (max-width: 760px) {
-    .scene-header { background: transparent; }
-    .scene-header canvas,
-    .scene-header::before { display: none; }
-    .scene-header nav a:link,
-    .scene-header nav a:visited,
-    .scene-header nav a:hover { color: #000000; text-shadow: none; }
-    .scene-header nav a:focus-visible { outline-color: #000000; }
 }
 
 /* ---- About slideshow: the same look as the old scroll story (overview map across the whole width,
    then each place's text on the left with the map on the right), but in one fixed window that steps
    forward only when clicked, tapped or given a key press. All places share one grid cell, so the
    window keeps one height. ---- */
-#main-content > .story.slideshow {
+#main-content > .story.slideshow ,#main-content > :where(.slide) > .story.slideshow {
     position: relative;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     align-items: start;
@@ -1384,8 +1346,8 @@ html { scroll-behavior: smooth; }
     border-radius: 12px;
     margin-bottom: 2.5rem; /* room for the hint line underneath */
 }
-#main-content > .story.slideshow:focus { outline: none; }
-#main-content > .story.slideshow:focus-visible { outline: 2px solid #934d2e; outline-offset: 6px; }
+#main-content > .story.slideshow:focus ,#main-content > :where(.slide) > .story.slideshow:focus { outline: none; }
+#main-content > .story.slideshow:focus-visible ,#main-content > :where(.slide) > .story.slideshow:focus-visible { outline: 2px solid #934d2e; outline-offset: 6px; }
 .slideshow .story-map {
     position: relative;
     top: auto;
@@ -1426,7 +1388,7 @@ html { scroll-behavior: smooth; }
 /* phones: the map across the top, the place's text underneath; the window is as tall as the map
    plus the longest place */
 @media (max-width: 760px) {
-    #main-content > .story.slideshow { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; padding: 0 1rem; }
+    #main-content > .story.slideshow ,    #main-content > :where(.slide) > .story.slideshow { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; padding: 0 1rem; }
     .slideshow .story-map, .slideshow .story-map.wide { grid-column: 1; grid-row: 1; height: 42vh; background: none; padding: 0; }
     .slideshow .story-map::after { display: none; }
     .slideshow .story-panel { grid-column: 1; grid-row: 2; padding-top: 2rem; }
@@ -1443,114 +1405,231 @@ html { scroll-behavior: smooth; }
     .slideshow:not(.started) .story-map { height: calc((100vw - 2rem) * 0.711 + 16px); }
 }
 
-/* ---- Profile Polaroid, straddling the header and the body ----
-   Two materials, as on a real print: a paper base across the whole card (warm white with a fine raised
-   tooth, lit from one fixed direction, so it stays matte), and a thick, smooth plastic laminate over the
-   photo and its even border, which smooths the paper under it, catches a thin highlight on its edge and
-   reflects a soft, blurred window of light that slides across as the card tilts (more strongly at steeper
-   angles). The label at the bottom is the bare paper, with the name in marker. js/polaroid.js tilts the
-   card toward the pointer: --rx/--ry are the tilt, --ex/--ey move the reflection, --gloss is how
-   strongly the laminate reflects. */
-@font-face { font-family: "Marker Mark"; src: url("../fonts/MarkerMark-Regular.woff2") format("woff2"); font-display: swap; }
-.header-polaroid {
-    --w: clamp(250px, 27vw, 370px);
-    position: relative;
-    z-index: 101; /* above the header */
-    width: var(--w);
-    margin: calc(var(--w) * -.62) auto 0; /* about half the card rises above the body's top edge */
+/* ---- Body text in Courier Prime (home page). The headings, nav and bold project links keep their
+   fonts. Courier Prime has no light weight, so the text is set in its regular. */
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/CourierPrime-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+body#top,
+body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; }
+
+/* the tagline under the photo is set in italic, in the paragraph's colour */
+.intro-tagline { font-style: italic; color: #2c2b27; }
+
+
+/* ---- Projects as circles in a daisy of seven: one in the middle and six petals around it, packed like
+   a honeycomb. With four projects, Shpruce is the middle and the petals fill clockwise from the top
+   (Succseat, Big Clock, Game Night); the other three petals are left open. The cluster is centred as a
+   group. Each circle is its own size container, so the type inside scales with it (cqw).
+   Positions are in units of one circle (D), with the centres spaced 1.06 D apart:
+     Shpruce (0, 1.06)  Succseat (0, 0)  Big Clock (.918, .53)  Game Night (.918, 1.59)
+   so the cluster is 1.918 D wide and 2.59 D tall. The page order is unchanged. */
+.project-grid {
+    --D: 250px;
+    display: block; position: relative;
+    width: min(100%, calc(1.918 * var(--D))); aspect-ratio: 1.918 / 2.59;
+    margin: 0 auto; padding: 0;
+    container-type: inline-size;
 }
-@media (max-width: 760px) { .header-polaroid { --w: min(290px, 72vw); } }
-.polaroid {
-    --b: calc(var(--w) * .06);
-    --rx: 0deg; --ry: 0deg; --ex: 0px; --ey: 0px; --gloss: .12; --lift: 0;
-    position: relative;
-    width: var(--w);
+@media (max-width: 760px) {
+    .project-grid { --D: 200px; }
+    body#top #main-content > .projects ,    body#top #main-content > :where(.slide) > .projects { padding-left: .75rem; padding-right: .75rem; }
+}
+.project-grid > .project {
+    position: absolute; width: 52.14%; height: 38.61%;
+    aspect-ratio: auto; box-sizing: border-box;
+    border-radius: 50%;
+    /* 17% / 14% / 15% of one circle, written as shares of the cluster's width (one circle = 52.14%) */
+    padding: 8.86% 7.3% 7.82%;
+    container-type: inline-size;
+}
+.project-grid > .project:nth-child(1) { left: 0;      top: 40.93%; }   /* Shpruce, the middle */
+.project-grid > .project:nth-child(2) { left: 0;      top: 0; }        /* Succseat, the top petal */
+.project-grid > .project:nth-child(3) { left: 47.86%; top: 20.46%; }   /* Big Clock, upper right */
+.project-grid > .project:nth-child(4) { left: 47.86%; top: 61.39%; }   /* Game Night, lower right */
+.project-grid > .project .project-name { font-size: 9cqw; }
+.project-grid > .project p { font-size: 6.8cqw; line-height: 1.3; min-height: 0; }
+
+/* ---- The whole circle is the link: the project's name stays a real link (so it is announced once,
+   by name) but looks like a plain title, and its click area is stretched over the circle. Hovering or
+   tabbing to a circle makes it grow and lift above its neighbours; tabbing also rings it. The Braun
+   link in Big Clock's blurb sits above the stretched area, so it still works on its own. */
+.project-grid > .project { transition: transform .25s ease, box-shadow .25s ease; }
+.project-grid > .project:hover,
+.project-grid > .project:focus-within { transform: scale(1.08); z-index: 2; box-shadow: 0 6px 20px rgba(50, 32, 16, .08); }
+.project-grid > .project .project-name a:link,
+.project-grid > .project .project-name a:visited,
+.project-grid > .project .project-name a:hover,
+.project-grid > .project .project-name a:focus-visible { color: #2c2b27; text-decoration: none; }
+.project-grid > .project .project-name a::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.project-grid > .project .project-name a:focus-visible { outline: none; }
+.project-grid > .project:has(.project-name a:focus-visible) { outline: 2px solid #934d2e; outline-offset: 4px; }
+.project-grid > .project p a { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .project-grid > .project { transition: none; } }
+/* the project circles have no border */
+.project-grid > .project { border: 0; }
+
+/* ---- The page heading: "Ethan" in Vividly under the photo */
+.intro .intro-name {
     margin: 0;
-    border-radius: 2px;
-    overflow: hidden;
-    background: #f4f1ea;
-    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--lift) * .02));
-    touch-action: pan-y; /* sideways drags tilt the card on touch screens; vertical drags still scroll */
-    /* a resting shadow; the script moves it with the tilt */
-    box-shadow: 0 1px 1.5px rgba(50, 32, 16, .2), 0 8px 14px rgba(50, 32, 16, .12), 0 22px 38px rgba(50, 32, 16, .14);
-}
-.polaroid .paper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.polaroid .paper .tooth { mix-blend-mode: multiply; opacity: .2; }
-.polaroid .paper .mottle { mix-blend-mode: multiply; opacity: .35; }
-.polaroid .top { position: relative; padding: var(--b); }
-.polaroid .photo { position: relative; z-index: 1; aspect-ratio: 1; overflow: hidden; background: #2b1a10; }
-.polaroid .photo img {
-    display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0;
-    /* warm film: a little sepia and warmth, gentle contrast */
-    filter: sepia(.24) saturate(1.02) contrast(1.06) brightness(1.03) hue-rotate(-6deg);
-}
-.polaroid .photo > span, .polaroid .laminate { position: absolute; inset: 0; pointer-events: none; }
-.polaroid .warm { background: linear-gradient(180deg, rgba(255,196,130,.18), rgba(255,140,60,.14)); mix-blend-mode: soft-light; }
-.polaroid .fade { background: #2a170c; mix-blend-mode: lighten; opacity: .5; }
-.polaroid .vignette { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(50, 25, 8, .32) 100%); mix-blend-mode: multiply; }
-.polaroid .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    opacity: .09; mix-blend-mode: overlay;
-}
-.polaroid .photo .edge { box-shadow: inset 0 0 0 1px rgba(40, 25, 12, .22), inset 0 1px 3px rgba(40, 25, 12, .25); }
-/* the laminate: a clear film over the same paper, smoothing the tooth and lifting the white a touch */
-.polaroid .laminate { background: rgba(250, 248, 243, .5); z-index: 0; }
-.polaroid .gloss { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-.polaroid .gloss > span { position: absolute; pointer-events: none; }
-/* the reflected window of light: soft, rounded and blurred, sliding with the tilt */
-.polaroid .window {
-    left: 8%; top: -30%; width: 52%; height: 95%;
-    border-radius: 18%;
-    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
-    filter: blur(calc(var(--w) * .05));
-    transform: translate(var(--ex), var(--ey)) rotate(-14deg);
-    mix-blend-mode: screen;
-    opacity: var(--gloss);
-}
-/* the sky above it: a layer five times the card's size whose bright band fades out on both sides, so
-   no edge can slide into view at any angle (the card's top is at 40% of this layer, its bottom at 60%) */
-.polaroid .sky {
-    inset: -200%;
-    background: linear-gradient(170deg,
-      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 35.5%,
-      rgba(255,255,255,.55) 40.5%, rgba(255,255,255,.12) 46%,
-      rgba(255,255,255,0) 52%, rgba(255,255,255,0) 100%);
-    transform: translate(calc(var(--ex) * .5), calc(var(--ey) * .5));
-    mix-blend-mode: screen;
-    opacity: calc(var(--gloss) * .9);
-}
-/* the laminate's edge: a thin bright line along its top and left, a faint darker one down the right */
-.polaroid .bevel {
-    inset: 0;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(60, 40, 20, .1);
-}
-/* the label: the card's paper left bare, very matte, with fibres and a little unevenness */
-.polaroid .label {
-    position: relative; height: calc(var(--w) * .19);
-    background-color: #f4f1ea;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.68' diffuseConstant='1.25' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.6' diffuseConstant='1.2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
-    background-blend-mode: multiply, multiply;
-}
-.polaroid .label::after { content: ""; position: absolute; inset: 0; background: rgba(244, 241, 234, .65); }
-/* the name in marker: the ink soaks into the paper and thins a little across the word */
-.polaroid .name {
-    position: absolute; inset: 0; z-index: 1;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0;
-    font-family: "Marker Mark", "Segoe Print", "Bradley Hand", cursive;
-    font-size: calc(var(--w) * .15);
+    font-family: "Vividly", "Inter", system-ui, sans-serif;
+    font-size: clamp(2.25rem, 6vw, 3rem);
     font-weight: 400;
-    line-height: 1;
-    color: #26252b;
-    mix-blend-mode: multiply;
-    opacity: .9;
-    transform: translateY(-15%) rotate(2deg);
-    -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.82) 75%);
-            mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.82) 75%);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    color: #2c2b27;
 }
-@media (forced-colors: active) {
-    .polaroid .photo > span, .polaroid .gloss, .polaroid .paper { display: none; }
-    .polaroid { border: 1px solid CanvasText; }
+.intro { margin-top: 1rem; }
+
+
+/* ---- Opening a project (js/project-open.js): the white disc that grows from the circle to cover the page */
+.page-veil { position: fixed; inset: 0; z-index: 10000; background: #fff; }
+
+/* the Shpruce letters roll whenever its circle is hovered or focused, not only the word itself */
+@media (prefers-reduced-motion: no-preference) {
+    .project-shpruce:hover .wave-word > span,
+    .project-shpruce:focus-within .wave-word > span { animation: letter-wave .32s ease calc(var(--i) * 55ms) 1 both; }
+    .project-shpruce:hover .wave-word .wave-bang,
+    .project-shpruce:focus-within .wave-word .wave-bang { animation-name: bang-wave; }
+}
+
+/* ---- Project landing pages (shpruce.html, succseat.html, big-clock.html, game-night.html): white, so the
+   page meets the white cover the circle opened into; the content fades in. Each project's picture is
+   the one from its circle. .project-more is where the longer write-up goes. */
+.project-page-body { background: #fff; }
+.project-page-body #main-content { background: none; margin-top: 0; border-radius: 0; }
+.project-page-body .project-page { font-family: "Courier Prime", "Courier New", monospace; }
+.project-page-art { display: flex; justify-content: center; align-items: center; height: clamp(120px, 26vw, 170px); margin: 0 auto 1.5rem; }
+.project-page-art .project-logo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; }
+.project-page-art .project-logo img { height: 100%; width: auto; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.project-page-art .project-logo svg { height: 100%; width: auto; max-width: 100%; }
+.project-page-art.project-shpruce .shpruce-lockup { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 9vw, 3.4rem); color: #2c2b27; gap: .35em; }
+.project-page-art.project-shpruce .shpruce-lockup svg { height: 1.4em; }
+.project-page-lede a { color: #934d2e; }
+.project-more:empty { display: none; }
+.project-more { margin-top: 2.5rem; text-align: left; line-height: 1.7; color: #2c2b27; }
+.project-page-body .site-footer { margin-top: 3rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .project-page-body .project-page { animation: page-in .45s ease-out both; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* the project circles' text is all Inter, like their names */
+.project-grid > .project p { font-family: "Inter", system-ui, sans-serif; font-weight: 400; }
+
+/* ---- Text inside the project circles stays well clear of the curve: the name, picture and blurb are
+   centred as a group (so nothing sits low where the circle narrows), the picture has a fixed height,
+   and the blurb is a narrow, balanced column */
+.project-grid > .project { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; }
+.project-grid > .project .project-name { margin: 0; }
+.project-grid > .project .project-logo,
+.project-grid > .project .shpruce-lockup { flex: 0 0 auto; height: 36cqw; width: 100%; margin: 0; min-height: 0; }
+.project-grid > .project p { flex: none; margin: 0; max-width: 64cqw; text-wrap: balance; align-self: center; }
+.project-grid > .project .project-logo img,
+.project-grid > .project .project-logo svg { height: 100%; max-height: 100%; width: auto; max-width: 100%; }
+.project-grid > .project .shpruce-lockup { font-size: 11cqw; }
+.project-grid > .project .shpruce-lockup svg { height: 1.3em; }
+.project-grid > .project p { max-width: 70cqw; }
+.project-grid > .project .project-logo > picture,
+.project-grid > .project picture.project-logo { display: flex; justify-content: center; align-items: center; }
+.project-grid > .project picture.project-logo img { height: 100%; }
+/* the pictures (sizes in cqw are shares of the circle's inner width): the chair, clock and chips a bit
+   taller; Shpruce's wordmark stays compact so its three-line blurb keeps clear of the curve */
+.project-grid > .project .project-logo { height: 44cqw; }
+.project-grid > .project.project-shpruce .shpruce-lockup { height: 26cqw; }
+
+/* Shpruce's wordmark scaled to sit with the other pictures (it is text, so its size follows the type) */
+.project-grid > .project.project-shpruce .shpruce-lockup { font-size: 11.5cqw; height: 26cqw; }
+.project-grid > .project.project-shpruce .shpruce-lockup svg { height: 1.6em; }
+
+/* ---- The header is the page colour with the nav in black (the pond scene is gone), and the page has square
+   corners, so header and page read as one surface. One size setting drives the photo and the header's
+   height, so the photo always sits the same distance below the nav. */
+:root { --btn: clamp(280px, 30vw, 420px); }
+@media (max-width: 760px) { :root { --btn: min(270px, 68vw); } }
+.scene-header { background: #efede9; height: calc(var(--btn) / 2 + 7rem + var(--corner)); }
+@media (max-width: 760px) { .scene-header { height: calc(var(--btn) / 2 + 6.75rem + var(--corner)); } }
+.scene-header::before { content: none; }
+.scene-header nav a:link,
+.scene-header nav a:visited,
+.scene-header nav a:hover { color: #000; text-shadow: none; }
+.scene-header nav a:focus-visible { outline-color: #000; }
+:root { --corner: 0px; }
+#main-content { border-radius: 0; }
+
+/* ---- The profile photo: a flat round photo, centred, rising half its height into the header */
+.header-photo { position: relative; z-index: 2; width: var(--btn); margin: calc(var(--btn) * -.5) auto 0; }
+.header-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+
+/* ---- Sections slide up over the one before: each is a sheet of the page colour (div.slide) that pins
+   once its bottom reaches the bottom of the window (js/slides.js sets each sheet's top for that, so a tall
+   sheet still scrolls all the way through first), and the next sheet slides up over it with a soft shadow
+   along its top edge. Later sheets sit above earlier ones. */
+.about-margin > .slide { margin-left: 0; margin-right: 0; }
+.slide { position: sticky; top: 0; display: flow-root; background: #efede9; }
+.slide-intro { z-index: 1; padding-bottom: 3rem; }
+.slide-projects { z-index: 2; padding: 3rem 0 4rem; }
+.slide-contact { z-index: 3; padding: 4rem 0; }
+.slide-about { z-index: 4; padding-top: 4rem; }
+.slide + .slide { box-shadow: 0 -8px 24px -6px rgba(40, 26, 14, .1), 0 -1px 0 rgba(40, 26, 14, .045); }
+#main-content > .slide > .projects,
+#main-content > .slide > .contact,
+#main-content > .slide > .story-heading { margin-top: 0; }
+
+/* ---- Four full-window panels on larger screens (js/slides.js adds html.panels; not on phones or for people who ask for reduced motion):
+   the page is pinned to the window and the panels move over each other as you scroll. Projects rises over
+   the intro, Contact wipes in from the right, About rises over Contact. Each panel is at least one window
+   tall, with its content centred in it; the nav sits at the top of the first panel. */
+html.panels body { background: #efede9; }
+html.panels #main-content { position: sticky; top: 0; height: var(--vh, 100vh); overflow: hidden; display: block; margin-top: 0; }
+html.panels #main-content > .slide { position: absolute; top: 0; left: 0; right: 0; min-height: var(--vh, 100vh); box-sizing: border-box; will-change: transform; }
+html.panels .scene-header { position: relative; height: auto; background: none; margin-left: 0; margin-right: 0; } /* full width, so the nav is centred */
+html.panels .header-photo { margin-top: 2.25rem; }
+/* content centred in the window: js/slides.js sets --pad to half the room left over */
+html.panels .slide-projects { padding-top: calc(3rem + var(--pad, 0px)); }
+html.panels .slide-contact { padding-top: calc(4rem + var(--pad, 0px)); }
+html.panels .slide-about { padding-top: calc(4rem + var(--pad, 0px)); }
+/* the edge of the incoming panel: along its top for the ones that rise, along its left for Contact */
+html.panels .slide-contact { box-shadow: -8px 0 24px -6px rgba(40, 26, 14, .1), -1px 0 0 rgba(40, 26, 14, .045); }
+html.panels .slide-about { padding-bottom: 0; }
+
+/* ---- 摸着石头过河 ("cross the river by feeling for the stones") after the intro, in Dymon ShouXieTi, a
+   handwritten Chinese font by K99Xmas (SIL Open Font License 1.1, fonts/DymonShouXieTi-OFL.txt). The file
+   holds only these six characters, so it is about 3.5 KB instead of the full font's 2 MB. */
+@font-face {
+    font-family: "DymonShouXieTi";
+    src: url("../fonts/DymonShouXieTi-motto.woff2") format("woff2");
+    font-display: swap;
+    unicode-range: U+5934, U+6478, U+6CB3, U+7740, U+77F3, U+8FC7;
+}
+.motto { display: block; margin-top: .6em; font-family: "DymonShouXieTi", "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 1.3em; line-height: 1.2; white-space: nowrap; letter-spacing: .04em; }
+
+/* ---- Drifting dunes behind the intro panel (js/dunes.js draws them on a canvas and adds html.has-dunes).
+   The name, tagline and paragraph sit on a rounded rectangle of the page colour whose edges fade into the
+   sand. Without the script (or WebGL 2) the panel is the plain page colour as before. */
+.slide-intro { position: relative; isolation: isolate; }
+html.panels #main-content > .slide-intro { position: absolute; }
+.slide-intro > .dunes { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.slide-intro > .header-photo, .slide-intro > .intro-text { position: relative; z-index: 1; }
+.slide-intro > .header-photo { z-index: 2; }
+html.has-dunes .slide-intro > .intro-text { --fade: 48px; width: min(calc(100% - 2rem), 736px); box-sizing: border-box; margin: 2.5rem auto 0; padding: 62px 64px 66px; isolation: isolate; }
+html.has-dunes .slide-intro > .intro-text > * { margin-left: auto; margin-right: auto; }
+html.has-dunes .slide-intro > .intro-text > :last-child { margin-bottom: 0; }
+html.has-dunes .slide-intro > .intro-text::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: #efede9; border-radius: 56px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-composite: intersect;
+}
+html.has-dunes .slide-intro > .intro-text .intro { margin-top: 0; }
+/* on wide screens the nav sits in the first panel (js/slides.js): a solid band of the page colour, hard bottom edge */
+html.has-dunes.panels .slide-intro > .scene-header { position: static; z-index: auto; background: #efede9; padding-bottom: .9rem; }
+html.has-dunes.panels .slide-intro > .header-photo { margin-top: 1.25rem; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
+html.has-dunes.panels .slide-intro > .intro-text { margin-top: .75rem; padding: 34px 64px 38px; }
+html.has-dunes.panels .slide-intro { padding-bottom: 1.5rem; }
+html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content .intro-text > .prose { padding-left: 0; padding-right: 0; }
+@media (max-width: 760px) {
+    html.has-dunes .slide-intro > .intro-text { --fade: 22px; width: 100%; margin-top: 1.5rem; padding: 40px 30px 44px; }
+    html.has-dunes .slide-intro > .intro-text::before { border-radius: 32px; }
 }
