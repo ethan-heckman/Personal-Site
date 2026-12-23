@@ -1650,3 +1650,9 @@ html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content 
     html.has-dunes .slide-intro > .intro-text { --fade: 22px; width: 100%; margin-top: 1.5rem; padding: 40px 30px 44px; }
     html.has-dunes .slide-intro > .intro-text::before { border-radius: 32px; }
 }
+
+/* ---- Narrow windows and phones: Contact and About are at least one full window tall, like a page each, with
+   their content centred top to bottom (svh: the height with the phone's browser bars showing) */
+html:not(.panels) .slide-contact, html:not(.panels) .slide-about { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+/* centring with flex would shrink About's blocks (the map story) to their content: keep them full width, still capped by their own max-width */
+html:not(.panels) .slide-about > * { width: 100%; box-sizing: border-box; flex-shrink: 0; }
