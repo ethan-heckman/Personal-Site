@@ -20,15 +20,7 @@
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return;
-  /* The sand never scrolls. On wide screens (html.panels, js/slides.js) the canvas lives in the backdrop
-     behind every section; otherwise it is pinned to the window behind the whole page (css: body > .dunes). */
-  const backdrop = () => document.querySelector('#main-content > .panel-backdrop');
-  const inBackdrop = () => !!(document.documentElement.classList.contains('panels') && backdrop());
-  const box = () => inBackdrop() ? backdrop() : null;
-  const size = () => { const b = box(); return b ? b.getBoundingClientRect() : { width: innerWidth, height: innerHeight }; };
-  function place() { const b = inBackdrop() ? backdrop() : document.body; if (canvas.parentNode !== b) b.prepend(canvas); dirty = true; }
-  place();
-  document.addEventListener('panelschange', place);
+  host.prepend(canvas);
   document.documentElement.classList.add('has-dunes');
 
   const S = { grid: 280, sand: 0.5, piles: true, jitter: 0.3, hop: 1, ps: 0.6, pn: 0.4, speed: 23,
@@ -343,7 +335,7 @@
     top += (Math.max(6, samp.length > 20 ? samp[Math.floor(samp.length * 0.95)] : 6) - top) * 0.05;
   }
   function fit() {
-    const r = size(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width * dpr)), hh = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== w || canvas.height !== hh) { canvas.width = w; canvas.height = hh; }
     return dpr;
@@ -388,7 +380,13 @@
   let visible = true;
   function checkVisible() {
     if (document.hidden) return false;
-    return true;                                         /* behind the whole page, always in view */
+    const r = host.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+    /* covered by the next panel or section? sample a few points of the panel that are on screen */
+    const ys = [Math.max(r.top, 0) + 8, Math.min(r.bottom, innerHeight) - 8, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2];
+    const xs = [r.left + 8, r.right - 8];
+    for (const y of ys) for (const x of xs) { const el = document.elementFromPoint(x, y); if (el && host.contains(el)) return true; }
+    return false;
   }
   let running = null;
   function applyRun() {
@@ -400,8 +398,7 @@
   document.addEventListener('visibilitychange', poll);
   addEventListener('scroll', () => { if (!visible) poll(); }, { passive: true });
 
-  let blending = false, lastDraw = 0;
-  var dirty = true;   /* var: place() above may set it before this line runs */
+  let blending = false, lastDraw = 0, dirty = true;
   function frame(now) {
     requestAnimationFrame(frame);
     if (!W || !visible) return;
@@ -425,13 +422,13 @@
     tell({ type: 'pour', x: Math.min(.999, g.x / W), y: Math.min(.999, g.y / H) });
     quick.push({ x: Math.floor(g.x), y: Math.floor(g.y), r: Math.ceil(Math.max(1.5, W / 110) * 3 + S.blur * 3 + 2), until: now + 900 });
   }
-  /* pressing where nothing else is (the sections let those clicks through to the canvas) */
+  const openGround = t => !t.closest('a, button, input, label, .header-photo, .intro-text, .scene-header');
   if (!reduce) {
-    canvas.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || e.button !== 0 || !W) return;
+    host.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || e.button !== 0 || !openGround(e.target) || !W) return;
       pouring = true; canvas.setPointerCapture(e.pointerId); document.documentElement.classList.add('pouring'); lastPour = 0; pour(e); e.preventDefault();
     });
-    canvas.addEventListener('pointermove', e => { if (pouring) pour(e); });
+    host.addEventListener('pointermove', e => { if (pouring) pour(e); });
     const stopPour = () => { pouring = false; document.documentElement.classList.remove('pouring'); };
     addEventListener('pointerup', stopPour); addEventListener('pointercancel', stopPour);
   }
@@ -442,7 +439,7 @@
   tell({ type: 'sendEvery', ms: 120 });
   visible = checkVisible(); applyRun();
   /* about 5 CSS pixels per cell, so the dunes are the same size on a phone as on a wide screen (and a phone does less work) */
-  { const r = size(); S.grid = Math.max(140, Math.min(280, Math.round(Math.max(r.width, r.height) / 5))); }
+  { const r = host.getBoundingClientRect(); S.grid = Math.max(140, Math.min(280, Math.round(Math.max(r.width, r.height) / 5))); }
   tell({ type: 'reset', size: S.grid, sand: S.sand, piles: S.piles, warm: reduce ? 300 : S.warm });
   requestAnimationFrame(frame);
 })();

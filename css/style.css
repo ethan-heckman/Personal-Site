@@ -1623,23 +1623,26 @@ html.has-dunes .slide-intro > .intro-text::before {
 }
 html.has-dunes .slide-intro > .intro-text .intro { margin-top: 0; }
 /* on wide screens the nav sits in the first panel (js/slides.js): a solid band of the page colour, hard bottom edge */
-/* the nav's band, in the fixed backdrop beneath every section (their content rolls up over it): solid page colour down to where its hard edge was, then a fade that adds below that edge
+/* the nav's band (beneath the photo and text, which roll up over it when the window is short): solid page colour down to where its hard edge was, then a fade that adds below that edge
    (nothing shows where it didn't before); both ends of the band fade into the sand */
-html.panels .panel-backdrop > .scene-header { --hfade: 48px; position: relative; z-index: auto; isolation: isolate; overflow: visible; background: none; padding-bottom: .9rem; }
-html.panels .panel-backdrop > .scene-header::before {
+html.has-dunes.panels .slide-intro > .scene-header { --hfade: 48px; position: relative; z-index: auto; isolation: isolate; overflow: visible; background: none; padding-bottom: .9rem; }
+html.has-dunes.panels .slide-intro > .scene-header::before {
     content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--hfade)); height: auto; z-index: -1; pointer-events: none; background: #efede9;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
     mask-composite: intersect;
 }
+/* phones: the nav sits above the panel, whose top edge crosses the photo; the same added fade runs down from that edge */
+html.has-dunes:not(.panels) .slide-intro::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px; z-index: 0; pointer-events: none;
+    background: linear-gradient(to bottom, #efede9, rgba(239,237,233,.94) 20%, rgba(239,237,233,.7) 55%, rgba(239,237,233,0)); }
 /* over open sand (mouse or pen) the pointer is a small soft dot in the sand's darkest shadow colour, centred where sand lands */
 @media (pointer: fine) {
     /* the dot stays while the button is held, wherever the pointer drifts */
     html.has-dunes.pouring, html.has-dunes.pouring * { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair !important; }
-    html.has-dunes canvas.dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
+    html.has-dunes .slide-intro > .dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
 }
-html.has-dunes.panels .slide-intro > .header-photo { margin-top: 0; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
+html.has-dunes.panels .slide-intro > .header-photo { margin-top: 1.25rem; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
 html.has-dunes.panels .slide-intro > .intro-text { margin-top: .75rem; padding: 34px 64px 38px; }
 html.has-dunes.panels .slide-intro { padding-bottom: 1.5rem; }
 html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content .intro-text > .prose { padding-left: 0; padding-right: 0; }
@@ -1647,36 +1650,3 @@ html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content 
     html.has-dunes .slide-intro > .intro-text { --fade: 22px; width: 100%; margin-top: 1.5rem; padding: 40px 30px 44px; }
     html.has-dunes .slide-intro > .intro-text::before { border-radius: 32px; }
 }
-
-/* ---- Wide screens (html.panels): the nav and the dunes are a fixed backdrop behind all four sections, and
-   only the content moves (js/slides.js slides the column one whole section at a time). The sections are
-   transparent and let clicks on their empty space through, to the nav and the sand. */
-html.panels #main-content > .panel-backdrop { position: absolute; inset: 0; margin: 0; max-width: none; width: auto; z-index: 0; isolation: isolate; }
-html.panels .panel-backdrop > .dunes { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; z-index: -1; display: block; }
-html.panels #main-content > .slide { background: transparent; pointer-events: none; }
-html.panels #main-content > .slide > * { pointer-events: auto; }
-html.panels #main-content > .slide + .slide { box-shadow: none; }
-/* content centred in the window below the nav (--pad includes the nav's height) */
-html.panels .slide-intro { padding-top: var(--pad, 0px); }
-html.panels .slide-intro > .header-photo { margin-top: 0; }
-
-/* ---- Narrow windows and phones: the sand is pinned to the window behind the whole page (js/dunes.js puts
-   the canvas at the start of <body>), the nav stays pinned at the top, and the content scrolls over both as
-   one transparent column (no sliding sheets: see-through sheets would pile up on each other). */
-html.has-dunes:not(.panels) body > .dunes { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; z-index: -1; display: block; }
-html.has-dunes:not(.panels) #main-content { background: transparent; }
-html.has-dunes:not(.panels) #main-content > .slide { position: relative; top: auto !important; background: transparent; box-shadow: none; }
-/* clicks on empty space go through to the nav and the sand */
-html.has-dunes:not(.panels) #main-content, html.has-dunes:not(.panels) #main-content > .slide { pointer-events: none; }
-html.has-dunes:not(.panels) #main-content > :not(.slide), html.has-dunes:not(.panels) #main-content > .slide > * { pointer-events: auto; }
-/* the header keeps its height (the photo still rises half into it) but only the nav's strip is solid: a band
-   of the page colour down to just below the links, then the same added fade, with both ends fading out */
-html.has-dunes:not(.panels) .scene-header { --hfade: 22px; background: none; overflow: visible; }
-html.has-dunes:not(.panels) .scene-header::before {
-    content: ""; position: absolute; inset: 0 0 auto 0; height: calc(76px + var(--hfade)); z-index: -1; pointer-events: none; background: #efede9;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
-    mask-composite: intersect;
-}
-html.has-dunes:not(.panels) .scene-header { isolation: isolate; }
