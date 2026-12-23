@@ -2,7 +2,8 @@
    Contact and About. The page holds still while you scroll and the panels move instead: Projects rises
    over the intro, Contact wipes in from the right over Projects, and About rises over Contact (a panel's
    direction is its data-enter: "up" or "left"). A panel taller than the window scrolls up through its
-   extra height before the next one comes in.
+   extra height before the next one comes in; a panel marked data-scroll="content" (the intro) keeps its
+   nav and backdrop (the dunes) in place and moves only its content, which passes beneath the nav.
 
    How: #main-content is pinned to the window (sticky, one window tall, clipping what's outside it) and a
    spacer after it gives the page its scroll length. Each panel's part of that length is its entrance
@@ -58,7 +59,8 @@
         let s = 0;
         plan = sheets.map((el, i) => {
             const h = Math.max(vh, el.offsetHeight), enter = i === 0 ? 0 : vh;
-            const p = { el, start: s, inEnd: s + enter, end: s + enter + (h - vh), dir: el.dataset.enter || 'up' };
+            const p = { el, start: s, inEnd: s + enter, end: s + enter + (h - vh), dir: el.dataset.enter || 'up',
+                        inner: el.dataset.scroll === 'content' ? [...el.children].filter(k => !k.matches('.scene-header, .dunes')) : null };
             s = p.end;
             return p;
         });
@@ -69,14 +71,19 @@
         raf = 0;
         const y = shown, vw = innerWidth, vh = innerHeight;
         for (const p of plan) {
-            let x = 0, t = 0;
+            let x = 0, t = 0, extra = 0;
             if (y < p.inEnd) {
                 const left = 1 - Math.max(0, y - p.start) / (p.inEnd - p.start);   /* share still to come in */
                 if (p.dir === 'left') x = vw * left; else t = vh * left;
             } else {
-                t = -Math.min(y - p.inEnd, p.end - p.inEnd);                       /* scrolling through its extra height */
+                extra = -Math.min(y - p.inEnd, p.end - p.inEnd);                   /* scrolling through its extra height */
             }
-            p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${t.toFixed(1)}px, 0)`;
+            if (p.inner) {                                                         /* only the content moves */
+                p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${t.toFixed(1)}px, 0)`;
+                for (const k of p.inner) k.style.transform = extra ? `translate3d(0, ${extra.toFixed(1)}px, 0)` : '';
+            } else {
+                p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${(t + extra).toFixed(1)}px, 0)`;
+            }
         }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
@@ -192,7 +199,7 @@
         root.classList.remove('panels');
         if (header) headerParent.insertBefore(header, headerNext);
         if (spacer) { spacer.remove(); spacer = null; }
-        sheets.forEach(el => { el.style.transform = ''; el.style.removeProperty('--pad'); });
+        sheets.forEach(el => { el.style.transform = ''; el.style.removeProperty('--pad'); for (const k of el.children) k.style.transform = ''; });
         sticky();
     }
     function mode() { if (reduce.matches || !wide.matches) { if (on) disable(); else sticky(); } else if (!on) enable(); }
