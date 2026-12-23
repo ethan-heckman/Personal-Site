@@ -1589,8 +1589,7 @@ html.panels .header-photo { margin-top: 2.25rem; }
 html.panels .slide-projects { padding-top: calc(3rem + var(--pad, 0px)); }
 html.panels .slide-contact { padding-top: calc(4rem + var(--pad, 0px)); }
 html.panels .slide-about { padding-top: calc(4rem + var(--pad, 0px)); }
-/* the edge of the incoming panel: along its top for the ones that rise, along its left for Contact */
-html.panels .slide-contact { box-shadow: -8px 0 24px -6px rgba(40, 26, 14, .1), -1px 0 0 rgba(40, 26, 14, .045); }
+/* the edge of an incoming panel is along its top: every panel rises (the shared top-edge shadow) */
 html.panels .slide-about { padding-bottom: 0; }
 
 /* ---- 摸着石头过河 ("cross the river by feeling for the stones") after the intro, in Dymon ShouXieTi, a
@@ -1624,9 +1623,9 @@ html.has-dunes .slide-intro > .intro-text::before {
 }
 html.has-dunes .slide-intro > .intro-text .intro { margin-top: 0; }
 /* on wide screens the nav sits in the first panel (js/slides.js): a solid band of the page colour, hard bottom edge */
-/* the nav's band (above the photo and text, which slide up beneath it when the window is short): solid page colour down to where its hard edge was, then a fade that adds below that edge
+/* the nav's band (beneath the photo and text, which roll up over it when the window is short): solid page colour down to where its hard edge was, then a fade that adds below that edge
    (nothing shows where it didn't before); both ends of the band fade into the sand */
-html.has-dunes.panels .slide-intro > .scene-header { --hfade: 48px; position: relative; z-index: 3; isolation: isolate; overflow: visible; background: none; padding-bottom: .9rem; }
+html.has-dunes.panels .slide-intro > .scene-header { --hfade: 48px; position: relative; z-index: auto; isolation: isolate; overflow: visible; background: none; padding-bottom: .9rem; }
 html.has-dunes.panels .slide-intro > .scene-header::before {
     content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--hfade)); height: auto; z-index: -1; pointer-events: none; background: #efede9;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);

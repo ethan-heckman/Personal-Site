@@ -1,7 +1,7 @@
 /* The home page as four full-window panels (css/style.css, html.panels): the photo and intro, Projects,
    Contact and About. The page holds still while you scroll and the panels move instead: Projects rises
-   over the intro, Contact wipes in from the right over Projects, and About rises over Contact (a panel's
-   direction is its data-enter: "up" or "left"). A panel taller than the window scrolls up through its
+   over the intro, Contact rises over Projects, and About rises over Contact (a panel's direction is its
+   data-enter: "up", the default, or "left"). A panel taller than the window scrolls up through its
    extra height before the next one comes in; a panel marked data-scroll="content" (the intro) keeps its
    nav and backdrop (the dunes) in place and moves only its content, which passes beneath the nav.
 
@@ -10,11 +10,11 @@
    (one window height) plus its extra height; scrollY is mapped onto those parts and each panel is moved
    with a transform. The header (nav) moves into the first panel, so the panels that follow cover it.
 
-   Section changes are all or nothing: the page never rests with a panel part of the way in. Any scroll
-   that crosses into a panel's entrance (wheel, trackpad, keys, the scroll bar) jumps the scroll position
-   to the next resting place at once, and the panels play the whole slide there as an animation; input is
-   held until it ends, and a trackpad's leftover momentum is swallowed, so one flick moves one section.
-   Inside a panel taller than the window, scrolling through its extra height stays free.
+   Section changes are all or nothing: the page never rests with a panel part of the way in. A wheel
+   notch, a trackpad swipe or a key plays the whole slide to the next or previous panel; input is held
+   until it ends, and a trackpad's leftover momentum is swallowed, so one flick moves one section. Wherever
+   the scroll bar is let go, the page goes to that part's panel, fully in. Inside a panel taller than the
+   window, scrolling through its extra height stays free.
 
    Links to a section (#projects, #contact, #about) scroll to the point where that panel has fully come in,
    and keyboard focus inside a panel brings that panel in. Panels are for larger screens only: on phones,
@@ -89,22 +89,26 @@
     const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
 
     /* ---- all-or-nothing section changes ---- */
-    const jump = y => scrollTo({ top: y, left: 0, behavior: 'instant' });
+    /* The page drives its own scrolling while the panels are on: the wheel, the trackpad and the scrolling
+       keys never scroll it natively (a native scroll keeps gliding after a jump and fights it). The resting
+       states are each panel fully in; inside a panel taller than the window, the wheel and keys move through
+       its extra height, and a push past either end plays the next or previous panel in whole. Anything else
+       that scrolls the page (dragging the scroll bar) is followed while it moves, and when it stops the page
+       goes to the state for wherever it stopped: anywhere in a panel's entrance means that panel fully in. */
+    let ownY = -1, over = 0, overT = 0, glideRaf = 0, glideT = 0, extT = 0;
+    const jump = y => { ownY = Math.round(y); scrollTo({ top: y, left: 0, behavior: 'instant' }); };
     const atPanel = y => { for (let i = plan.length - 1; i >= 0; i--) if (y > plan[i].start || i === 0) return i; return 0; };
-    /* where the page may rest for a scroll position y, coming from the resting position `from`: inside a
-       panel's free zone (fully in, or part way through its extra height) it stays; inside an entrance it
-       goes to that panel fully in when moving forward, or back to the previous panel when moving back */
-    function restFor(y, from) {
-        const last = plan[plan.length - 1];
-        y = Math.max(0, Math.min(y, last.end));
+    const lastY = () => plan[plan.length - 1].end;
+    function stateFor(y) {
+        y = Math.max(0, Math.min(y, lastY()));
         const p = plan[atPanel(y)];
-        if (y >= p.inEnd) return y;
-        return y > from ? p.inEnd : p.start;
+        return y >= p.inEnd ? y : p.inEnd;
     }
     function play(to) {
         if (anim) cancelAnimationFrame(anim.raf);
+        cancelAnimationFrame(glideRaf); glideRaf = 0;
         const from = shown;
-        rest = to; jump(to);
+        rest = to; jump(to); over = 0;
         if (Math.abs(to - from) < 1) { shown = to; anim = null; queue(); return; }
         streamLocked = true;
         anim = { t0: performance.now(), from, to, raf: 0 };
@@ -113,34 +117,82 @@
             shown = anim.from + (anim.to - anim.from) * ease(k);
             render();
             if (k < 1) anim.raf = requestAnimationFrame(step);
-            else { anim = null; settle(); }
+            else anim = null;
         };
         anim.raf = requestAnimationFrame(step);
     }
-    /* called on scroll (and after a slide ends): follow free scrolling, snap anything else */
-    function settle() {
-        if (!on || anim) return;
-        const y = scrollY;
-        if (Math.abs(y - rest) < 0.5) return;
-        const to = restFor(y, rest);
-        const fromP = plan[atPanel(rest)], free = to >= fromP.inEnd && to <= fromP.end && y >= fromP.inEnd && y <= fromP.end;
-        if (free) { rest = shown = y; queue(); return; }       /* scrolling inside a tall panel's extra height */
-        play(to);
+    /* moving inside a tall panel: the scroll position goes there at once and the drawing glides after it */
+    function glideTo(y) {
+        rest = y; jump(y);
+        if (anim) return;
+        if (!glideRaf) { glideT = performance.now(); glideRaf = requestAnimationFrame(glide); }
+    }
+    function glide(now) {
+        const dt = Math.min(50, now - glideT); glideT = now;
+        shown += (rest - shown) * (1 - Math.exp(-dt / 70));
+        if (Math.abs(rest - shown) < 0.5) shown = rest;
+        render();
+        glideRaf = shown === rest ? 0 : requestAnimationFrame(glide);
+    }
+    function stepPanel(dir) {
+        const i = atPanel(rest);
+        if (dir > 0) { if (i < plan.length - 1) play(plan[i + 1].inEnd); }
+        else if (i > 0) play(plan[i].start);                     /* the previous panel, at its end */
+    }
+    /* a scroll of dy: through a tall panel's extra height first; at its edge, a push of PUSH or more (or
+       any key press) changes panel, so a stray trackpad nudge doesn't */
+    const PUSH = 40;
+    function move(dy, now, firm) {
+        const p = plan[atPanel(rest)], lo = p.inEnd, hi = p.end;
+        if (hi > lo) {
+            const y = Math.max(lo, Math.min(hi, rest + dy));
+            if (Math.abs(y - rest) > 0.5) { over = 0; glideTo(y); return; }
+        }
+        if (now - overT > 250 || Math.sign(over) !== Math.sign(dy)) over = 0;
+        overT = now; over += dy;
+        if (!firm && Math.abs(over) < PUSH) return;
+        over = 0; stepPanel(dy > 0 ? 1 : -1);
     }
     function onWheel(e) {
-        if (!on) return;
+        if (!on || e.ctrlKey) return;                          /* ctrl + wheel is zoom */
+        e.preventDefault();
         const now = performance.now();
+        const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
         /* while a slide plays, and for the rest of that gesture (until the wheel pauses), hold the wheel */
-        if (streamLocked && !anim && now - lastWheel > 180) streamLocked = false;
+        if (streamLocked) { const quiet = now - lastWheel > 180; lastWheel = now; if (anim || !quiet) return; streamLocked = false; }
         lastWheel = now;
-        if (anim || streamLocked) e.preventDefault();
+        if (dy) move(dy, now, false);
     }
     const KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
     function onKey(e) {
-        if (!on || !anim || !KEYS.has(e.key)) return;
-        if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (!on || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !KEYS.has(e.key)) return;
+        if (e.target.closest && e.target.closest('input, textarea, select, button, [contenteditable]')) return;
         e.preventDefault();
+        if (anim) return;
+        if (e.key === 'Home') { play(0); return; }
+        if (e.key === 'End') { play(lastY()); return; }
+        const page = innerHeight * 0.85;
+        const dy = { ArrowDown: 80, ArrowUp: -80, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page }[e.key];
+        move(dy, performance.now(), true);
     }
+    /* any other scrolling (the scroll bar): follow it, then go to the state for where it stopped */
+    function snap() {
+        if (!on || anim) return;
+        const y = scrollY, to = stateFor(y);
+        rest = shown = y;
+        if (Math.abs(to - y) > 0.5) play(to); else { rest = shown = to; ownY = Math.round(to); render(); }
+    }
+    const hasScrollEnd = 'onscrollend' in window;
+    function onScroll() {
+        if (!on) return;
+        const y = Math.round(scrollY);
+        if (Math.abs(y - ownY) <= 1) return;                   /* our own scroll */
+        if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+        cancelAnimationFrame(glideRaf); glideRaf = 0;
+        shown = rest = y; queue();
+        if (!hasScrollEnd) { clearTimeout(extT); extT = setTimeout(snap, 160); }
+    }
+    function onScrollEnd() { if (on && Math.abs(Math.round(scrollY) - ownY) > 1) snap(); }
 
     /* the scroll position that shows an element: its panel fully in, then far enough through the panel's
        extra height to bring the element near the top */
@@ -184,7 +236,7 @@
         spacer.setAttribute('aria-hidden', 'true');
         main.after(spacer);
         build();
-        let y0 = restFor(scrollY, scrollY);
+        let y0 = stateFor(scrollY);
         if (location.hash) {
             const t = document.getElementById(location.hash.slice(1));
             const y = t && scrollFor(t);
@@ -195,7 +247,7 @@
     function disable() {
         on = false;
         if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
-        streamLocked = false;
+        cancelAnimationFrame(glideRaf); glideRaf = 0; streamLocked = false;
         root.classList.remove('panels');
         if (header) headerParent.insertBefore(header, headerNext);
         if (spacer) { spacer.remove(); spacer = null; }
@@ -207,7 +259,8 @@
     mode();
     reduce.addEventListener('change', mode);
     wide.addEventListener('change', mode);
-    addEventListener('scroll', settle, { passive: true });
+    addEventListener('scroll', onScroll, { passive: true });
+    if (hasScrollEnd) addEventListener('scrollend', onScrollEnd);
     addEventListener('wheel', onWheel, { passive: false });
     addEventListener('keydown', onKey);
     /* after a re-layout, keep the page on the same panel, at rest */
