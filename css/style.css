@@ -1420,7 +1420,7 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 /* ---- Projects as a dry stone garden: one group of stones, sized in the ratio 5 : 3 : 2. The big projects,
    Shpruce and Game Night, are the size-5 stones; the small ones, Big Clock and Succseat, are size 3; two
    plain grey stones (decorative, hidden from screen readers) are size 2. They sit in one close, uneven
-   cluster. The garden is landscape (16:9) on wide screens and a taller arrangement on phones, so the stones
+   cluster, centred on the garden's vertical and horizontal centre lines. The garden is landscape (16:9) on wide screens and a taller arrangement on phones, so the stones
    stay readable. Positions and sizes are shares of the garden's width (--d: a stone's diameter); each stone
    is its own size container, so the type inside scales with it (cqw). The page order of the projects is
    unchanged. */
@@ -1439,20 +1439,20 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 }
 .garden .stones { position: absolute; inset: 0; pointer-events: none; }
 .garden .stone { background: #c9c5be; }
-.garden .project-grid > .project-shpruce { --d: 25; left: 25.50%; top: 24.00%; width: 25%; }
-.garden .project-grid > .project-game { --d: 25; left: 51.50%; top: 34.67%; width: 25%; }
-.garden .project-grid > .project-clock { --d: 15; left: 15.00%; top: 59.56%; width: 15%; }
-.garden .project-grid > .project-succseat { --d: 15; left: 71.50%; top: 13.33%; width: 15%; }
-.garden .stone-1 { --d: 10; left: 79.00%; top: 48.00%; width: 10%; }
-.garden .stone-2 { --d: 10; left: 42.00%; top: 75.56%; width: 10%; }
+.garden .project-grid > .project-shpruce { --d: 25; left: 23.50%; top: 20.66%; width: 25%; }
+.garden .project-grid > .project-game { --d: 25; left: 49.50%; top: 31.32%; width: 25%; }
+.garden .project-grid > .project-clock { --d: 15; left: 13.00%; top: 56.21%; width: 15%; }
+.garden .project-grid > .project-succseat { --d: 15; left: 69.50%; top: 9.99%; width: 15%; }
+.garden .stone-1 { --d: 10; left: 77.00%; top: 44.66%; width: 10%; }
+.garden .stone-2 { --d: 10; left: 40.00%; top: 72.21%; width: 10%; }
 @media (max-width: 760px) {
     .garden { width: 100%; aspect-ratio: 100 / 137; }
-    .garden .project-grid > .project-shpruce { --d: 55; left: 8.50%; top: 2.55%; width: 55%; }
-    .garden .project-grid > .project-game { --d: 55; left: 34.50%; top: 42.70%; width: 55%; }
-    .garden .project-grid > .project-clock { --d: 33; left: 65.00%; top: 9.85%; width: 33%; }
-    .garden .project-grid > .project-succseat { --d: 33; left: 0.50%; top: 58.76%; width: 33%; }
-    .garden .stone-1 { --d: 22; left: 3.00%; top: 41.61%; width: 22%; }
-    .garden .stone-2 { --d: 22; left: 73.00%; top: 82.48%; width: 22%; }
+    .garden .project-grid > .project-shpruce { --d: 55; left: 9.25%; top: 2.01%; width: 55%; }
+    .garden .project-grid > .project-game { --d: 55; left: 35.25%; top: 42.15%; width: 55%; }
+    .garden .project-grid > .project-clock { --d: 33; left: 65.75%; top: 9.31%; width: 33%; }
+    .garden .project-grid > .project-succseat { --d: 33; left: 1.25%; top: 58.21%; width: 33%; }
+    .garden .stone-1 { --d: 22; left: 3.75%; top: 41.06%; width: 22%; }
+    .garden .stone-2 { --d: 22; left: 73.75%; top: 81.93%; width: 22%; }
 }
 /* a small stone keeps its picture and name; the one-line description is still read out but not shown once
    the stone is too small for it (a container query measures the stone's content box, inside its padding) */
@@ -1684,3 +1684,10 @@ html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content 
 html:not(.panels) .slide-contact, html:not(.panels) .slide-about { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
 /* centring with flex would shrink About's blocks (the map story) to their content: keep them full width, still capped by their own max-width */
 html:not(.panels) .slide-about > * { width: 100%; box-sizing: border-box; flex-shrink: 0; }
+
+/* wide screens: the Projects heading sits just above the garden but out of the centring (js/slides.js centres
+   a panel's content in the window), so the garden itself is centred on the window's centre lines */
+html.panels .slide-projects .projects { position: relative; }
+html.panels .slide-projects .projects > .section-heading { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 1.25rem; }
+/* equal padding above and below, so the centring lands the garden exactly on the window's horizontal centre line */
+html.panels .slide-projects { padding-bottom: 3rem; }
