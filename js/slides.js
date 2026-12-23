@@ -3,7 +3,8 @@
    over the intro, Contact rises over Projects, and About rises over Contact (a panel's direction is its
    data-enter: "up", the default, or "left"). A panel taller than the window scrolls up through its
    extra height before the next one comes in; a panel marked data-scroll="content" (the intro) keeps its
-   nav and backdrop (the dunes) in place and moves only its content, which passes beneath the nav.
+   nav and backdrop (the dunes) in place and moves only its content, which rides up over the nav attached
+   to the top of the next panel as that one comes in.
 
    How: #main-content is pinned to the window (sticky, one window tall, clipping what's outside it) and a
    spacer after it gives the page its scroll length. Each panel's part of that length is its entrance
@@ -67,7 +68,7 @@
     function render() {
         raf = 0;
         const y = shown, vw = innerWidth, vh = innerHeight;
-        for (const p of plan) {
+        plan.forEach((p, i) => {
             let x = 0, t = 0, extra = 0;
             if (y < p.inEnd) {
                 const left = 1 - Math.max(0, y - p.start) / (p.inEnd - p.start);   /* share still to come in */
@@ -75,13 +76,18 @@
             } else {
                 extra = -Math.min(y - p.inEnd, p.end - p.inEnd);                   /* scrolling through its extra height */
             }
-            if (p.inner) {                                                         /* only the content moves */
+            if (p.inner) {
+                /* only the content moves, and it stays attached to the top of the next panel: through this
+                   panel's extra height and then all through the next one's entrance it scrolls up as one with
+                   it, over the nav, while the nav and the backdrop stay put until the next panel covers them */
+                const nx = plan[i + 1], lim = nx ? nx.inEnd : p.end;
+                const off = -Math.max(0, Math.min(y, lim) - p.inEnd);
                 p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${t.toFixed(1)}px, 0)`;
-                for (const k of p.inner) k.style.transform = extra ? `translate3d(0, ${extra.toFixed(1)}px, 0)` : '';
+                for (const k of p.inner) k.style.transform = off ? `translate3d(0, ${off.toFixed(1)}px, 0)` : '';
             } else {
                 p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${(t + extra).toFixed(1)}px, 0)`;
             }
-        }
+        });
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
 
@@ -98,7 +104,7 @@
     }
     /* the glide: a quick ease-out driven here (the browser's own smooth scroll is slower); any new scroll,
        key or press stops it */
-    const SETTLE_MS = 260, SETTLE_DELAY = 50;
+    const SETTLE_MS = 150, SETTLE_DELAY = 10;
     let tw = 0;
     function glideTo(y, ms = SETTLE_MS) {
         cancelAnimationFrame(tw); tw = 0;
@@ -126,7 +132,7 @@
         if (!on) return;
         shown = scrollY; queue();
         clearTimeout(settleT);
-        if (!hasScrollEnd) settleT = setTimeout(settle, SETTLE_DELAY + 60);
+        if (!hasScrollEnd) settleT = setTimeout(settle, 80);
     }
     const settleSoon = () => { clearTimeout(settleT); settleT = setTimeout(settle, SETTLE_DELAY); };
 
@@ -148,7 +154,7 @@
         const y = scrollFor(target);
         if (y === null) return;
         e.preventDefault();
-        glideTo(y, 450);                 /* a section link can cross several panels: a little longer */
+        glideTo(y, 300);                 /* a section link can cross several panels: a little longer */
         history.replaceState(null, '', '#' + id);
     }
 
