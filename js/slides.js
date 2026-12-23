@@ -1,14 +1,16 @@
-/* The home page as four full-window panels (css/style.css, html.panels): the photo and intro, Projects,
-   Contact and About. The page holds still while you scroll and the panels move instead: Projects rises
-   over the intro, Contact rises over Projects, and About rises over Contact (a panel's direction is its
-   data-enter: "up", the default, or "left"). A panel taller than the window scrolls up through its
-   extra height before the next one comes in; a panel marked data-scroll="content" (the intro) keeps its
-   nav and backdrop (the dunes) in place and moves only its content, which passes beneath the nav.
+/* The home page as four full-window sections (css/style.css, html.panels): the photo and intro, Projects,
+   Contact and About. The nav and the drifting dunes are a fixed backdrop behind all four, and only the
+   content moves: the sections are transparent and stacked in one column, and each step slides the column
+   up or down by one whole section, so the intro's photo and blurb roll up over the nav and away while
+   Projects rises in over the sand. A section taller than the window scrolls through its extra height
+   before the next one comes in.
 
    How: #main-content is pinned to the window (sticky, one window tall, clipping what's outside it) and a
-   spacer after it gives the page its scroll length. Each panel's part of that length is its entrance
-   (one window height) plus its extra height; scrollY is mapped onto those parts and each panel is moved
-   with a transform. The header (nav) moves into the first panel, so the panels that follow cover it.
+   spacer after it gives the page its scroll length. Each section's part of that length is its entrance
+   (one window height) plus its extra height; a section's entrance ends exactly where its top reaches the
+   top of the window, so each one is drawn at (its entrance end - the position shown). The header (nav)
+   moves into a backdrop layer under the sections (.panel-backdrop), and js/dunes.js puts its canvas there
+   too; the sections let clicks on their empty space through to it.
 
    Section changes are all or nothing: the page never rests with a panel part of the way in. A wheel
    notch, a trackpad swipe or a key plays the whole slide to the next or previous panel; input is held
@@ -28,7 +30,7 @@
     const header = document.querySelector('.scene-header');
     const headerParent = header && header.parentNode, headerNext = header && header.nextSibling;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 761px)');
-    let on = false, spacer = null, plan = [], raf = 0;
+    let on = false, spacer = null, backdrop = null, plan = [], raf = 0;
     /* shown: the scroll position the panels are drawn at (it lags scrollY while a slide plays) */
     let shown = 0, anim = null, rest = 0, streamLocked = false, lastWheel = 0;
     const DURATION = 650, ease = t => 1 - Math.pow(1 - t, 3);   /* starts at once, settles gently */
@@ -45,22 +47,22 @@
         el.style.setProperty('--pad', '0px');
         const k = el.children;
         if (!k.length) return;
+        const top0 = header && on ? header.offsetHeight : 0;            /* content sits below the nav */
         const cs = getComputedStyle(el), f = k[0], l = k[k.length - 1];
         const top = f.offsetTop - parseFloat(getComputedStyle(f).marginTop);
         const bottom = l.offsetTop + l.offsetHeight + parseFloat(getComputedStyle(l).marginBottom);
-        const free = innerHeight - (bottom - top) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-        el.style.setProperty('--pad', Math.max(0, free / 2) + 'px');
+        const free = innerHeight - top0 - (bottom - top) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        el.style.setProperty('--pad', (top0 + Math.max(0, free / 2)) + 'px');
     }
 
     function build() {
         const vh = innerHeight;
         root.style.setProperty('--vh', vh + 'px');
-        sheets.slice(1).forEach(centre);
+        sheets.forEach(centre);
         let s = 0;
         plan = sheets.map((el, i) => {
-            const h = Math.max(vh, el.offsetHeight), enter = i === 0 ? 0 : vh;
-            const p = { el, start: s, inEnd: s + enter, end: s + enter + (h - vh), dir: el.dataset.enter || 'up',
-                        inner: el.dataset.scroll === 'content' ? [...el.children].filter(k => !k.matches('.scene-header, .dunes')) : null };
+            const h = el.offsetHeight > vh + 2 ? el.offsetHeight : vh, enter = i === 0 ? 0 : vh;   /* a pixel or two over is rounding, not extra height */
+            const p = { el, start: s, inEnd: s + enter, end: s + enter + (h - vh) };
             s = p.end;
             return p;
         });
@@ -69,22 +71,9 @@
 
     function render() {
         raf = 0;
-        const y = shown, vw = innerWidth, vh = innerHeight;
-        for (const p of plan) {
-            let x = 0, t = 0, extra = 0;
-            if (y < p.inEnd) {
-                const left = 1 - Math.max(0, y - p.start) / (p.inEnd - p.start);   /* share still to come in */
-                if (p.dir === 'left') x = vw * left; else t = vh * left;
-            } else {
-                extra = -Math.min(y - p.inEnd, p.end - p.inEnd);                   /* scrolling through its extra height */
-            }
-            if (p.inner) {                                                         /* only the content moves */
-                p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${t.toFixed(1)}px, 0)`;
-                for (const k of p.inner) k.style.transform = extra ? `translate3d(0, ${extra.toFixed(1)}px, 0)` : '';
-            } else {
-                p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${(t + extra).toFixed(1)}px, 0)`;
-            }
-        }
+        const y = shown;
+        /* one column: each section's top is where its entrance ends, less the position shown */
+        for (const p of plan) p.el.style.transform = `translate3d(0, ${(p.inEnd - y).toFixed(1)}px, 0)`;
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
 
@@ -229,7 +218,11 @@
     function enable() {
         on = true;
         root.classList.add('panels');
-        if (header) sheets[0].prepend(header);
+        backdrop = document.createElement('div');
+        backdrop.className = 'panel-backdrop';
+        main.prepend(backdrop);
+        if (header) backdrop.append(header);
+        document.dispatchEvent(new Event('panelschange'));
         sheets.forEach(el => { el.style.top = ''; });
         spacer = document.createElement('div');
         spacer.className = 'panel-spacer';
@@ -250,8 +243,10 @@
         cancelAnimationFrame(glideRaf); glideRaf = 0; streamLocked = false;
         root.classList.remove('panels');
         if (header) headerParent.insertBefore(header, headerNext);
+        if (backdrop) { backdrop.remove(); backdrop = null; }
+        document.dispatchEvent(new Event('panelschange'));
         if (spacer) { spacer.remove(); spacer = null; }
-        sheets.forEach(el => { el.style.transform = ''; el.style.removeProperty('--pad'); for (const k of el.children) k.style.transform = ''; });
+        sheets.forEach(el => { el.style.transform = ''; el.style.removeProperty('--pad'); });
         sticky();
     }
     function mode() { if (reduce.matches || !wide.matches) { if (on) disable(); else sticky(); } else if (!on) enable(); }

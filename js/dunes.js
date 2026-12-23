@@ -20,7 +20,14 @@
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return;
-  host.prepend(canvas);
+  /* on wide screens (html.panels, js/slides.js) the canvas lives in the fixed backdrop behind every section;
+     on phones it sits at the back of the intro panel */
+  const backdrop = () => document.querySelector('#main-content > .panel-backdrop');
+  const inBackdrop = () => !!(document.documentElement.classList.contains('panels') && backdrop());
+  const box = () => canvas.parentNode || host;
+  function place() { const b = inBackdrop() ? backdrop() : host; if (canvas.parentNode !== b) b.prepend(canvas); dirty = true; }
+  place();
+  document.addEventListener('panelschange', place);
   document.documentElement.classList.add('has-dunes');
 
   const S = { grid: 280, sand: 0.5, piles: true, jitter: 0.3, hop: 1, ps: 0.6, pn: 0.4, speed: 23,
@@ -335,7 +342,7 @@
     top += (Math.max(6, samp.length > 20 ? samp[Math.floor(samp.length * 0.95)] : 6) - top) * 0.05;
   }
   function fit() {
-    const r = host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = box().getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width * dpr)), hh = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== w || canvas.height !== hh) { canvas.width = w; canvas.height = hh; }
     return dpr;
@@ -380,6 +387,7 @@
   let visible = true;
   function checkVisible() {
     if (document.hidden) return false;
+    if (inBackdrop()) return true;                       /* behind every section, always in view */
     const r = host.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     /* covered by the next panel or section? sample a few points of the panel that are on screen */
@@ -398,7 +406,8 @@
   document.addEventListener('visibilitychange', poll);
   addEventListener('scroll', () => { if (!visible) poll(); }, { passive: true });
 
-  let blending = false, lastDraw = 0, dirty = true;
+  let blending = false, lastDraw = 0;
+  var dirty = true;   /* var: place() above may set it before this line runs */
   function frame(now) {
     requestAnimationFrame(frame);
     if (!W || !visible) return;
@@ -422,13 +431,13 @@
     tell({ type: 'pour', x: Math.min(.999, g.x / W), y: Math.min(.999, g.y / H) });
     quick.push({ x: Math.floor(g.x), y: Math.floor(g.y), r: Math.ceil(Math.max(1.5, W / 110) * 3 + S.blur * 3 + 2), until: now + 900 });
   }
-  const openGround = t => !t.closest('a, button, input, label, .header-photo, .intro-text, .scene-header');
+  /* pressing where nothing else is (the sections let those clicks through to the canvas) */
   if (!reduce) {
-    host.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || e.button !== 0 || !openGround(e.target) || !W) return;
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || e.button !== 0 || !W) return;
       pouring = true; canvas.setPointerCapture(e.pointerId); document.documentElement.classList.add('pouring'); lastPour = 0; pour(e); e.preventDefault();
     });
-    host.addEventListener('pointermove', e => { if (pouring) pour(e); });
+    canvas.addEventListener('pointermove', e => { if (pouring) pour(e); });
     const stopPour = () => { pouring = false; document.documentElement.classList.remove('pouring'); };
     addEventListener('pointerup', stopPour); addEventListener('pointercancel', stopPour);
   }
@@ -439,7 +448,7 @@
   tell({ type: 'sendEvery', ms: 120 });
   visible = checkVisible(); applyRun();
   /* about 5 CSS pixels per cell, so the dunes are the same size on a phone as on a wide screen (and a phone does less work) */
-  { const r = host.getBoundingClientRect(); S.grid = Math.max(140, Math.min(280, Math.round(Math.max(r.width, r.height) / 5))); }
+  { const r = box().getBoundingClientRect(); S.grid = Math.max(140, Math.min(280, Math.round(Math.max(r.width, r.height) / 5))); }
   tell({ type: 'reset', size: S.grid, sand: S.sand, piles: S.piles, warm: reduce ? 300 : S.warm });
   requestAnimationFrame(frame);
 })();
