@@ -11,10 +11,10 @@
    (one window height) plus its extra height; scrollY is mapped onto those parts and each panel is moved
    with a transform. The header (nav) moves into the first panel, so the panels that follow cover it.
 
-   Follow, then settle: the panels move with the scroll (wheel, trackpad, keys, scroll bar), and when the
-   scrolling stops part way through a panel's entrance the page glides to the nearer resting place, that
-   panel fully in or the one before it, so it never rests with a panel half in. Inside a panel taller than
-   the window, scrolling through its extra height stays free.
+   Nothing moves on its own: the panels follow the scroll exactly (wheel, trackpad, keys, scroll bar), with
+   the browser's own momentum. Instead of snapping, there's a pause: once Projects and Contact have come
+   fully in (and scrolled through any extra height), each holds still for another half window of scrolling
+   before the next one starts to rise, so it's easy to stop with a section fully in view.
 
    Links to a section (#projects, #contact, #about) scroll to the point where that panel has fully come in,
    and keyboard focus inside a panel brings that panel in. Panels are for larger screens only: on phones,
@@ -30,6 +30,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 761px)');
     let on = false, spacer = null, plan = [], raf = 0;
     let shown = 0;                       /* the scroll position the panels are drawn at */
+    const PAUSE = 0.5;                   /* a panel's pause, as a share of the window height */
 
     /* reduced motion: sticky sheets pinned by their bottom edge, so a tall one scrolls through first */
     function sticky() {
@@ -57,7 +58,11 @@
         let s = 0;
         plan = sheets.map((el, i) => {
             const h = el.offsetHeight > vh + 2 ? el.offsetHeight : vh, enter = i === 0 ? 0 : vh;   /* a pixel or two over is rounding, not extra height */
-            const p = { el, start: s, inEnd: s + enter, end: s + enter + (h - vh), dir: el.dataset.enter || 'up',
+            /* the pause: half a window of scrolling with the panel at rest (not after the intro, so the first
+               scroll answers at once, nor after the last panel) */
+            const hold = i > 0 && i < sheets.length - 1 ? Math.round(vh * PAUSE) : 0;
+            const extraEnd = s + enter + (h - vh);
+            const p = { el, start: s, inEnd: s + enter, extraEnd, end: extraEnd + hold, dir: el.dataset.enter || 'up',
                         inner: el.dataset.scroll === 'content' ? [...el.children].filter(k => !k.matches('.scene-header, .dunes')) : null };
             s = p.end;
             return p;
@@ -74,14 +79,16 @@
                 const left = 1 - Math.max(0, y - p.start) / (p.inEnd - p.start);   /* share still to come in */
                 if (p.dir === 'left') x = vw * left; else t = vh * left;
             } else {
-                extra = -Math.min(y - p.inEnd, p.end - p.inEnd);                   /* scrolling through its extra height */
+                extra = -Math.min(y - p.inEnd, p.extraEnd - p.inEnd);              /* through its extra height, then still through its pause */
             }
             if (p.inner) {
                 /* only the content moves, and it stays attached to the top of the next panel: through this
                    panel's extra height and then all through the next one's entrance it scrolls up as one with
                    it, over the nav, while the nav and the backdrop stay put until the next panel covers them */
-                const nx = plan[i + 1], lim = nx ? nx.inEnd : p.end;
-                const off = -Math.max(0, Math.min(y, lim) - p.inEnd);
+                const nx = plan[i + 1];
+                const own = Math.max(0, Math.min(y, p.extraEnd) - p.inEnd);                   /* its extra height */
+                const ride = nx ? Math.max(0, Math.min(y, nx.inEnd) - nx.start) : 0;          /* the next one's entrance */
+                const off = -(own + ride);
                 p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${t.toFixed(1)}px, 0)`;
                 for (const k of p.inner) k.style.transform = off ? `translate3d(0, ${off.toFixed(1)}px, 0)` : '';
             } else {
@@ -91,22 +98,11 @@
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
 
-    /* ---- follow, then settle ---- */
-    const atPanel = y => { for (let i = plan.length - 1; i >= 0; i--) if (y > plan[i].start || i === 0) return i; return 0; };
-    const lastY = () => plan[plan.length - 1].end;
-    /* the nearer resting place to y: inside a panel's entrance, that panel fully in or the one before it,
-       whichever is closer; inside a panel's extra height, y itself */
-    function nearest(y) {
-        y = Math.max(0, Math.min(y, lastY()));
-        const p = plan[atPanel(y)];
-        if (y >= p.inEnd) return y;
-        return y - p.start >= (p.inEnd - p.start) / 2 ? p.inEnd : p.start;
-    }
-    /* the glide: a quick ease-out driven here (the browser's own smooth scroll is slower); any new scroll,
-       key or press stops it */
-    const SETTLE_MS = 150, SETTLE_DELAY = 10;
+    /* ---- following the scroll ---- */
+    /* section links glide there quickly (driven here; the browser's own smooth scroll is slower); any new
+       scroll, key or press stops the glide */
     let tw = 0;
-    function glideTo(y, ms = SETTLE_MS) {
+    function glideTo(y, ms) {
         cancelAnimationFrame(tw); tw = 0;
         const from = scrollY, d = y - from, t0 = performance.now();
         if (Math.abs(d) < 1) return;
@@ -118,23 +114,10 @@
         tw = requestAnimationFrame(step);
     }
     const stopGlide = () => { cancelAnimationFrame(tw); tw = 0; };
-    function settle() {
-        if (!on || tw) return;
-        const y = scrollY, to = nearest(y);
-        if (Math.abs(to - y) > 1) glideTo(to);
-    }
-    const hasScrollEnd = 'onscrollend' in window;
-    let settleT = 0;
-    /* settle only once the scrolling has really stopped: a short pause after the browser's scrollend (rapid
-       wheel ticks or a trackpad can report an end between events), or after the last scroll if there's no
-       scrollend */
     function onScroll() {
         if (!on) return;
         shown = scrollY; queue();
-        clearTimeout(settleT);
-        if (!hasScrollEnd) settleT = setTimeout(settle, 80);
     }
-    const settleSoon = () => { clearTimeout(settleT); settleT = setTimeout(settle, SETTLE_DELAY); };
 
     /* the scroll position that shows an element: its panel fully in, then far enough through the panel's
        extra height to bring the element near the top */
@@ -142,7 +125,7 @@
         const p = plan.find(q => q.el.contains(target));
         if (!p) return null;
         const into = target.getBoundingClientRect().top - p.el.getBoundingClientRect().top;
-        return p.inEnd + Math.max(0, Math.min(into - 24, p.end - p.inEnd));
+        return p.inEnd + Math.max(0, Math.min(into - 24, p.extraEnd - p.inEnd));
     }
 
     function onClick(e) {
@@ -154,7 +137,7 @@
         const y = scrollFor(target);
         if (y === null) return;
         e.preventDefault();
-        glideTo(y, 300);                 /* a section link can cross several panels: a little longer */
+        glideTo(y, 450);
         history.replaceState(null, '', '#' + id);
     }
 
@@ -178,7 +161,7 @@
         spacer.setAttribute('aria-hidden', 'true');
         main.after(spacer);
         build();
-        let y0 = nearest(scrollY);
+        let y0 = scrollY;
         if (location.hash) {
             const t = document.getElementById(location.hash.slice(1));
             const y = t && scrollFor(t);
@@ -200,9 +183,7 @@
     reduce.addEventListener('change', mode);
     wide.addEventListener('change', mode);
     addEventListener('scroll', onScroll, { passive: true });
-    if (hasScrollEnd) addEventListener('scrollend', settleSoon);
-    addEventListener('wheel', () => { clearTimeout(settleT); stopGlide(); }, { passive: true });
-    for (const ev of ['keydown', 'pointerdown', 'touchstart']) addEventListener(ev, stopGlide, { passive: true });
+    for (const ev of ['wheel', 'keydown', 'pointerdown', 'touchstart']) addEventListener(ev, stopGlide, { passive: true });
     const relayout = () => { if (!on) { sticky(); return; } build(); shown = scrollY; render(); };
     addEventListener('resize', relayout);
     addEventListener('load', relayout);
