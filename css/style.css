@@ -1417,14 +1417,13 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .intro-tagline { font-style: italic; color: #2c2b27; }
 
 
-/* ---- Projects as a dry stone garden: ten stones in three groups of 5, 3 and 2, set unevenly across the
-   section (the asymmetric balance of Ryoan-ji). A stone's size follows its project's size: the big ones,
-   Shpruce and Game Night, anchor the groups of five and three; Big Clock sits small beside Shpruce, and
-   Succseat is the small stone of the group of two. The rest are plain grey stones (decorative, hidden from
-   screen readers). The garden is landscape (16:9) on wide screens and a taller arrangement on phones, so
-   the stones stay readable. Positions and sizes are shares of the garden's width (--d: a stone's diameter);
-   each stone is its own size container, so the type inside scales with it (cqw). The page order of the
-   projects is unchanged. */
+/* ---- Projects as a dry stone garden: one group of stones, sized in the ratio 5 : 3 : 2. The big projects,
+   Shpruce and Game Night, are the size-5 stones; the small ones, Big Clock and Succseat, are size 3; two
+   plain grey stones (decorative, hidden from screen readers) are size 2. They sit in one close, uneven
+   cluster. The garden is landscape (16:9) on wide screens and a taller arrangement on phones, so the stones
+   stay readable. Positions and sizes are shares of the garden's width (--d: a stone's diameter); each stone
+   is its own size container, so the type inside scales with it (cqw). The page order of the projects is
+   unchanged. */
 .garden {
     position: relative; margin: 0 auto;
     /* as wide as the section allows, but short enough to fit the window under the heading */
@@ -1440,28 +1439,20 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 }
 .garden .stones { position: absolute; inset: 0; pointer-events: none; }
 .garden .stone { background: #c9c5be; }
-.garden .project-grid > .project-shpruce { --d: 24; left: 8.00%; top: 26.67%; width: 24%; }
-.garden .project-grid > .project-clock { --d: 16; left: 29.50%; top: 56.89%; width: 16%; }
-.garden .stone-1 { --d: 8; left: 29.00%; top: 16.00%; width: 8%; }
-.garden .stone-2 { --d: 5; left: 3.50%; top: 75.56%; width: 5%; }
-.garden .stone-3 { --d: 6; left: 5.00%; top: 12.44%; width: 6%; }
-.garden .project-grid > .project-game { --d: 24; left: 62.00%; top: 14.22%; width: 24%; }
-.garden .stone-4 { --d: 9; left: 85.50%; top: 48.89%; width: 9%; }
-.garden .stone-5 { --d: 5; left: 57.50%; top: 9.78%; width: 5%; }
-.garden .project-grid > .project-succseat { --d: 16; left: 52.00%; top: 64.00%; width: 16%; }
-.garden .stone-6 { --d: 7; left: 69.50%; top: 80.89%; width: 7%; }
+.garden .project-grid > .project-shpruce { --d: 25; left: 25.50%; top: 24.00%; width: 25%; }
+.garden .project-grid > .project-game { --d: 25; left: 51.50%; top: 34.67%; width: 25%; }
+.garden .project-grid > .project-clock { --d: 15; left: 15.00%; top: 59.56%; width: 15%; }
+.garden .project-grid > .project-succseat { --d: 15; left: 71.50%; top: 13.33%; width: 15%; }
+.garden .stone-1 { --d: 10; left: 79.00%; top: 48.00%; width: 10%; }
+.garden .stone-2 { --d: 10; left: 42.00%; top: 75.56%; width: 10%; }
 @media (max-width: 760px) {
-    .garden { width: 100%; aspect-ratio: 100 / 186; }
-    .garden .project-grid > .project-shpruce { --d: 62; left: 5.00%; top: 1.08%; width: 62%; }
-    .garden .project-grid > .project-clock { --d: 44; left: 54.00%; top: 25.81%; width: 44%; }
-    .garden .stone-1 { --d: 14; left: 77.00%; top: 6.99%; width: 14%; }
-    .garden .stone-2 { --d: 8; left: 4.00%; top: 38.71%; width: 8%; }
-    .garden .stone-3 { --d: 9; left: 1.50%; top: 0.81%; width: 9%; }
-    .garden .project-grid > .project-game { --d: 62; left: 9.00%; top: 46.77%; width: 62%; }
-    .garden .stone-4 { --d: 16; left: 78.00%; top: 58.06%; width: 16%; }
-    .garden .stone-5 { --d: 8; left: 2.00%; top: 51.61%; width: 8%; }
-    .garden .project-grid > .project-succseat { --d: 44; left: 52.00%; top: 75.27%; width: 44%; }
-    .garden .stone-6 { --d: 10; left: 25.00%; top: 88.71%; width: 10%; }
+    .garden { width: 100%; aspect-ratio: 100 / 137; }
+    .garden .project-grid > .project-shpruce { --d: 55; left: 8.50%; top: 2.55%; width: 55%; }
+    .garden .project-grid > .project-game { --d: 55; left: 34.50%; top: 42.70%; width: 55%; }
+    .garden .project-grid > .project-clock { --d: 33; left: 65.00%; top: 9.85%; width: 33%; }
+    .garden .project-grid > .project-succseat { --d: 33; left: 0.50%; top: 58.76%; width: 33%; }
+    .garden .stone-1 { --d: 22; left: 3.00%; top: 41.61%; width: 22%; }
+    .garden .stone-2 { --d: 22; left: 73.00%; top: 82.48%; width: 22%; }
 }
 /* a small stone keeps its picture and name; the one-line description is still read out but not shown once
    the stone is too small for it (a container query measures the stone's content box, inside its padding) */
