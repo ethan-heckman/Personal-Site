@@ -426,10 +426,11 @@
   if (!reduce) {
     host.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch' || e.button !== 0 || !openGround(e.target) || !W) return;
-      pouring = true; host.setPointerCapture(e.pointerId); lastPour = 0; pour(e); e.preventDefault();
+      pouring = true; canvas.setPointerCapture(e.pointerId); document.documentElement.classList.add('pouring'); lastPour = 0; pour(e); e.preventDefault();
     });
     host.addEventListener('pointermove', e => { if (pouring) pour(e); });
-    addEventListener('pointerup', () => { pouring = false; });
+    const stopPour = () => { pouring = false; document.documentElement.classList.remove('pouring'); };
+    addEventListener('pointerup', stopPour); addEventListener('pointercancel', stopPour);
   }
 
   /* ---- start --------------------------------------------------------------------------------------------- */

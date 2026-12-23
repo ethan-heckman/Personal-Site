@@ -1639,6 +1639,8 @@ html.has-dunes:not(.panels) .slide-intro::before { content: ""; position: absolu
     background: linear-gradient(to bottom, #efede9, rgba(239,237,233,.94) 20%, rgba(239,237,233,.7) 55%, rgba(239,237,233,0)); }
 /* over open sand (mouse or pen) the pointer is a small soft dot in the sand's darkest shadow colour, centred where sand lands */
 @media (pointer: fine) {
+    /* the dot stays while the button is held, wherever the pointer drifts */
+    html.has-dunes.pouring, html.has-dunes.pouring * { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair !important; }
     html.has-dunes .slide-intro > .dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
 }
 html.has-dunes.panels .slide-intro > .header-photo { margin-top: 1.25rem; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
