@@ -96,9 +96,24 @@
         if (y >= p.inEnd) return y;
         return y - p.start >= (p.inEnd - p.start) / 2 ? p.inEnd : p.start;
     }
-    const glideTo = y => scrollTo({ top: y, left: 0, behavior: 'smooth' });
+    /* the glide: a quick ease-out driven here (the browser's own smooth scroll is slower); any new scroll,
+       key or press stops it */
+    const SETTLE_MS = 260, SETTLE_DELAY = 50;
+    let tw = 0;
+    function glideTo(y, ms = SETTLE_MS) {
+        cancelAnimationFrame(tw); tw = 0;
+        const from = scrollY, d = y - from, t0 = performance.now();
+        if (Math.abs(d) < 1) return;
+        const step = now => {
+            const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+            scrollTo({ top: from + d * e, left: 0, behavior: 'instant' });
+            tw = k < 1 ? requestAnimationFrame(step) : 0;
+        };
+        tw = requestAnimationFrame(step);
+    }
+    const stopGlide = () => { cancelAnimationFrame(tw); tw = 0; };
     function settle() {
-        if (!on) return;
+        if (!on || tw) return;
         const y = scrollY, to = nearest(y);
         if (Math.abs(to - y) > 1) glideTo(to);
     }
@@ -111,9 +126,9 @@
         if (!on) return;
         shown = scrollY; queue();
         clearTimeout(settleT);
-        if (!hasScrollEnd) settleT = setTimeout(settle, 160);
+        if (!hasScrollEnd) settleT = setTimeout(settle, SETTLE_DELAY + 60);
     }
-    const settleSoon = () => { clearTimeout(settleT); settleT = setTimeout(settle, 140); };
+    const settleSoon = () => { clearTimeout(settleT); settleT = setTimeout(settle, SETTLE_DELAY); };
 
     /* the scroll position that shows an element: its panel fully in, then far enough through the panel's
        extra height to bring the element near the top */
@@ -133,7 +148,7 @@
         const y = scrollFor(target);
         if (y === null) return;
         e.preventDefault();
-        glideTo(y);
+        glideTo(y, 450);                 /* a section link can cross several panels: a little longer */
         history.replaceState(null, '', '#' + id);
     }
 
@@ -180,7 +195,8 @@
     wide.addEventListener('change', mode);
     addEventListener('scroll', onScroll, { passive: true });
     if (hasScrollEnd) addEventListener('scrollend', settleSoon);
-    addEventListener('wheel', () => clearTimeout(settleT), { passive: true });
+    addEventListener('wheel', () => { clearTimeout(settleT); stopGlide(); }, { passive: true });
+    for (const ev of ['keydown', 'pointerdown', 'touchstart']) addEventListener(ev, stopGlide, { passive: true });
     const relayout = () => { if (!on) { sticky(); return; } build(); shown = scrollY; render(); };
     addEventListener('resize', relayout);
     addEventListener('load', relayout);
