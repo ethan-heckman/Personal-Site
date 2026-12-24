@@ -130,7 +130,7 @@
   #mainmenu .sheet button.wait, #mainmenu .sheet button[aria-checked="true"] { background: var(--ui-pick); border-color: var(--ui-gold); }
   #mainmenu .sheet button.main { background: var(--ui-main); border-color: var(--ui-main); color: var(--ui-mainText); }
   #mainmenu .sheet button.main:hover { background: var(--ui-hover); }
-  #mainmenu .sheet .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; } #mainmenu .sheet .foot button { height: var(--btn-h); } #mainmenu .sheet .foot .done { width: var(--btn); }
+  #mainmenu .sheet .foot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; } #mainmenu .sheet .foot button { height: var(--btn-h); font-size: 18px; line-height: 1.4; display: inline-flex; align-items: center; justify-content: center; } #mmCredSheet .foot { justify-content: center !important; }   /* Done matches Take a seat (Ethan), centered on Credits */
   #mainmenu .sheet button:focus-visible, #mainmenu .sheet input:focus-visible, #mainmenu .sheet a:focus-visible { }
   body.lobby #start { display: none; }
   /* the lobby, two screens. 1, the tables (cream, black text): your name, then an open table, a new one, or alone.
@@ -536,7 +536,7 @@
     <h2>Sounds</h2>
     <p>Cute &amp; Cozy UI Audio by Case Portman Audio</p>
     <h2>Made with</h2>
-    <p>three.js, Rapier and Photon<br>Icons from Bootstrap Icons</p>
+    <p>three.js, Rapier and Photon</p>
     <div class="foot"><button type="button" class="main done">Done</button></div>
   </div>
   <div class="sheet ask" id="mmQuitSheet" role="alertdialog" aria-modal="true" aria-labelledby="mmQuitT" aria-describedby="mmQuitP" hidden>
