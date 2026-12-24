@@ -21,12 +21,13 @@
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return;
   /* Where the canvas lives: on wide screens (html.panels, js/slides.js) at the back of the intro panel, which
-     holds the nav, so the sand runs up under the nav's band. Otherwise (narrow windows, phones) the nav sits
-     above the intro panel, so the canvas is pinned to the window behind the whole page instead (css: body >
-     .dunes), and the nav and the intro panel are see-through over it; the later sections cover it. */
+     holds the nav, so the sand runs up under the nav's band. Otherwise (narrow windows, phones) it is pinned
+     to the screen behind the whole page (css: body > .dunes), and the whole site, see-through, scrolls up
+     over it. */
   const root = document.documentElement;
   const pinned = () => !root.classList.contains('panels');
-  const size = () => pinned() ? { width: innerWidth, height: innerHeight } : host.getBoundingClientRect();
+  /* pinned: the canvas's own box (it runs the full screen height, under the phone's bars), else the panel */
+  const size = () => { if (!pinned()) return host.getBoundingClientRect(); const r = canvas.getBoundingClientRect(); return r.width ? r : { width: innerWidth, height: innerHeight }; };
   var dirty = true;   /* var: place() sets it before the drawing code below declares its other state */
   function place() { const b = pinned() ? document.body : host; if (canvas.parentNode !== b) { b.prepend(canvas); dirty = true; } }
   place();
@@ -391,14 +392,7 @@
   const header = document.querySelector('.scene-header');
   function checkVisible() {
     if (document.hidden) return false;
-    if (pinned()) {
-      /* pinned behind the page: in view wherever the sand, the nav or the intro panel shows on top */
-      for (const y of [8, innerHeight / 2, innerHeight - 8]) for (const x of [8, innerWidth / 2, innerWidth - 8]) {
-        const el = document.elementFromPoint(x, y);
-        if (el && (el === canvas || host.contains(el) || (header && header.contains(el)))) return true;
-      }
-      return false;
-    }
+    if (pinned()) return true;                       /* the background of the whole page, always in view */
     const r = host.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     /* covered by the next panel or section? sample a few points of the panel that are on screen */
@@ -443,7 +437,8 @@
   }
   /* open sand: the canvas itself, empty parts of the intro panel, or (when pinned) the header outside the nav */
   const openGround = t => t === canvas || (host.contains(t) && !t.closest('a, button, input, label, .header-photo, .intro-text, .scene-header'))
-                          || (pinned() && !!header && header.contains(t) && !t.closest('nav, a, button'));
+                          || (pinned() && !!header && header.contains(t) && !t.closest('nav, a, button'))
+                          || (pinned() && (t.id === 'main-content' || t.classList.contains('slide')));   /* empty parts of any section */
   if (!reduce) {
     document.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch' || e.button !== 0 || !openGround(e.target) || !W) return;
