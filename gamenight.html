@@ -31,6 +31,7 @@
   .ovCard { position: fixed; left: 0; top: 0; display: none; pointer-events: none; z-index: 1; isolation: isolate; height: 58px; padding: 4px 0 0 2px; box-sizing: border-box;
     transform: translate(-50%, -50%); align-items: center; justify-content: center; color: #F4EDE0; font: 23px/1 Vividly, sans-serif; white-space: nowrap; }
   .ovCard { height: auto; padding: 0; border-radius: 26px; background: rgba(27,27,25,0.86); }   /* smooth: a circle, a pill, or a block of rows */
+  .ovCard.fuzzy { background: none; } .ovCard > .fuzz { position: absolute; z-index: -1; image-rendering: pixelated; }   /* the same shapes with the seat hints' dithered edge (see OV_LABEL.fuzzy) */
   .ovCard > .labs { opacity: 1; display: grid; } .ovCard .lab { display: flex; align-items: center; justify-content: center; gap: 4px; padding-top: 4px; box-sizing: border-box; }
   .ovCard .lab.none { padding: 0; } .ovCard .lab.none > * { display: none !important; } .ovCard .lab.none::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.28; }   /* a gap in the rows: nobody's card there */
   .ovCard .lab > img { width: 17px; height: 17px; image-rendering: auto; margin-top: -2px; }
@@ -424,7 +425,17 @@
   ::-webkit-scrollbar-thumb { min-height: 44px; border: 3px solid transparent; border-radius: 999px; background: var(--thumb) padding-box; }
   ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--ui-scrollOn); }
   ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; }
-  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; } }   /* Firefox */
+  /* Firefox squares off a window's corners beside any scrollbar that takes up space (Ethan saw it), so there its own bars are off and the same pill is painted on the window's background:
+     --at0 is how far down it's scrolled (0 to 1), --part how much of it shows (both from SCROLLBAR). Three pieces: round top, middle, round bottom */
+  @supports not selector(::-webkit-scrollbar) {
+    :root { --bar: 0px; }
+    * { scrollbar-width: none; }
+    #mainmenu .sheet, #lobby .panel, #tmenu .panel.panel, #pmenu .panel, #lobby .tables ul { scrollbar-gutter: auto; --e: var(--ends, 4px); --run: (100% + 6px - 2 * var(--e)); --on: calc(var(--at0, 0) * (1 - var(--part, 1)));
+      background-image: radial-gradient(circle at 50% 50%, var(--thumb) 2.7px, transparent 3.2px), linear-gradient(var(--thumb) 0 0), radial-gradient(circle at 50% 50%, var(--thumb) 2.7px, transparent 3.2px) !important;
+      background-repeat: no-repeat !important; background-size: 6px 6px, 6px calc((100% - 2 * var(--e)) * var(--part, 1) - 6px), 6px 6px !important;
+      background-position: right 3px top calc(var(--e) + var(--on) * var(--run)), right 3px top calc(var(--e) + 3px + var(--at0, 0) * (100% - 6px - 2 * var(--e))), right 3px top calc(var(--e) + (var(--on) + var(--part, 1)) * var(--run) - 6px) !important; }
+    #lobby .tables ul li { padding-right: 14px; }
+  }
   /* the main menu with the lads (Ethan, 2026-12-24): cream, four friends who pop up along the bottom. Take "lads" off the body tag for the brown glow and the row of suits */
   #mmLads { display: none; position: fixed; inset: 0; z-index: 46; overflow: hidden; pointer-events: none; }   /* over every menu screen (Ethan): they're seen dropping away in front of Options, Credits and the lobby. Clicks go through them */
   body.lads.menu #mmLads, body.lads #mmLads.busy { display: block; }
@@ -6959,6 +6970,7 @@ addEventListener('pagehide', readStop);
 const SCROLLBAR = { stay: 700, timers: new WeakMap() };   // ms it stays once the scrolling has stopped
 document.addEventListener('scroll', (e) => {
   const n = e.target; if (!n.classList) return;
+  n.style.setProperty('--at0', n.scrollTop / Math.max(1, n.scrollHeight - n.clientHeight)); n.style.setProperty('--part', n.clientHeight / n.scrollHeight);   // (for Firefox's painted bar)
   n.classList.add('scrolling'); clearTimeout(SCROLLBAR.timers.get(n));
   SCROLLBAR.timers.set(n, setTimeout(() => n.classList.remove('scrolling'), SCROLLBAR.stay));
 }, { capture: true, passive: true });
@@ -7144,7 +7156,8 @@ MAIN.end = () => {
 // A card's label sits just above it, square to the table however the card is turned. Cards whose labels would run into
 // each other, or cover each other, share one: a row of cards a long pill, several rows a block (the matrix), with a row
 // and a column for each on the table and every label the same distance from the next. No counts up here.
-const OV_LABEL = { slot: 62, row: 40, pad: 6, gap: 5, near: 10, stick: 8 };   // px: from one label's middle to the next, across and down; round the edge; from the label to the cards; labels this close join; how much further apart joined cards must get to part
+// fuzzy: their edges are dithered like the seat's paint bubbles, but the shape stays an even pill, no bumps (false: crisp edges).
+const OV_LABEL = { slot: 62, row: 40, pad: 6, gap: 5, near: 10, stick: 8, fuzzy: true };   // px: from one label's middle to the next, across and down; round the edge; from the label to the cards; labels this close join; how much further apart joined cards must get to part
 const ovHints = (() => {
   const pool = [], v = new THREE.Vector3(), one = OV_LABEL.row + 2 * OV_LABEL.pad;   // one: the height of a single row, and a lone label's width
   let was = new Map();   // card (or pile) -> the label it was in last frame, and the side of its cards that was on
@@ -7153,8 +7166,22 @@ const ovHints = (() => {
     if (!pool[i]) {
       const el = document.createElement('div'), box = document.createElement('div'); el.className = 'ovCard'; box.className = 'labs';
       box.style.gridAutoRows = OV_LABEL.row + 'px'; el.append(box); document.body.append(el); pool[i] = { el, box, labs: [] };
+      if (OV_LABEL.fuzzy) { const cv = pool[i].cv = document.createElement('canvas'); cv.className = 'fuzz'; el.classList.add('fuzzy'); el.prepend(cv); }
     }
     return pool[i];
+  };
+  const fuzz = (b, w, h) => {   // the label's dark shape: solid inside, its edge breaking up into dots. Drawn again only when its size changes
+    if (!b.cv || (b.w === w && b.h === h)) return;
+    b.w = w; b.h = h;
+    const D = PAINT_DITHER, m = 6, R = one / 2, S = w + 2 * m, SH = h + 2 * m, cv = b.cv;   // m: room round it for the dots
+    cv.width = S; cv.height = SH; cv.style.cssText = `left:${-m}px;top:${-m}px;width:${S}px;height:${SH}px`;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(S, SH), [cr, cg, cb] = D.color;
+    for (let y = 0, o = 0; y < SH; y++) for (let x = 0; x < S; x++, o += 4) {
+      const dx = Math.max(0, Math.abs(x + 0.5 - S / 2) - (w / 2 - R)), dy = Math.max(0, Math.abs(y + 0.5 - SH / 2) - (h / 2 - R)), d = Math.hypot(dx, dy);   // how far out from the pill's spine (R: its edge)
+      const halo = 1 / (1 + Math.exp(1.7 * (d - R * D.halo) / (R * D.blur)));
+      if (d < R * D.core || Math.min(1, halo * D.strength) * D.reach > BAYER4[(x & 3) + (y & 3) * 4]) { img.data[o] = cr; img.data[o + 1] = cg; img.data[o + 2] = cb; img.data[o + 3] = 219; }   // (219: as dark as the crisp ones, 0.86)
+    }
+    ctx.putImageData(img, 0, 0);
   };
   const hideFrom = (n) => { for (let i = n; i < pool.length; i++) if (pool[i].el.style.display !== 'none') pool[i].el.style.display = 'none'; };
   const hit = (a, b, m = 0) => a.x0 < b.x1 + m && b.x0 < a.x1 + m && a.y0 < b.y1 + m && b.y0 < a.y1 + m;
@@ -7224,7 +7251,7 @@ const ovHints = (() => {
       });
       for (const c of g.of) was.set(c.it, { i, side: g.side });
       const keep = (x, half, size) => (2 * half > size ? size / 2 : Math.max(half + 2, Math.min(size - half - 2, x)));   // never off the screen
-      b.el.style.width = `${g.w}px`; b.el.style.height = `${g.h}px`;
+      b.el.style.width = `${g.w}px`; b.el.style.height = `${g.h}px`; fuzz(b, g.w, g.h);
       b.el.style.left = `${Math.round(r.left + keep((g.at.x0 + g.at.x1) / 2, g.w / 2, W))}px`;
       b.el.style.top = `${Math.round(r.top + keep((g.at.y0 + g.at.y1) / 2, g.h / 2, H))}px`;
       if (b.el.style.display !== 'flex') b.el.style.display = 'flex';
