@@ -170,10 +170,15 @@
   #lobby .tables .sides > div { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   #lobby .tables .sides > div.off { visibility: hidden; }
   #lobby .tables .sides .field input { width: 100%; }
+  #lobby .tables .check { display: flex; align-items: center; gap: 12px; width: max-content; max-width: 100%; min-height: 32px; font-size: 18px; cursor: pointer; }
+  #lobby .tables .check input { flex: none; width: 26px; height: 26px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 2px solid var(--ui-line); border-radius: 50%; background: var(--ui-box) center / 16px no-repeat; cursor: pointer; }
+  #lobby .tables .check:hover input { border-color: var(--ui-gold); }
+  #lobby .tables .check input:checked { border-color: var(--ui-gold); background-color: var(--ui-gold); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='%231B1208' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   #lobby .tables ul { list-style: none; margin: 0; padding: 0; border: 2px solid var(--ui-pick); border-radius: 14px; height: clamp(88px, 94vh / var(--ui) - 367px, 206px); overflow: auto; background: var(--ui-box); }
   #lobby .tables li { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-top: 1px solid var(--ui-rule); }
   #lobby .tables li:first-child { border-top: 0; }
   #lobby .tables li .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #lobby .tables li .clean { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--ui-pick); font-size: 14px; line-height: 1.4; }   /* the table's profanity filter is on */
   #lobby .tables li .meta { color: var(--ui-sub); font-size: 13px; white-space: nowrap; }
   #lobby .tables li input { flex: 0 1 var(--btn); padding: 0 10px; height: 34px; font-size: 14px; }
   #lobby .tables li button { flex: none; width: var(--btn); height: 34px; }
@@ -260,11 +265,63 @@
   #tmenu .row:hover, #tmenu .row:focus-within { background: var(--ui-rule); }
   #tmenu .row svg.suit { width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-left: 4px; }
   #tmenu .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #tmenu .row button { flex: none; width: 34px; height: 34px; border: 1px solid transparent; border-radius: 5px; background: none; color: var(--ui-text); font: 16pt/1 Vividly, sans-serif; cursor: pointer; }
+  #tmenu .row button { flex: none; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 5px; background: none; color: var(--ui-text); font: 16pt/1 Vividly, sans-serif; cursor: pointer; }
   #tmenu .row button:hover, #tmenu .row button:focus-visible { border-color: #E0352B; color: var(--ui-err); }
   #tmenu .row button:disabled { opacity: 0.3; cursor: default; border-color: transparent; color: inherit; }
   #tmenu .row svg.suit[style*="#F4EDE0"] { color: var(--ui-text) !important; }   /* spades and clubs: dark on the cream */
   body.menuopen #start { display: none; }
+  /* ---------- the Players menu (everyone at an online table): seats, mute, vote kick ---------- */
+  #pmenu { position: fixed; top: 14px; right: 14px; z-index: 15; font: 16pt/1.25 Vividly, sans-serif; color: var(--ui-text); display: none; pointer-events: none; }
+  body.seated:not(.lobby) #pmenu { display: block; } body.seated:not(.lobby) #pmenu.open { z-index: 16; }
+  #pmenu .bar { display: flex; justify-content: flex-end; gap: 10px; }
+  #pmenu .tab { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: #FFFFFF; font: inherit; white-space: nowrap; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.45)); }
+  #pmenu button.tab, #pmenu .panel { pointer-events: auto; }
+  #pmenu span.tab { visibility: hidden; } body:not(.canedit) #pmenu span.tab { display: none; }   /* keeps the Table objects button's place, for those who have it */
+  #pmenu .tab kbd { font: 16pt/1 Vividly, sans-serif; display: grid; place-items: center; box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 6px; background: #FFFFFF; color: var(--ui-text); border-radius: 5px; transition: background 0.12s, color 0.12s; }
+  #pmenu .tab:active kbd, #pmenu.open button.tab kbd { background: #2A2A28; color: #FFFFFF; }
+  #pmenu .panel { display: none; width: min(480px, 100vw / var(--ui) - 28px); max-height: calc(100vh / var(--ui) - 80px); margin: 6px 0 0 auto; padding: 16px; border-radius: 22px; box-sizing: border-box; overflow: auto; background: rgba(244,237,224,0.985); box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+  #pmenu.open .panel { display: block; }
+  #pmenu .panel button { box-sizing: border-box; border-radius: 999px; font: inherit; color: var(--ui-text); cursor: pointer; }
+  #pmenu .switch { display: flex; padding: 4px; border: 2px solid var(--ui-line); border-radius: 999px; background: var(--ui-box); }   /* the same pill switch as in the lobby */
+  #pmenu .switch button { flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; background: transparent; color: var(--ui-sub); white-space: nowrap; }
+  #pmenu .switch button:hover { color: var(--ui-text); background: color-mix(in srgb, var(--ui-pick) 35%, transparent); }
+  #pmenu .switch button[aria-selected="true"] { background: var(--ui-pick); color: var(--ui-text); }
+  #pmenu .hint { margin: 12px 4px 10px; color: var(--ui-sub); }
+  #pmSide { min-height: 330px; }   /* (the window keeps its size from tab to tab) */
+  #pmenu .row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 4px; border-top: 1px solid var(--ui-rule); }
+  #pmenu .row:first-child { border-top: 0; }
+  #pmenu .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pmenu .row small { display: block; font-size: 16pt; color: var(--ui-sub); }
+  #pmenu .row button { flex: none; width: calc(var(--btn) * 1.5); height: 40px; padding: 0; border: 2px solid var(--ui-line); background: transparent; }
+  #pmenu .panel button:not(:disabled):hover { border-color: var(--ui-gold); }
+  #pmenu .row button[aria-pressed="true"] { background: var(--ui-pick); border-color: var(--ui-gold); }
+  #pmenu .row button.sure { border-color: var(--ui-err); color: var(--ui-err); }
+  #pmenu .panel button:disabled { cursor: default; } #pmenu .row button:disabled { opacity: 0.45; }
+  #pmenu .empty { padding: 40px 4px; text-align: center; color: var(--ui-sub); }
+  /* the table from above, as you see it: you're at the bottom. A square for each seat, with who's in it over the top */
+  #pmenu .seats { position: relative; display: grid; grid-template: auto auto auto / minmax(0, 1fr) 104px minmax(0, 1fr); gap: 12px; align-items: center; justify-items: center; --sq: 68px; }
+  #pmenu .seats i { grid-area: 2 / 2; width: 100%; height: 104px; background: #6F472E; }
+  #pmenu .seat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+  #pmenu .seat span { max-width: 100%; min-height: 1.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pmenu .seats :is(.seat button, .face) { flex: none; display: grid; place-items: center; box-sizing: border-box; width: var(--sq); height: var(--sq); padding: 0; border: 2px solid var(--ui-line); border-radius: 16px; background: var(--ui-box); }
+  #pmenu .seats :is(.seat button, .face) img { width: 48px; height: 48px; pointer-events: none; }
+  #pmenu .seats img.quiet { opacity: 0.4; }   /* someone you've muted */
+  #pmenu .seat button.open { border-radius: 0; border-style: dashed; background: transparent; }
+  #pmenu .seat button.you { background: var(--ui-pick); border-color: var(--ui-gold); }
+  #pmenu .seat[data-rel="0"] { grid-area: 3 / 1 / 4 / 4; } #pmenu .seat[data-rel="1"] { grid-area: 2 / 1; } #pmenu .seat[data-rel="2"] { grid-area: 1 / 1 / 2 / 4; } #pmenu .seat[data-rel="3"] { grid-area: 2 / 3; }
+  /* a player's square, clicked: it grows into this, over the others */
+  #pmenu .card { z-index: 1; box-sizing: border-box; width: 276px; max-width: 100%; padding: 12px; border: 2px solid var(--ui-gold); border-radius: 22px; background: var(--ui-box); box-shadow: 0 6px 24px rgba(0,0,0,0.3); }
+  #pmenu .card { grid-area: 1 / 1 / 4 / 4; place-self: center; }   /* always the same spot, over the table, whoever it's for */
+  #pmenu .card .who { display: flex; align-items: center; gap: 12px; } #pmenu .card .who > div:last-child { min-width: 0; }
+  #pmenu .card :is(b, small) { display: block; font-size: 16pt; font-weight: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #pmenu .card small { color: var(--ui-sub); }
+  #pmenu .card .does { display: flex; gap: 8px; margin-top: 12px; }
+  #pmenu .card .does button { flex: 1; min-width: 0; height: 40px; padding: 0; border: 2px solid var(--ui-line); background: transparent; white-space: nowrap; }
+  #pmenu .card .does button[aria-pressed="true"] { background: var(--ui-pick); border-color: var(--ui-gold); }
+  #pmenu .card .does button.sure { border-color: var(--ui-err); color: var(--ui-err); } #pmenu .card .does button:disabled { opacity: 0.45; }
+  /* what the game itself says in the chat log (votes, kicks): on gold (Ethan). Players' lines are always dark, with their name */
+  #chat .log .sys, #pmenu mark, #lobby .tables .status.vote { background: #D9A441; color: #1B1B19; border-radius: 6px; }   /* everything about a vote is on this yellow: chat lines, counts, countdowns, being voted out */
+  .hear { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* only for screen readers */
+  #pmenu mark { padding: 0 8px; } #lobby .tables .status.vote { flex: 0 1 auto; margin-right: auto; padding: 4px 10px; }
   #cine { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
   #cine .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 0.6s ease; }
   #cine .bar.top { top: 0; } #cine .bar.bot { bottom: 0; }
@@ -272,7 +329,7 @@
   #cine .fade { position: absolute; inset: 0; background: #000; opacity: 0; }
   #cine .cap { position: absolute; left: 4vw; bottom: 3.5vh; color: #F4EDE0; font: 16px/1 Vividly, sans-serif; letter-spacing: 0.5px; opacity: 0; transition: opacity 0.8s ease; }
   body.cinema #cine .cap.show { opacity: 0.85; }
-  body.cinema #crosshair, body.cinema #pileCount, body.cinema #cardInfo, body.cinema #lapHint, body.cinema #tmenu, body.cinema .ovCard { display: none !important; }
+  body.cinema #crosshair, body.cinema #pileCount, body.cinema #cardInfo, body.cinema #lapHint, body.cinema #tmenu, body.cinema #pmenu, body.cinema .ovCard { display: none !important; }
   /* using the laptop: the same dark, wobbling paint as the card hints, drawn long (see paint()) */
   #lapHint { position: fixed; left: 50%; bottom: 26px; translate: -50% 0; transform-origin: 50% 100%; scale: var(--ui); display: none; align-items: center; justify-content: center; height: 44px; padding: 3px 24px 0; box-sizing: border-box; isolation: isolate;
     color: #F4EDE0; font: 18px/1 Vividly, sans-serif; white-space: nowrap; z-index: 12; pointer-events: none; }
@@ -320,8 +377,8 @@
   #chat .bub.mine::after { display: none; }
   #chat .bub.mine .nm { display: inline; margin-right: 6px; }
   /* keyboard focus: one gold ring everywhere. It lies right over a thing's own edge (gray, or gold when it's picked), so there are never two */
-  #mainmenu button:focus-visible, #mainmenu input:focus-visible, #mainmenu a:focus-visible, #lobby button:focus-visible, #lobby input:focus-visible, #tmenu .tab:focus-visible, #tmenu .obj:focus-visible, #tmenu .row button:focus-visible, #start button:focus-visible,
-  body.pad #mainmenu :is(button, input, a):focus, body.pad #lobby :is(button, input):focus, body.pad #tmenu :is(button, .obj):focus {
+  #mainmenu button:focus-visible, #mainmenu input:focus-visible, #mainmenu a:focus-visible, #lobby button:focus-visible, #lobby input:focus-visible, #tmenu .tab:focus-visible, #pmenu button:focus-visible, #tmenu .obj:focus-visible, #tmenu .row button:focus-visible, #start button:focus-visible,
+  body.pad #mainmenu :is(button, input, a):focus, body.pad #lobby :is(button, input):focus, body.pad #tmenu :is(button, .obj):focus, body.pad #pmenu button:focus {
     outline: 4px solid var(--ui-gold) !important; outline-offset: -2px !important; }
   /* gold buttons: a gap, or gold on gold wouldn't show */
   #mainmenu .sheet button.main:focus-visible, #lobby button.main:focus-visible, body.pad #mainmenu .sheet button.main:focus, body.pad #lobby button.main:focus { outline-offset: 3px !important; }
@@ -332,6 +389,7 @@
   #mainmenu #mmOptSheet { width: min(780px, 94vw / var(--ui)); }
   #mainmenu .sheet h2.sec { display: flex; align-items: center; gap: 12px; margin: 24px 0 6px; font-size: 22px; letter-spacing: 0; text-transform: none; color: var(--ui-text); } #mainmenu .sheet h2.sec + h2 { margin-top: 8px; }
   /* connect Spotify: the same pill as the other buttons here, in the Color cards' green */
+  #mainmenu .sheet .spot[hidden] { display: none; }   /* (put away with the laptop: APPTOP) */
   #mainmenu .sheet .spot small { display: block; line-height: 1.3; } #mainmenu .sheet .spot small.err { color: var(--ui-err); } #mainmenu .sheet .spot small:empty { display: none; }
   #mainmenu .sheet #opSpot { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
   #mainmenu .sheet #opSpot svg { flex: none; width: 18px; height: 18px; color: #2A2A28; }   /* the black shirt's soft black */
@@ -346,20 +404,20 @@
   /* UI scale (Options, Accessibility): --ui is set by uiScale(). Window sizes in here are divided by it, so a scaled window still fits the screen.
      The body.w640, w700 and w980 classes are the narrow layouts: on when there's less room than that at your scale */
   :root { --ui: 1; }
-  #mainmenu .btns, #mainmenu .sheet, #lobby .panel, #tmenu, #start .table, .ovCard { zoom: var(--ui); }
+  #mainmenu .btns, #mainmenu .sheet, #lobby .panel, #tmenu, #pmenu, #start .table, .ovCard { zoom: var(--ui); }
   #pileCount, #cardInfo { scale: var(--ui); transform-origin: 0 0; }
   /* scrollbars: a slim brown pill with no track, clear of the round corners. (Brown is 5 to 1 on the cream; the gold is only 2 to 1, too faint.)
      Each window keeps the bar's 12px out of its own right padding, so nothing moves when there's something to scroll */
   :root { --ui-scroll: #8A5A2B; --ui-scrollOn: #6F472E; --bar: 12px; }
   /* seen only while a window is scrolling (.scrolling, set by SCROLLBAR), then it fades; pointing at where it is brings it back to drag */
   @property --thumb { syntax: '<color>'; inherits: true; initial-value: transparent; }
-  #mainmenu .sheet, #lobby .panel, #tmenu .panel, #lobby .tables ul { --thumb: transparent; transition: --thumb 0.35s; }
-  #mainmenu .sheet.scrolling, #lobby .panel.scrolling, #tmenu .panel.scrolling, #lobby .tables ul.scrolling { --thumb: var(--ui-scroll); transition-duration: 0.1s; }
-  #mainmenu .sheet, #lobby .panel, #tmenu .panel, #lobby .tables ul { scrollbar-gutter: stable; overscroll-behavior: contain; }
+  #mainmenu .sheet, #lobby .panel, :is(#tmenu, #pmenu) .panel, #lobby .tables ul { --thumb: transparent; transition: --thumb 0.35s; }
+  #mainmenu .sheet.scrolling, #lobby .panel.scrolling, :is(#tmenu, #pmenu) .panel.scrolling, #lobby .tables ul.scrolling { --thumb: var(--ui-scroll); transition-duration: 0.1s; }
+  #mainmenu .sheet, #lobby .panel, :is(#tmenu, #pmenu) .panel, #lobby .tables ul { scrollbar-gutter: stable; overscroll-behavior: contain; }
   #mainmenu .sheet { padding-right: calc(32px - var(--bar)); --ends: 28px; }
   #lobby .tables { padding-right: calc(36px - var(--bar)); --ends: 28px; }
   #lobby .look { padding-right: calc(32px - var(--bar)); --ends: 28px; } body:is(.w980, .snug) #lobby .look { padding-right: calc(22px - var(--bar)); }
-  #tmenu .panel { padding-right: calc(16px - var(--bar)); --ends: 20px; }
+  :is(#tmenu, #pmenu) .panel { padding-right: calc(16px - var(--bar)); --ends: 20px; }
   #lobby .tables ul { --ends: 8px; } #lobby .tables ul li { padding-right: 2px; }
   ::-webkit-scrollbar { width: var(--bar); height: var(--bar); background: none; }
   ::-webkit-scrollbar-track { background: none; margin: var(--ends, 4px) 0; }
@@ -375,6 +433,19 @@
 <div id="cardInfo" aria-live="polite"><span></span><img alt=""></div>
 <div id="chat"><div class="log"></div><form class="inp" autocomplete="off"><input maxlength="255" placeholder="Say something" aria-label="Chat"><span>Enter sends, Esc closes</span></form></div>
 <div id="start"><div class="table" hidden><div class="who"></div><button type="button" class="leave">Leave table</button></div><span class="go">Click or press Space to enter</span></div>
+<div class="hear" id="gameSays" role="status"></div>
+<div id="pmenu" role="group" aria-label="Players">
+  <div class="bar"><button type="button" class="tab" aria-expanded="false" aria-controls="pmPanel">Players <kbd>P</kbd></button><span class="tab" aria-hidden="true">Table objects <kbd>E</kbd></span></div>
+  <div class="panel" id="pmPanel">
+    <div class="switch" role="tablist" aria-label="Players" id="pmTabs">
+      <button type="button" role="tab" id="pmTab0" aria-controls="pmSide" aria-selected="true">Seats</button>
+      <button type="button" role="tab" id="pmTab1" aria-controls="pmSide" aria-selected="false" tabindex="-1">Mute</button>
+      <button type="button" role="tab" id="pmTab2" aria-controls="pmSide" aria-selected="false" tabindex="-1">Vote kick</button>
+    </div>
+    <p class="hint" id="pmHint"></p>
+    <div id="pmSide" role="tabpanel" aria-labelledby="pmTab0"></div>
+  </div>
+</div>
 <div id="tmenu" aria-label="Table objects">
   <button type="button" class="tab dith" aria-expanded="false" aria-controls="tmPanel">Table objects <kbd>E</kbd> <svg class="chev" viewBox="0 0 10 10" width="15" height="15" aria-hidden="true"><path d="M1 2.5h8L5 8.5Z" fill="currentColor"/></svg></button>
   <div class="panel dith" id="tmPanel">
@@ -405,7 +476,7 @@
     <div class="line"><label for="opMusic">Music</label><input type="range" id="opMusic" min="0" max="100" step="5"><output id="opMusicV" for="opMusic"></output></div>
     <div class="line"><label for="opSfx">Sound effects</label><input type="range" id="opSfx" min="0" max="100" step="5"><output id="opSfxV" for="opSfx"></output></div>
     <div class="line"><label for="opVoice">Voices</label><input type="range" id="opVoice" min="0" max="100" step="5"><output id="opVoiceV" for="opVoice"></output></div>
-    <div class="line spot"><span>Spotify<small id="opSpotV" aria-live="polite"></small></span><button type="button" id="opSpot"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.669 11.538a.5.5 0 0 1-.686.165c-1.879-1.147-4.243-1.407-7.028-.77a.499.499 0 0 1-.222-.973c3.048-.696 5.662-.397 7.77.892a.5.5 0 0 1 .166.686m.979-2.178a.624.624 0 0 1-.858.205c-2.15-1.321-5.428-1.704-7.972-.932a.625.625 0 0 1-.362-1.194c2.905-.881 6.517-.454 8.986 1.063a.624.624 0 0 1 .206.858m.084-2.268C10.154 5.56 5.9 5.419 3.438 6.166a.748.748 0 1 1-.434-1.432c2.825-.857 7.523-.692 10.492 1.07a.747.747 0 1 1-.764 1.288"/></svg><span></span></button></div>
+    <div class="line spot" hidden><span>Spotify<small id="opSpotV" aria-live="polite"></small></span><button type="button" id="opSpot"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.669 11.538a.5.5 0 0 1-.686.165c-1.879-1.147-4.243-1.407-7.028-.77a.499.499 0 0 1-.222-.973c3.048-.696 5.662-.397 7.77.892a.5.5 0 0 1 .166.686m.979-2.178a.624.624 0 0 1-.858.205c-2.15-1.321-5.428-1.704-7.972-.932a.625.625 0 0 1-.362-1.194c2.905-.881 6.517-.454 8.986 1.063a.624.624 0 0 1 .206.858m.084-2.268C10.154 5.56 5.9 5.419 3.438 6.166a.748.748 0 1 1-.434-1.432c2.825-.857 7.523-.692 10.492 1.07a.747.747 0 1 1-.764 1.288"/></svg><span></span></button></div>
     <h2 class="sec"><svg class="ic" viewBox="0 0 10 9" aria-hidden="true"><path fill="#1E1512" d="M5 1L5.5 1A0.5 0.5 0 0 1 6 1.5L6 3.5A0.5 0.5 0 0 1 5.5 4L5.5 4A0.5 0.5 0 0 1 5 3.5L5 2L4.5 2A0.5 0.5 0 0 1 4 1.5L4 0.5A0.5 0.5 0 0 1 4.5 0L4.5 0A0.5 0.5 0 0 1 5 0.5Z"/><path fill="#8F8F8F" d="M1 5L1 4A1 1 0 0 1 2 3L8 3A1 1 0 0 1 9 4L9 5L9 5A1 1 0 0 1 10 6L10 8A1 1 0 0 1 9 9L8 9A1 1 0 0 1 7 8L7 7L3 7L3 8A1 1 0 0 1 2 9L1 9A1 1 0 0 1 0 8L0 6A1 1 0 0 1 1 5Z"/><path fill="#5c5c5c" d="M6 3A1 1 0 0 1 7 2L8 2A1 1 0 0 1 9 3L9 4A1 1 0 0 1 8 5L7 5A1 1 0 0 1 6 4ZM3 2A1 1 0 0 1 4 3L4 4A1 1 0 0 1 3 5L2 5A1 1 0 0 1 1 4L1 3A1 1 0 0 1 2 2Z"/><path fill="#8F8F8F" d="M1 3.5A0.5 0.5 0 0 1 1.5 3L8.5 3A0.5 0.5 0 0 1 9 3.5L9 4.5A0.5 0.5 0 0 1 8.5 5L1.5 5A0.5 0.5 0 0 1 1 4.5Z"/><path fill="#3B7EA1" d="M7 4.5A0.5 0.5 0 0 1 7.5 4L7.5 4A0.5 0.5 0 0 1 8 4.5L8 4.5A0.5 0.5 0 0 1 7.5 5L7.5 5A0.5 0.5 0 0 1 7 4.5Z"/><path fill="#1E1512" d="M3 4A1 1 0 0 1 4 5L4 5A1 1 0 0 1 3 6L3 6A1 1 0 0 1 2 5L2 5A1 1 0 0 1 3 4Z"/><path fill="#2F3E75" d="M6 5.5A0.5 0.5 0 0 1 6.5 5L6.5 5A0.5 0.5 0 0 1 7 5.5L7 5.5A0.5 0.5 0 0 1 6.5 6L6.5 6A0.5 0.5 0 0 1 6 5.5Z"/></svg>Controls</h2>
     <h2>Keys</h2>
     <p class="note" id="opNote" aria-live="polite"></p>
@@ -445,6 +516,8 @@
       <div id="lbMake" class="off" role="tabpanel" aria-labelledby="lbTabMake">
         <div class="field"><label class="lbl" for="lbTable">Table name</label><input id="lbTable" maxlength="32" autocomplete="off"></div>
         <div class="field"><label class="lbl" for="lbPass">Password</label><input id="lbPass" type="password" maxlength="64" placeholder="Optional" autocomplete="new-password"></div>
+        <label class="check"><input id="lbGuests" type="checkbox">Guests add game items</label>
+        <label class="check"><input id="lbClean" type="checkbox">Profanity filter</label>
       </div>
     </div>
     <div class="foot">
@@ -1532,6 +1605,7 @@ const RB = {
   chip: { friction: 0.55, bounce: 0.05, density: 3, spinDamp: 20 },
   deck: { friction: 0.7, bounce: 0.05, density: 0.65, spinDamp: 12 },
   solid: { friction: 0.6, bounce: 0.15, density: 0.9, spinDamp: 12 },
+  board: { friction: 0.6, bounce: 0.15, density: 0.9, spinDamp: 0.4 },   // the chessboard, while it's thrown or falling: wide, so it tips over the edge and tumbles freely
   bulb: { friction: 0.6, bounce: 0.2, density: 0.9, cap: 2.5, spinDamp: 3 },   // the light bulb: rolls more freely than the rest
   card: { friction: 0.5 },
   felt: { friction: 0.75, bounce: 0.1 },
@@ -1566,6 +1640,7 @@ const colliderFor = (it) => {
   if (it.card) return { desc: RAPIER.ColliderDesc.cuboid(CARD_W / 2 * PS, CARD_T / 2 * PS, CARD_L / 2 * PS), mat: RB.card };
   if (it.chip) return { desc: RAPIER.ColliderDesc.cylinder(CHIP.h / 2 * PS, CHIP.r * PS), mat: RB.chip };   // round: polygon hulls this thin don't stack well
   if (it.deck) { const s = deckShape(it); it.shapeKey = s.key; return { desc: s.desc, mat: RB.deck }; }
+  if (it.board) return { desc: RAPIER.ColliderDesc.cuboid(BOARD_W / 2 * PS, CHESS.h / 2 * PS, BOARD_W / 2 * PS), mat: RB.board };
   if (it.die) return { desc: RAPIER.ColliderDesc.cuboid(DIE.size / 2 * PS, DIE.size / 2 * PS, DIE.size / 2 * PS), mat: RB.solid };
   if (it.light) return { desc: RAPIER.ColliderDesc.ball(0.035 * PS), mat: RB.bulb };   // the light bulb: a round glass (its cap is added below), so it can't stand on it
   return { desc: hullOf(it.mesh.geometry), mat: RB.solid };
@@ -1603,7 +1678,7 @@ const ensureBody = (it) => {
 // spin damping: something tilted across another's rim (a chip half over a chip, a chip on a pile's edge) otherwise
 // rocks back and forth between two contact points forever; heavy spin damping lets it settle and sleep. It barely
 // changes a fall or a slide, only how fast things spin.
-const spinDampOf = (it) => (it.chip ? RB.chip : it.deck ? RB.deck : it.light ? RB.bulb : RB.solid).spinDamp;
+const spinDampOf = (it) => (it.chip ? RB.chip : it.deck ? RB.deck : it.light ? RB.bulb : it.board ? RB.board : RB.solid).spinDamp;
 const driven = (it) => it.card || it === held || !!it.riding || !!it.remoteHeld || !!it.flip || !!it.pouring || !!it.hoovering || !!it.mirror;
 const teleport = (it, b) => {
   b.setTranslation(vP(wp), true); b.setRotation(vQ(wq), true);
@@ -1680,7 +1755,7 @@ const physItems = new Set();
 const stepPhysics = (dt) => {
   stepRespawns();
   const live = new Set(items), now = performance.now() / 1000, kin = [], steer = [];
-  for (const it of live) if (!it.card && !it.board) physItems.add(it);   // cards have no body at all: the game places them, nothing collides with them
+  for (const it of live) if (!it.card && (!it.board || it.loose)) physItems.add(it);   // cards have no body at all: the game places them, nothing collides with them (the chessboard has one only while it's loose: see stepBoard)
   // 1. hand the game's moves to the bodies
   for (const it of physItems) {
     const on = live.has(it) && it.alive && !it.inFan && !it.inDeck;
@@ -2833,10 +2908,11 @@ handR.position.copy(restR);
 const SENS = 0.0022;                 // radians per pixel of mouse movement (times OPTS.sens)
 // Options (main menu), kept between visits: camera sensitivity, which key does what, and mouse buttons swapped or not.
 // The game's own code goes by each action's usual key; keyAct() turns the key you pressed into that one.
+const APPTOP = false;   // the laptop and its Spotify: put away (Ethan). true brings all of it back: Table objects, Options, the key hints, other people's laptops
 const KEY_ACTIONS = [   // usual key, what it does
   ['arrowleft', 'Move left'], ['arrowright', 'Move right'], ['arrowup', 'Move away'], ['arrowdown', 'Move closer'],
-  [' ', 'Pick up, put down'], ['g', 'Lift a pile, use Apptop'], ['f', 'Flip, or drop one chip'], ['r', 'Turn'], ['h', 'Your hand'],
-  ['a', 'Gather cards or chips'], ['s', 'Split a pile or chips'], ['t', 'Look down at the table'], ['e', 'Table objects'], ['enter', 'Chat'],
+  [' ', 'Pick up, put down'], ['g', APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile'], ['f', 'Flip, or drop one chip'], ['r', 'Turn'], ['h', 'Your hand'],
+  ['a', 'Gather cards or chips'], ['s', 'Split a pile or chips'], ['t', 'Look down at the table'], ['e', 'Table objects'], ['p', 'Players'], ['enter', 'Chat'],
 ];
 const OPTS = { key: 'bt.options', sens: 1, swap: false, suits4: false, music: 100, sfx: 100, voices: 100, read: false, readVol: 100, ui: 100, chat: 100, keys: {} };   // ui: UI scale, %; chat: the same for the chat (its log, bubbles and the line you type in); read, readVol: read text aloud, and how loud; music, sfx, voices: volumes, % of the game's own levels; suits4: colorblind friendly suits; keys: usual key -> your key
 const optsReset = () => { OPTS.sens = 1; OPTS.swap = false; OPTS.suits4 = false; OPTS.read = false; OPTS.readVol = 100; OPTS.ui = OPTS.chat = 100; OPTS.music = OPTS.sfx = OPTS.voices = 100; for (const [k] of KEY_ACTIONS) OPTS.keys[k] = k; };
@@ -2929,7 +3005,7 @@ addEventListener('keydown', (e) => {   // any key but Esc brings you back into f
   if (e.key === 'Escape' || locked || fallback || e.repeat) return;
   const b = document.body.classList, go = e.key === ' ' || e.key === 'Enter';
   if (!everLocked && !go && !e.key.startsWith('Arrow')) return;
-  if (b.contains('lobby') || b.contains('menuopen') || b.contains('paused') || (e.target.closest && e.target.closest('input, textarea, select, button, #tmenu, #lobby'))) return;
+  if (b.contains('lobby') || b.contains('menuopen') || b.contains('paused') || (e.target.closest && e.target.closest('input, textarea, select, button, #tmenu, #pmenu, #lobby'))) return;
   if (go) { e.preventDefault(); e.stopPropagation(); }   // (it only sits you down: no chat, nothing picked up)
   lock();
 }, true);
@@ -3297,6 +3373,7 @@ const dropHeld = () => {
   settleHeld();                               // snaps a card into a lit grid spot, if any
   if (held && held.alive) { held.justDropped = true; landed(held); }
   if (held && held.die) startRoll(held, heldVel);   // let go of the die: it rolls
+  if (held && held.board) boardLetGo(held);   // the chessboard: thrown, let go past the edge, or put down
   const group = held ? [held, ...(held.riders || [])] : [];
   if (held && held.chip && group.length > 1) for (const o of group) o.throwCap = RB.maxThrowPile;   // a flicked pile of chips only slides a little
   // what rides on it lets go exactly where it sits on it. (Each body trails its spot a little while carried, and
@@ -3322,7 +3399,7 @@ const dropHeld = () => {
   held = null;                                // otherwise it drops where it is
   setMode('look');
 };
-const inPanel = (e) => e.target && e.target.closest && e.target.closest('#tmenu');   // the objects panel takes its own clicks
+const inPanel = (e) => e.target && e.target.closest && e.target.closest('#tmenu, #pmenu');   // the objects panel and the Players menu take their own clicks
 document.addEventListener('mousedown', (e) => {
   if (KB.on) kbOff();
   if (KB.soft && !inPanel(e) && !['lobby', 'paused', 'menuopen'].some((c) => document.body.classList.contains(c))) {   // sat down with a controller: a click takes the mouse, as usual
@@ -3843,19 +3920,24 @@ addEventListener('keydown', (e) => {
   if (document.body.classList.contains('menu') || document.body.classList.contains('paused')) return;   // (the main menu, or paused: nothing to play)
   const k = keyAct(e.key);
   if (e.target && e.target.closest && e.target.closest('#tmenu')) {   // in the objects panel, only E (close) counts; on its button, Enter and Space press it
-    if (e.key === 'Enter' || e.key === ' ' || (MENU.open && k !== 'e')) return;
+    if (e.key === 'Enter' || e.key === ' ' || (MENU.open && k !== 'e' && k !== 'p')) return;
     if (!MENU.open && k !== 'e' && e.key !== 'Tab' && e.key !== 'Shift') document.activeElement.blur();   // any other key: back to the game
   }
-  if (k === 'enter' && !e.repeat && !document.body.classList.contains('lobby') && !document.body.classList.contains('typing') && !(e.target.closest && e.target.closest('#tmenu'))) { e.preventDefault(); chatOpen(); return; }   // Enter: chat
+  if (e.target && e.target.closest && e.target.closest('#pmenu')) {   // the same in the Players menu
+    if (e.key === 'Enter' || e.key === ' ' || (PMENU.open && k !== 'p' && k !== 'e')) return;
+    if (!PMENU.open && k !== 'p' && e.key !== 'Tab' && e.key !== 'Shift') document.activeElement.blur();
+  }
+  if (k === 'enter' && !e.repeat && !document.body.classList.contains('lobby') && !document.body.classList.contains('typing') && !(e.target.closest && e.target.closest('#tmenu, #pmenu'))) { e.preventDefault(); chatOpen(); return; }   // Enter: chat
   if (k === 'a' && mode === 'carry' && held && held.deck) { if (!e.repeat) gatherInto(held); return; }   // carrying a pile: A gathers into it
   if (k === 'a' && mode !== 'carry' && lastAim && lastAim.deck && lastAim.alive) { if (!e.repeat) gatherInto(lastAim); return; }   // aiming at a pile: A gathers every card on the table into it
   if (k === 's' && mode === 'carry' && held && (held.deck || held.chip)) { if (!e.repeat) (held.deck ? splitHeld : splitChips)(); return; }   // carrying a pile or chips: S splits it
   if (kbKey(e, k)) return;   // arrows, Space and the rest: playing without the mouse
   if (FACE.steer && 'wasd'.includes(k) && k.length === 1) { headKeys[k] = true; if (people[1] && !people[1].net) people[1].manual = true; }
   if (FACE.steer && k === 'r' && people[1]) people[1].manual = false;
-  if (k === 't' && !e.repeat && !e.metaKey && !e.ctrlKey && !CINEMA.on && (locked || fallback || MENU.open) && !document.body.classList.contains('lobby')) OVERHEAD.on = !OVERHEAD.on;   // T: look down on the table from above, and again to sit back
+  if (k === 't' && !e.repeat && !e.metaKey && !e.ctrlKey && !CINEMA.on && (locked || fallback || MENU.open || PMENU.open) && !document.body.classList.contains('lobby')) OVERHEAD.on = !OVERHEAD.on;   // T: look down on the table from above, and again to sit back
   if (CINEMA.inGame && k === 'c' && !e.repeat && !document.body.classList.contains('lobby')) { cinemaToggle(); return; }   // C: cinematic mode, on / off
-  if (k === 'e' && !e.repeat) { toggleMenu(); return; }   // E: the table objects panel (host)
+  if (k === 'e' && !e.repeat) { toggleMenu(); return; }   // E: the table objects panel (host, or everyone if guests add items)
+  if (k === 'p' && !e.repeat) { togglePlayers(); return; }   // P: the Players menu
   if (k === 'm' && !e.repeat) { bgmToggle(); return; }    // M: background music off / on
 });
 addEventListener('keyup', (e) => { const k = keyAct(e.key); headKeys[k] = false; });
@@ -3876,11 +3958,11 @@ const clock = new THREE.Clock();
 const PHOTON = {
   appId: '5665aca6-e59e-4473-9b81-f35005cded57',   // the game's Realtime app (dashboard.photonengine.com): fixed, everyone uses this one
   region: 'us',            // everyone must use the same region to see the same tables
-  version: 'basement-1',   // tables only show to players on the same version
+  version: 'basement-2',   // tables only show to players on the same version
   sdk: 'https://cdn.jsdelivr.net/npm/photon-realtime@4.3.2/photon-realtime-module.js',
 };
-const EV = { STATE: 1, KNOCK: 2, DENY: 3, WORLD: 4, LOOK: 5, CHAT: 6, SPAWN: 7 };   // CHAT: a line you said, to everyone else
-//   // LOOK: the look you picked, to the host   // Photon event codes (STATE: your hand and the things you're moving)
+const EV = { STATE: 1, KNOCK: 2, DENY: 3, WORLD: 4, LOOK: 5, CHAT: 6, SPAWN: 7, SEAT: 8 };   // CHAT: a line you said, to everyone else
+//   // LOOK: the look you picked, to the host   // SEAT: the chair you'd like, to the host   // Photon event codes (STATE: your hand and the things you're moving)
 const NET = { lbc: null, Photon: null, me: null, myNr: 0, lobby: null, host: 0, players: new Map(), list: [], lastSend: 0, rate: 15,
   passHash: '', admitTimer: 0, roster: {} };
 const $ = (id) => document.getElementById(id);
@@ -3913,41 +3995,62 @@ const SLURS = {
   look: { '@': 'a', '4': 'a', '8': 'b', '3': 'e', '6': 'g', '9': 'g', '1': 'i', '!': 'i', '|': 'i', '0': 'o', '$': 's', '5': 's', '7': 't', '+': 't',
     'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x', 'і': 'i', 'к': 'k', 'ı': 'i', '€': 'e' },   // look-alikes people swap in
 };
-{   // each letter may be stretched out (loooong), and * may stand in for a vowel
+// The profanity filter: only at tables made with it on ("Clean" in the list), on top of the slurs. The same kind of list, and turned
+// down the same way: not sent, with the failure sound. Milder words (damn, hell, crap) are fine. So is table talk: jack off(suit),
+// suck out, the nuts, A5s and A55 (which read as letters).
+const SWEARS = {
+  loose: 'asshole jackass dumbass smartass fatass badass hardass whore whoring bitch biatch pussy pussies penis',   // too easy to make by running a name's words together (Habit Check, Open Issues)
+  words: `
+    *fuck* fuk fukin fuking fck* fuckin phuck* fuq mofo wtf stfu gtfo milf
+    shit* bullshit* horseshit dipshit apeshit batshit
+    ass asses asshole* jackass* dumbass* smartass* fatass* badass* hardass* arse arsehole*
+    bitch* biatch bastard* whore* whoring slut* skank* cunt* twat* wank* douche* bollocks bellend
+    cock cocks cocksuck* dick dickhead* dickwad prick pussy pussies penis anus anal clit* tits titty titties
+    cum cumming cumshot jizz* blow_job hand_job rim_job jerk_off jerking_off dildo* nutsack ballsack
+    piss* porn*
+  `,
+  fine: [/\bshi+take\w*/g, /\bcum laude\b/g, /\bpussy ?(cat|willow)s?\b/g, /\bpussyfoot\w*/g, /\bmoby dick\b/g, /\bpin ?pricks?\b/g,
+    /(?<![a-z0-9])(?:10|[2-9tjqka])[shdc](?:[ ,\/-]*(?:10|[2-9tjqka])[shdc])+(?![a-z0-9])/g,   // cards: As,5s
+    /(?<![a-z0-9])(?:10|[2-9tjqka])(?:[ ,\/-]*(?:10|[2-9tjqka]))+[so]?(?![a-z0-9])/g,   // A5s, A55, 3 4 5 5
+    /(?<![a-z0-9])[$€£]?\d[\d,.]*(k|m|b|c|s|th)?(?![a-z0-9])/g],   // amounts
+};
+for (const L of [SLURS, SWEARS]) {   // each letter may be stretched out (loooong), and * may stand in for a vowel
   const word = (w) => w.replace(/(.)\1*|_/g, (run, c) => (run === '_' ? ' ?' : ('aeiouy'.includes(c) ? `[${c}*]` : c) + (run.length > 1 ? `{${run.length},}` : '+')));
-  const list = SLURS.words.trim().split(/\s+/);
-  SLURS.re = new RegExp(list.map((w) => (w[0] === '*' ? '' : '(?<![a-z])') + word(w.replace(/^\*|\*$/g, '')) + (w.endsWith('*') ? '' : '[sz]?(?![a-z])')).join('|'));
-  SLURS.glued = new RegExp(list.map((w) => w.replace(/\*/g, '')).filter((w) => w.length >= 5 && !SLURS.loose.split(' ').includes(w)).map(word).join('|'));   // names run words together
-  SLURS.spaced = new RegExp(list.map((w) => word(w.replace(/[*_]/g, ''))).join('|'));   // for l e t t e r s spaced out
+  const list = L.words.trim().split(/\s+/);
+  L.re = new RegExp(list.map((w) => (w[0] === '*' ? '' : '(?<![a-z])') + word(w.replace(/^\*|\*$/g, '')) + (w.endsWith('*') ? '' : '[sz]?(?![a-z])')).join('|'));
+  L.glued = new RegExp(list.map((w) => w.replace(/\*/g, '')).filter((w) => w.length >= 5 && !L.loose.split(' ').includes(w)).map(word).join('|'));   // names run words together
+  L.spaced = new RegExp(list.map((w) => word(w.replace(/[*_]/g, ''))).join('|'));   // for l e t t e r s spaced out
 }
-const hasSlur = (text, name = false) => {
-  if (!SLURS.on) return false;
-  if (name && hasSlur(String(text).replace(/([a-z])([A-Z])/g, '$1 $2'))) return true;   // BigCamelCase names
+const hasWord = (L, text, name = false) => {   // any of a list's words?
+  if (name && hasWord(L, String(text).replace(/([a-z])([A-Z])/g, '$1 $2'))) return true;   // BigCamelCase names
   let t = String(text).normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff\u00ad]/g, '').toLowerCase().replace(/:[a-z]+:/g, ' ');
-  for (const f of SLURS.fine) t = t.replace(f, ' ');
+  for (const f of L.fine) t = t.replace(f, ' ');
   const swap = (s) => s.replace(/!+(?![a-z0-9])/g, ' ').replace(/./gu, (c) => SLURS.look[c] || c);
   for (let v of [swap(t), swap(t.replace(/\d+/g, ''))]) {   // digits as letters, or just tacked on
     v = v.replace(/\*+/g, '*').replace(/(.)\1{2,}/g, '$1$1');                                       // (two of a letter is as long as it needs to be)
     const flat = v.replace(/[^a-z*]+/g, ' ');                                                   // punctuation as gaps
-    if (SLURS.re.test(flat) || SLURS.re.test(v.replace(/(?<=[a-z*])[-._'~,/]+(?=[a-z*])/g, '').replace(/[^a-z*]+/g, ' '))) return true;   // or slipped inside a word
-    if (name && SLURS.glued.test(v.replace(/[^a-z*]+/g, ''))) return true;
-    for (const run of flat.match(/(?<![a-z*])[a-z*](?: [a-z*])+(?![a-z*])/g) || []) if (SLURS.spaced.test(run.replace(/ /g, ''))) return true;
+    if (L.re.test(flat) || L.re.test(v.replace(/(?<=[a-z*])[-._'~,/]+(?=[a-z*])/g, '').replace(/[^a-z*]+/g, ' '))) return true;   // or slipped inside a word
+    if (name && L.glued.test(v.replace(/[^a-z*]+/g, ''))) return true;
+    for (const run of flat.match(/(?<![a-z*])[a-z*](?: [a-z*])+(?![a-z*])/g) || []) if (L.spaced.test(run.replace(/ /g, ''))) return true;
   }
   return false;
 };
-const cleanName = (n, instead) => (hasSlur(n, true) ? instead : n);   // someone else's name (or a table's) with a slur: shown as this
+const hasSlur = (text, name) => SLURS.on && hasWord(SLURS, text, name), hasSwear = (text, name) => hasWord(SWEARS, text, name);
+const cleanTable = () => !!NET.lbc && inRoom() && !!NET.lbc.myRoom().getCustomProperty('c');   // your table has the profanity filter on
+const badLine = (text) => hasSlur(text) || (cleanTable() && (hasSwear(text) || text.includes(':finger:')));   // (the middle finger is out there too)
+const cleanName = (n, instead) => (hasSlur(n, true) || (cleanTable() && hasSwear(n, true)) ? instead : n);   // someone else's name (or a table's) with a slur: shown as this
 const lb = { name: $('lbName'), status: $('lbStatus'), search: $('lbSearch'), list: $('lbList'),
-  table: $('lbTable'), pass: $('lbPass'), create: $('lbCreate'), refresh: $('lbRefresh'), alone: $('lbAlone') };
+  table: $('lbTable'), pass: $('lbPass'), create: $('lbCreate'), refresh: $('lbRefresh'), alone: $('lbAlone'), clean: $('lbClean') };
 const TABLE_CORNER = false;   // true: the old corner text (table name, who's in) and its Leave table button, top left online. Quit on the pause menu does that now
 const startTable = document.querySelector('#start .table');
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 lb.name.value = store.get('bt.name') || '';
 const myName = () => cleanName(lb.name.value.trim().slice(0, 24), 'Player') || 'Player';
-const badName = (table) => (hasSlur(lb.name.value, true) ? 'you' : table && hasSlur(lb.table.value, true) ? 'table' : null);
+const badName = (table, clean) => { const bad = (n) => hasSlur(n, true) || (clean && hasSwear(n, true)); return bad(lb.name.value) ? 'you' : table && bad(lb.table.value) ? 'table' : null; };   // clean: for a table with the profanity filter on
 let refusedAt = -1e9;
 const refuse = () => { const now = performance.now(); if (now - refusedAt > 500) { refusedAt = now; sfx('Failure'); } };   // a slur: the failure sound, once per try
-const namesOk = (table = false) => {   // before you play: your name (and your table's), with the failure sound if it won't do
-  const bad = badName(table);
+const namesOk = (table = false, clean = false) => {   // before you play: your name (and your table's), with the failure sound if it won't do
+  const bad = badName(table, clean);
   if (bad) { if (SLURS.warn) say(SLURS.nameNote[bad], true); refuse(); (bad === 'you' ? lb.name : lb.table).focus(); }
   return !bad;
 };
@@ -4128,7 +4231,7 @@ const takeSeat = () => {   // load your character and hand you the controls
 };
 lk.seat.addEventListener('click', takeSeat);
 lk.back.addEventListener('click', () => { if (PICK.alone) showLobby(true); else leaveTable(); });
-const say = (text, err = false) => { lb.status.textContent = text; lb.status.classList.toggle('err', err); };
+const say = (text, err = false, vote = false) => { lb.status.textContent = text; lb.status.classList.toggle('err', err && !vote); lb.status.classList.toggle('vote', vote); };
 const seatAngle = () => (NET.me ? NET.me.seat : 0) * Math.PI / 2;
 const toTable = (v) => v.clone().applyAxisAngle(UP, -seatAngle());      // your view -> the table's frame
 const fromTable = (a) => new THREE.Vector3(a[0], a[1], a[2]).applyAxisAngle(UP, seatAngle());   // and back
@@ -4163,10 +4266,10 @@ const renderList = () => {
     const li = document.createElement('li');
     const name = document.createElement('span'); name.className = 'name'; name.textContent = l.name + (l.locked ? ' (password)' : '');
     const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = `${l.host ? l.host + ', ' : ''}${l.players}/${l.max}`;
-    li.append(name, meta);
+    li.append(name); if (l.clean) { const c = document.createElement('span'); c.className = 'clean'; c.textContent = 'Clean'; c.title = 'Profanity filter on'; li.append(c); } li.append(meta);
     let pw = null;
-    if (l.locked) { pw = document.createElement('input'); pw.type = 'password'; pw.placeholder = 'Password'; pw.setAttribute('aria-label', `Password for ${l.name}`); li.append(pw); }
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Join'; b.disabled = l.players >= l.max;
+    if (l.locked && !l.kicked) { pw = document.createElement('input'); pw.type = 'password'; pw.placeholder = 'Password'; pw.setAttribute('aria-label', `Password for ${l.name}`); li.append(pw); }
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l.kicked ? 'Kicked' : 'Join'; b.disabled = l.kicked || l.players >= l.max; b.dataset.clean = l.clean ? 1 : ''; if (l.kicked) b.title = KICKED_NOTE; b.setAttribute('aria-label', `${b.textContent}${l.kicked ? ' from' : ''} ${l.name}`);
     const go = () => joinTable(l, pw ? pw.value : '');
     b.addEventListener('click', go);
     if (pw) pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -4176,7 +4279,7 @@ const renderList = () => {
 const readList = () => {
   NET.list = (NET.lbc ? NET.lbc.availableRooms() : []).filter((r) => !r.removed && r.isOpen !== false).map((r) => ({
     id: r.name, name: cleanName(String(r.getCustomProperty('n') || 'Table').slice(0, 32), 'Table'), host: cleanName(String(r.getCustomProperty('h') || '').slice(0, 24), 'Player'),
-    locked: !!r.getCustomProperty('l'), players: r.playerCount | 0, max: r.maxPlayers || 4 }));
+    locked: !!r.getCustomProperty('l'), clean: !!r.getCustomProperty('c'), kicked: kicksOf(r.getCustomProperty('k')).includes(banKey(r.name)), players: r.playerCount | 0, max: r.maxPlayers || 4 }));
   renderList();
 };
 const renderTable = () => {
@@ -4221,7 +4324,7 @@ const addRemote = (nr, pl) => {
   const c = p.cardHand; c.t = c.target = 0; posePickup(p, 0); p.fan.visible = false;   // no cards until they have some
   const name = cleanName(String(pl.name || 'Player').slice(0, 24), 'Player');
   p.nameTag = nameTag(name, p);
-  NET.players.set(nr, { nr, name, seat: pl.seat, person: p });
+  NET.players.set(nr, { nr, name, seat: pl.seat, person: p, u: pl.u || '' });
 };
 const removeRemote = (nr) => {
   const r = NET.players.get(nr); if (!r) return;
@@ -4237,6 +4340,8 @@ const readRoster = () => {
   NET.roster = r;
   NET.host = hostNr();
   const mine = r[NET.myNr];
+  if (NET.me && !mine && kicks().includes(banKey())) { kickedOut(); return; }
+  if (NET.me && mine && mine.seat !== NET.me.seat) { seatGo(); if (PMENU.open) renderPlayers(); }   // you've got the chair you asked for
   if (mine && !NET.me) {   // you're in: take your seat
     clearTimeout(NET.admitTimer);
     NET.me = { seat: mine.seat };
@@ -4253,9 +4358,14 @@ const readRoster = () => {
   }
   if (!NET.me) return;
   const present = new Set(Object.keys(NET.lbc.myRoomActors()).map(Number));
-  for (const nr of [...NET.players.keys()]) if (!r[nr] || !present.has(nr)) removeRemote(nr);
+  for (const [nr, was] of [...NET.players]) {
+    if (!r[nr] && kicks().includes(was.u)) { NET.kicked.add(nr); chatSay(`${was.name} was kicked out.`); }
+    const moved = r[nr] && present.has(nr) && r[nr].seat !== was.seat, state = moved && was.person.net.state;
+    if (!r[nr] || !present.has(nr) || moved) removeRemote(nr);
+    if (moved && !r[nr].pick) { addRemote(nr, r[nr]); const now = NET.players.get(nr); if (now) now.person.net.state = state; }   // they've changed chairs
+  }
   for (const [k, pl] of Object.entries(r)) if (present.has(+k) && !pl.pick) addRemote(+k, pl);   // (a saved seat stays empty until they've picked)
-  renderTable();
+  renderTable(); votesRead();
 };
 // which chair a newcomer gets, counted round from the host's: the host's own, across from them, their left, their right
 const SEAT_ORDER = [0, 2, 1, 3];
@@ -4272,7 +4382,7 @@ const hostAdmit = (nr, name, want = {}) => {
   const shirt = freeShirts.includes(pick(want.shirt, SHIRTS.length)) ? want.shirt : freeShirts[Math.floor(Math.random() * freeShirts.length)];
   const nose = pick(want.nose, NOSE_KINDS.length) ?? 0;
   const eyes = pick(want.eyes, EYE_KINDS.length) ?? 0, voice = pick(want.voice, VOICE_KINDS.length) ?? 0;
-  r[nr] = { name: cleanName(String(name || 'Player').slice(0, 24), 'Player'), seat, skin, shirt, nose, eyes, voice, pick: 1 };
+  r[nr] = { name: cleanName(String(name || 'Player').slice(0, 24), 'Player'), seat, skin, shirt, nose, eyes, voice, pick: 1, u: String(want.u || '').slice(0, 24) };
   NET.roster = r;
   NET.lbc.myRoom().setCustomProperty('r', JSON.stringify(r));
   readRoster();
@@ -4289,6 +4399,107 @@ const hostLook = (nr, want = {}) => {
   NET.roster = r;
   NET.lbc.myRoom().setCustomProperty('r', JSON.stringify(r));
   readRoster();
+};
+// the host: someone wants another chair. It's theirs if nobody has it (or has it saved)
+const hostSeat = (nr, seat) => {
+  const r = { ...NET.roster };
+  if (!r[nr] || ![0, 1, 2, 3].includes(seat) || Object.values(r).some((p) => p.seat === seat)) return;
+  r[nr] = { ...r[nr], seat };
+  NET.roster = r;
+  NET.lbc.myRoom().setCustomProperty('r', JSON.stringify(r));
+  readRoster();
+};
+const askSeat = (seat) => { if (amHost()) hostSeat(NET.myNr, seat); else raise(EV.SEAT, { s: seat }, { receivers: NET.Photon.LoadBalancing.Constants.ReceiverGroup.MasterClient }); };
+// Changing your own chair: you always sit in the near one, so the table turns under you instead: everything on it, and
+// everyone round it. It waits a moment for anything still on its way (a pour, a flip, a card hopping to a pile).
+const seatGo = () => {
+  const mine = NET.me && NET.roster[NET.myNr];
+  if (!mine || mine.seat === NET.me.seat) return;
+  if (held) dropHeld();
+  if (flights.length || pours.length || items.some((it) => it.flip || it.pouring || it.hoovering || it.riding)) return;   // (the Players menu's timer tries again)
+  const q = new THREE.Quaternion().setFromAxisAngle(UP, (mine.seat - NET.me.seat) * Math.PI / 2), back = q.clone().invert();
+  const v = new THREE.Vector3(), t = new THREE.Quaternion();
+  for (const it of items) {
+    if (it.spawn) it.spawn.applyQuaternion(q);
+    if (it.spawnRot) it.spawnRot.setFromQuaternion(t.setFromEuler(it.spawnRot).premultiply(q));
+    if (it.netTarget) { it.netTarget.p.applyQuaternion(q); it.netTarget.q.premultiply(q); }
+    if (it.inFan) continue;   // (the cards in your hand come with you)
+    it.mesh.position.applyQuaternion(q); it.mesh.quaternion.premultiply(q);
+    if (it.leanQ) it.leanQ.premultiply(q).multiply(back);
+    if (it.leanAxis) it.leanAxis = it.leanAxis.clone().applyQuaternion(q);
+    v.set(it.vx || 0, 0, it.vz || 0).applyQuaternion(q); it.vx = v.x; it.vz = v.z;
+    it.spin = null; it.rolling = null; it.sfxY = null; it.anchor = null;
+  }
+  NET.me.seat = mine.seat;
+  const were = new Map([...NET.players].map(([nr, p]) => [nr, p.person.net.state]));
+  clearRemotes();
+  const present = new Set(Object.keys(NET.lbc.myRoomActors()).map(Number));
+  for (const [k, pl] of Object.entries(NET.roster)) if (present.has(+k) && !pl.pick) { addRemote(+k, pl); const p = NET.players.get(+k); if (p) p.person.net.state = were.get(+k) || null; }
+};
+// ---- vote kick ----
+// Everyone's votes are on their own player property ('v': who they want out), so late joiners see them too, and they go
+// when the voter does. The host's game counts them and does the kicking (if it's the host being kicked, the game of whoever
+// has been here longest does). A kicked player's own game then leaves, and the table keeps a note ('k') so they can't come back.
+// There are no accounts: a player is known by a random id kept in their browser (each table only sees a scramble of it).
+const KICK = { wait: 180, waitHost: true, min: 2 };   // wait: s after joining before you can start a vote (you can still add yours to someone else's; joining again starts it over); waitHost: whoever made the table waits too   // min: votes it takes: more than half of the others, and at least this many (with just two players: the host alone)
+const PID = (() => { let p = store.get('bt.pid'); if (!p) { p = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('bt.pid', p); } return p; })();
+const banKey = (room = NET.lbc.myRoom().name) => {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (const ch of `${PID}:${room}`) { const c = ch.charCodeAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+};
+const kicksOf = (v) => { try { const l = JSON.parse(v || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+const kicks = () => (inRoom() ? kicksOf(NET.lbc.myRoom().getCustomProperty('k')) : []);
+const votesBy = (nr) => { const a = nr === NET.myNr ? NET.lbc.myActor() : NET.lbc.myRoomActors()[nr]; return a ? kicksOf(a.getCustomProperty('v')) : []; };
+const seatedNrs = () => { const here = NET.lbc.myRoomActors(); return Object.keys(NET.roster).map(Number).filter((nr) => here[nr] && !NET.roster[nr].pick); };   // (someone still picking their look has no vote yet)
+const tally = (target) => {
+  const voters = seatedNrs().filter((nr) => nr !== target), votes = voters.filter((nr) => votesBy(nr).includes(target));
+  const need = voters.length === 1 && voters[0] === hostNr() ? 1 : Math.max(KICK.min, Math.floor(voters.length / 2) + 1);
+  return { votes, need, can: voters.length >= need };
+};
+const vote = (target, on) => {
+  const l = votesBy(NET.myNr).filter((nr) => nr !== target && NET.roster[nr]); if (on) l.push(target);
+  NET.lbc.myActor().setCustomProperty('v', JSON.stringify(l)); votesRead();
+};
+const voteWait = () => (NET.made && !KICK.waitHost ? 0 : Math.max(0, Math.ceil(KICK.wait - (performance.now() - NET.joinedAt) / 1000)));   // s left before you can start one
+const nameOf = (nr) => (nr === NET.myNr ? 'You' : (NET.players.get(nr) || {}).name || 'Someone');
+const votesRead = () => {   // new votes: say so in the chat log with the count so far (one line for each player being voted on, always the latest), and if there are enough, out they go
+  if (!NET.me) return;
+  const seated = seatedNrs(), first = !NET.votesSeen; if (first) NET.votesSeen = new Map();
+  for (const target of seated) {
+    const { votes, need, can } = tally(target);
+    const was = NET.votesSeen.get(target) || [], came = votes.filter((nr) => !was.includes(nr)), went = was.filter((nr) => !votes.includes(nr) && seated.includes(nr));
+    NET.votesSeen.set(target, votes);
+    const whom = target === NET.myNr ? 'you' : nameOf(target), count = `${votes.length} of ${need}`;
+    if (first) { if (votes.length) chatSay(`Vote to kick ${whom}: ${count}`, `vote${target}`); }
+    else if (came.length) chatSay(`${came.map(nameOf).join(' and ')} voted to kick ${whom}: ${count}`, `vote${target}`);
+    else if (went.length) chatSay(`${went.map(nameOf).join(' and ')} took back a vote to kick ${whom}: ${count}`, `vote${target}`);
+    const judge = target === hostNr() ? Math.min(...seated.filter((nr) => nr !== target)) : hostNr();
+    if (can && votes.length >= need && judge === NET.myNr) { kick(target); return; }
+  }
+};
+const kick = (nr) => {
+  const room = NET.lbc.myRoom(), r = { ...NET.roster }, u = r[nr].u;
+  if (u && !kicks().includes(u)) room.setCustomProperty('k', JSON.stringify([...kicks(), u]));   // (first, so everyone knows why they've gone)
+  delete r[nr]; NET.roster = r;
+  room.setCustomProperty('r', JSON.stringify(r));
+  readRoster();
+};
+const kickedOut = () => {   // it was you
+  const name = NET.lobby ? NET.lobby.name : 'the table';
+  if (PMENU.open) togglePlayers(false, true); if (MENU.open) toggleMenu(false, true);
+  NET.note = `You were voted out of ${name}.`;
+  leaveTable(); worldIn({ items: [] }); setBoard(CHESS.start);
+  sayNote(); sfx('Lock');
+};
+const sayNote = (text, err) => (NET.note ? say(NET.note, true, true) : say(text, err));   // (why you were turned away stays up while the lobby reconnects)
+// ---- mute: only for you, and nobody's told. Known like a kick is, so it still holds if they leave and come back
+const MUTED = new Set(), muteKey = (nr) => (NET.roster[nr] && NET.roster[nr].u) || `${NET.lobby ? NET.lobby.id : ''}:${nr}`;
+const mute = (nr, on) => {
+  if (!on) { MUTED.delete(muteKey(nr)); return; }
+  MUTED.add(muteKey(nr)); TALK.delete(nr);
+  const b = CHAT.bubs.get(nr); if (b) b.until = 0;
 };
 const hostTidy = () => {   // as host: drop anyone who's gone from the roster, and put your name on the table in the list
   if (!amHost()) return;
@@ -4308,11 +4519,12 @@ const loadPhoton = async () => {
   Photon.PhotonPeer.setWebSocketImpl(WebSocket);
   return (NET.Photon = Photon);
 };
+const PREVIEW = { note: false, on: (() => { try { return window.self !== window.top; } catch { return true; } })() };   // on: inside a preview or an embedded page, which may block connections; note: true brings back the warning about it (Ethan: none, the list says "Not connected.")
 const connect = async () => {
   const appId = PHOTON.appId;
   say('Connecting...');
   let Photon;
-  try { Photon = await loadPhoton(); } catch (e) { say('Couldn\'t load Photon. Check your connection.', true); return; }
+  try { Photon = await loadPhoton(); } catch (e) { if (PREVIEW.on && !PREVIEW.note) say(''); else say('Couldn\'t load Photon. Check your connection.', true); return; }
   if (NET.lbc) { try { NET.lbc.disconnect(); } catch {} }
   const LBC = Photon.LoadBalancing.LoadBalancingClient;
   const lbc = new LBC(Photon.ConnectionProtocol.Wss, appId, PHOTON.version);
@@ -4321,17 +4533,17 @@ const connect = async () => {
   lbc.myActor().setName(myName());
   lbc.onStateChange = (state) => {
     if (NET.lbc !== lbc) return;
-    if (state === LBC.State.JoinedLobby) { say('Connected.'); readList(); }
+    if (state === LBC.State.JoinedLobby) { sayNote('Connected.'); readList(); }
     if (state === LBC.State.Disconnected) {
       if (NET.lobby) { clearRemotes(); NET.lobby = null; NET.me = null; renderTable(); showLobby(true); }
-      NET.list = []; renderList(); say('Disconnected from Photon.', true);
+      NET.list = []; renderList(); sayNote('Disconnected from Photon.', true);
     }
   };
   lbc.onError = (code, msg) => {
     // can't open a connection at all: inside a preview or an embedded page that only lets it load scripts, or offline
     if ([1001, 1002, 1004, 2001, 2002, 2004, 3001, 3002, 3004].includes(code)) {   // name/master/game server: error, connect failed, timeout
-      let framed = false; try { framed = window.self !== window.top; } catch { framed = true; }
-      say(framed ? 'Can\'t reach Photon from inside this preview, which blocks connections. Open the file in your browser (Chrome, Safari, Firefox) to play with others, or play alone here.'
+      if (PREVIEW.on && !PREVIEW.note) say('');
+      else say(PREVIEW.on ? 'Can\'t reach Photon from inside this preview, which blocks connections. Open the file in your browser (Chrome, Safari, Firefox) to play with others, or play alone here.'
         : 'Can\'t reach Photon. Check your connection, then press Refresh.', true);
       return;
     }
@@ -4344,17 +4556,20 @@ const connect = async () => {
   lbc.onRoomList = () => readList();
   lbc.onRoomListUpdate = () => readList();
   lbc.onJoinRoom = (createdByMe) => {
-    NET.myNr = NET_NR = lbc.myActor().actorNr; NET.me = null; NET.roster = {}; NET.pendingWorld = null;
-    if (createdByMe) { hostAdmit(NET.myNr, myName(), LOOK); return; }
+    NET.myNr = NET_NR = lbc.myActor().actorNr; NET.me = null; NET.roster = {}; NET.pendingWorld = null; NET.kicked = new Set(); NET.votesSeen = null; NET.joinedAt = performance.now(); NET.made = !!createdByMe;
+    if (createdByMe) { hostAdmit(NET.myNr, myName(), { ...LOOK, u: banKey() }); return; }
+    if (kicks().includes(banKey())) { NET.note = KICKED_NOTE; lbc.leaveRoom(); sayNote(); sfx('Lock'); return; }
     say('Asking the host to let you in...');
-    raise(EV.KNOCK, { h: NET.passHash, name: myName(), skin: LOOK.skin, shirt: LOOK.shirt, nose: LOOK.nose, eyes: LOOK.eyes, voice: LOOK.voice }, { receivers: Photon.LoadBalancing.Constants.ReceiverGroup.MasterClient });
+    raise(EV.KNOCK, { h: NET.passHash, name: myName(), skin: LOOK.skin, shirt: LOOK.shirt, nose: LOOK.nose, eyes: LOOK.eyes, voice: LOOK.voice, u: banKey() }, { receivers: Photon.LoadBalancing.Constants.ReceiverGroup.MasterClient });
     clearTimeout(NET.admitTimer);
     NET.admitTimer = setTimeout(() => { if (inRoom() && !NET.me) { lbc.leaveRoom(); say('The host didn\'t answer.', true); } }, 8000);
   };
   lbc.onMyRoomPropertiesChange = () => readRoster();
+  lbc.onActorPropertiesChange = () => votesRead();
   lbc.onActorJoin = () => readRoster();
   lbc.onActorLeave = (a) => { if (a) disown(a.actorNr); hostTidy(); readRoster(); };
   lbc.onEvent = (code, data, nr) => {
+    if (NET.kicked && NET.kicked.has(nr)) return;   // (kicked, and still here somehow: nobody listens)
     if (code === EV.STATE && data && typeof data === 'object') {
       const r = NET.players.get(nr);
       if (r && data.hd) {
@@ -4368,10 +4583,14 @@ const connect = async () => {
     }
     else if (code === EV.KNOCK && amHost() && data && typeof data === 'object') {
       const room = lbc.myRoom();
-      if (room.getCustomProperty('l') && data.h !== NET.passHash) raise(EV.DENY, { why: 'password' }, { targetActors: [nr] });
-      else hostAdmit(nr, data.name, { skin: data.skin, shirt: data.shirt, nose: data.nose, eyes: data.eyes, voice: data.voice });
+      if (typeof data.u !== 'string' || !data.u || kicks().includes(data.u)) raise(EV.DENY, { why: 'kicked' }, { targetActors: [nr] });
+      else if (room.getCustomProperty('l') && data.h !== NET.passHash) raise(EV.DENY, { why: 'password' }, { targetActors: [nr] });
+      else hostAdmit(nr, data.name, { skin: data.skin, shirt: data.shirt, nose: data.nose, eyes: data.eyes, voice: data.voice, u: data.u });
+    } else if (code === EV.SEAT && amHost() && data) {
+      hostSeat(nr, data.s);
     } else if (code === EV.CHAT && data && typeof data.m === 'string') {
-      if (hasSlur(data.m)) return;   // (their own game should have stopped it)
+      if (badLine(data.m)) return;   // (their own game should have stopped it)
+      if (MUTED.has(muteKey(nr))) return;
       const r = NET.players.get(nr), ro = NET.roster && NET.roster[nr];
       chatAdd(nr, r ? r.name : 'Someone', data.m, ro ? ro.shirt : null, VOICE_KINDS[ro && ro.voice] || 'default', ro ? ro.skin : null);
     } else if (code === EV.SPAWN && data && typeof data.k === 'string') {
@@ -4379,30 +4598,34 @@ const connect = async () => {
     } else if (code === EV.LOOK && amHost() && data && typeof data === 'object') {
       hostLook(nr, data);
     } else if (code === EV.DENY && !NET.me) {
-      clearTimeout(NET.admitTimer); lbc.leaveRoom();
+      clearTimeout(NET.admitTimer); if (data && data.why === 'kicked') NET.note = KICKED_NOTE; lbc.leaveRoom();
+      if (NET.note) { sayNote(); sfx('Lock'); return; }
       say(data && data.why === 'full' ? 'That table is full.' : 'Wrong password.', true);
       if (!data || data.why !== 'full') sfx('Lock');
     }
   };
   lbc.connectToRegionMaster(PHOTON.region);
 };
+const KICKED_NOTE = 'You were voted out of that table, so you can\'t rejoin it.';
 const joinTable = async (l, password) => {
-  if (!namesOk()) return;
+  if (!namesOk(false, l.clean)) return;
   if (!inRoom() && !connected()) { say('Connect first.', true); return; }
   store.set('bt.name', myName()); NET.lbc.myActor().setName(myName());
   NET.passHash = l.locked ? await sha(`${l.id}:${password}`) : '';
+  NET.note = ''; NET.lbc.myActor().setCustomProperty('v', '[]');
   say(`Joining ${l.name}...`);
   NET.lbc.joinRoom(l.id);
 };
 const createTable = async () => {
-  if (!namesOk(true)) return;
+  if (!namesOk(true, lb.clean.checked)) return;
   if (!connected()) { say('Connect first.', true); return; }
   store.set('bt.name', myName()); NET.lbc.myActor().setName(myName());
   const id = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, pw = lb.pass.value;
   NET.passHash = pw ? await sha(`${id}:${pw}`) : '';
+  NET.note = ''; NET.lbc.myActor().setCustomProperty('v', '[]');
   say('Making your table...');
-  NET.lbc.createRoom(id, { maxPlayers: 4, isVisible: true, isOpen: true, propsListedInLobby: ['n', 'h', 'l'],
-    customGameProperties: { n: lb.table.value.trim().slice(0, 32) || `${myName()}'s table`, h: myName(), l: pw ? 1 : 0, r: '{}' } });
+  NET.lbc.createRoom(id, { maxPlayers: 4, isVisible: true, isOpen: true, propsListedInLobby: ['n', 'h', 'l', 'k', 'c'],
+    customGameProperties: { n: lb.table.value.trim().slice(0, 32) || `${myName()}'s table`, h: myName(), l: pw ? 1 : 0, r: '{}', g: $('lbGuests').checked ? 1 : 0, c: lb.clean.checked ? 1 : 0, k: '[]' } });
 };
 const leaveTable = () => {
   clearRemotes(); NET.lobby = null; NET.me = null; NET.roster = {};
@@ -4441,13 +4664,14 @@ const SYNC = { stale: 1.0, rate: 12, settle: 0.8, posEps: 0.0003, rotEps: 0.0000
 const netById = new Map();
 const byNid = (id) => { let it = netById.get(id); if (it && items.includes(it)) return it; it = items.find((o) => o.id === id); if (it) netById.set(id, it); return it || null; };
 const kindOf = (it) => (it.deck ? 'deck' : it.card ? 'card' : it.chip ? 'chip' : it.mesh === pyramid ? 'pyr' : it.laptop ? 'lap' : it.board ? 'brd' : it.light ? 'blb' : it.die ? 'die' : 'x');
-const sigOf = (it) => (it.deck ? `${it.alive}|${it.ver}` : it.card ? `${it.alive}|${!!it.inDeck}|${!!it.inFan}` : it.screen ? `${it.alive}|${it.screen.sig()}` : `${it.alive}`);
+const sigOf = (it) => (it.deck ? `${it.alive}|${it.ver}` : it.card ? `${it.alive}|${!!it.inDeck}|${!!it.inFan}` : it.screen ? `${it.alive}|${it.screen.sig()}` : it.board ? `${it.alive}|${!!it.loose}` : `${it.alive}`);
 const descOf = (it) => {
   const d = { id: it.id, k: kindOf(it), a: it.alive ? 1 : 0 };
   if (it.chip) d.c = it.color;
   if (it.card) { d.r = it.rank; d.s = it.suit; d.set = it.set || 'red'; d.dk = it.inDeck ? 1 : 0; d.hand = it.inFan ? 1 : 0; }
   if (it.deck) d.cards = it.cards.map((c) => [c.rank, c.suit, c.set || 'red', c.down ? 1 : 0, c.item ? c.item.id : 0]);
   if (it.screen) d.ap = it.screen.desc();   // a laptop: what's on its screen (Apptop)
+  if (it.board && it.loose) d.l = 1;         // the chessboard: thrown, or falling
   if (it.fell && !it.alive) d.f = 1;         // on the floor, coming back
   return d;
 };
@@ -4471,6 +4695,7 @@ const applyDesc = (it, d) => {
     if (it.cards.length) refreshDeck(it);
   }
   if (it.screen && Array.isArray(d.ap)) it.screen.set(d.ap);
+  if (it.board) it.loose = !!d.l;
   const fell = !!d.f && !d.a;
   if (fell && !it.fell) it.fellAt = performance.now() / 1000;   // (it comes back a moment from now, by whoever has the say then)
   it.fell = fell;
@@ -4486,12 +4711,13 @@ const makeFromDesc = (d, pose) => {
   else if (d.k === 'card') it = makeCard(String(d.r), String(d.s), p.x, p.z, 0, false, 0, d.set || 'red');
   else if (d.k === 'deck') it = makeDeck((d.cards || []).map(([r, su, set, down, cid]) => ({ rank: r, suit: su, set, down: !!down, item: cid ? byNid(cid) : null })), p.x, p.z, 0);
   else if (d.k === 'pyr' && !items.some((o) => o.mesh === pyramid)) it = addPyramid(p.x, p.z);   // the host put it back
-  else if (d.k === 'lap') it = makeLaptop(p.x, p.z);
+  else if (d.k === 'lap' && APPTOP) it = makeLaptop(p.x, p.z);
   else if (d.k === 'brd') { setBoard(true); it = BOARD; }
   else if (d.k === 'blb') it = makeBulb(p);
   if (!it) return null;
   it.id = d.id; netById.set(it.id, it);
   it.mesh.position.copy(p); it.mesh.quaternion.copy(q);
+  if (it.board && pose) boardHome(it, p.x, p.z);
   return it;
 };
 const disown = (nr) => { for (const it of items) if (it.owner === nr) it.owner = 0; };   // someone left: the host takes their things
@@ -4665,21 +4891,27 @@ const EMOJI = {
   dizzy: { code: 'x(', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g fill="#000000" stroke="#000000" stroke-width="0.7" stroke-linejoin="round"><ellipse cx="6" cy="7" rx="5.0769229" ry="5"/><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363"/></g><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363" fill="#d9a08d"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363" fill="#d9a08d"/><ellipse cx="6" cy="7" rx="5.0769229" ry="5" fill="#d9a08d"/><circle cx="6" cy="7" r="0.75" fill="#dc8d82"/><circle cx="6" cy="7.75" r="0.75" fill="#dc8d82"/><path d="M 2.75,5.15 L 3.95,6.35 M 3.95,5.15 L 2.75,6.35 M 8.05,5.15 L 9.25,6.35 M 9.25,5.15 L 8.05,6.35" fill="none" stroke="#000000" stroke-width="0.45" stroke-linecap="round"/><rect x="5.25" y="7" width="1.5" height="0.75" fill="#dc8d82"/><path d="M 4.2,10.1 Q 4.65,9.6 5.1,10.1 T 6,10.1 T 6.9,10.1 T 7.8,10.1" fill="none" stroke="#000000" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
   wow: { code: ':o', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g fill="#000000" stroke="#000000" stroke-width="0.7" stroke-linejoin="round"><ellipse cx="6" cy="7" rx="5.0769229" ry="5"/><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363"/></g><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363" fill="#d9a08d"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363" fill="#d9a08d"/><ellipse cx="6" cy="7" rx="5.0769229" ry="5" fill="#d9a08d"/><circle cx="6" cy="7" r="0.75" fill="#dc8d82"/><circle cx="6" cy="7.75" r="0.75" fill="#dc8d82"/><ellipse cx="3.35" cy="5.5" rx="0.75" ry="0.9" fill="#000000"/><ellipse cx="8.65" cy="5.5" rx="0.75" ry="0.9" fill="#000000"/><rect x="5.25" y="7" width="1.5" height="0.75" fill="#dc8d82"/><ellipse cx="6" cy="10.15" rx="1.6625" ry="1.15" fill="#000000"/></svg>' },
   thumbsup: { code: '/y', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g transform="translate(1.4640 5.4880) scale(0.168)"><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#000000" stroke="#000000" stroke-width="4.167" stroke-linejoin="round"/><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#d9a08d"/></g></svg>' },
-  thumbsdown: { code: '/n', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g transform="translate(1.4640 5.4880) scale(0.168) rotate(180 27 9)"><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#000000" stroke="#000000" stroke-width="4.167" stroke-linejoin="round"/><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#d9a08d"/></g></svg>' },
+  thumbsdown: { code: '/n', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g transform="translate(1.4640 5.4880) scale(0.168) translate(0 18) scale(1 -1)"><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#000000" stroke="#000000" stroke-width="4.167" stroke-linejoin="round"/><path d="M 27,0 L 27,-9 A 9 9 0 0 1 45,-9 L 45,27 A 9 9 0 0 1 36,36 L 18,36 A 9 9 0 0 1 9,27 L 9,9 A 9 9 0 0 1 18,0 Z" fill="#d9a08d"/></g></svg>' },
   finger: { code: '/f', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g transform="translate(2.9760 6.4960) scale(0.168)"><path d="M 13.5,0 L 13.5,-18 A 9 9 0 0 1 31.5,-18 L 31.5,0 L 34.5,0 A 9 9 0 0 1 43.5,9 L 43.5,24 A 9 9 0 0 1 34.5,33 L 1.5,33 L 1.5,9 A 9 9 0 0 1 10.5,0 Z" fill="#000000" stroke="#000000" stroke-width="4.167" stroke-linejoin="round"/><circle cx="1.5" cy="24" r="9" fill="#000000" stroke="#000000" stroke-width="4.167"/><path d="M 13.5,0 L 13.5,-18 A 9 9 0 0 1 31.5,-18 L 31.5,0 L 34.5,0 A 9 9 0 0 1 43.5,9 L 43.5,24 A 9 9 0 0 1 34.5,33 L 1.5,33 L 1.5,9 A 9 9 0 0 1 10.5,0 Z" fill="#d9a08d"/><circle cx="1.5" cy="24" r="9" fill="#d9a08d"/></g></svg>' },
 };
-const emoURL = (k, skin) => {   // drawn in the sender's skin tone (the art's #d9a08d), nose mixed toward pink as on the lads
-  let svg = EMOJI[k].svg;
+const emoURL = (k, skin, mouth = true) => {   // drawn in the sender's skin tone (the art's #d9a08d), nose mixed toward pink as on the lads
+  let svg = EMOJI[k].svg; if (!mouth) svg = svg.replace(/<path [^>]*>/, '');   // (the smile's one path is its mouth)
   const sk = SKINS[skin];
   if (sk) svg = svg.split('#d9a08d').join(sk).split('#dc8d82').join('#' + new THREE.Color(sk).lerp(new THREE.Color('#E0626C'), 0.38).getHexString());
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 };
 const mySkin = () => { const r = NET.me && NET.roster && NET.roster[NET.myNr]; return r ? r.skin : LOOK.skin; };
 const EMOJI_RE = new RegExp(':(' + Object.keys(EMOJI).join('|') + '):', 'g');
+const EMOJI_TYPED = {   // every way of typing each one (any case). No winks or :P, there's no face for them; 0.0 and :00 stay numbers
+  smile: ":[-'’‘`^,o0]?[)\\]}d]+|=-?[)\\]d]+|\\(-?:",
+  frown: "[:=][-'’‘`^,]*[(\\[{]+|:[-'’‘`,]?[c<]+|\\)-?:",
+  dizzy: "x[-']?\\(+|x[_.]x",
+  wow: ":-?(?:o+|0)|o[_.][o0]|0_[o0]",
+  thumbsup: "/y", thumbsdown: "/n", finger: "/f",
+};
 const emojiCodes = (text) => {   // typed shortcuts -> tokens
-  for (const [k, e] of Object.entries(EMOJI)) {   // only standing alone, so "max(" or "and/or" stay as typed
-    const c = e.code.replace(/[()/]/g, '\\$&');
-    text = text.replace(new RegExp(`(^|\\s)${c}(?=\\s|$)`, 'gi'), `$1:${k}:`);
+  for (const [k, re] of Object.entries(EMOJI_TYPED)) {   // only standing alone (. , ! ? may follow), so "max(" or "and/or" stay as typed
+    text = text.replace(new RegExp(`(^|\\s)(?:${re})(?=[.,!?]*(?:\\s|$))`, 'gi'), `$1:${k}:`);
   }
   return text;
 };
@@ -4713,7 +4945,8 @@ const chatRender = () => {
   if (!CHAT.lines.length && !CHAT.used && !open) { const d = document.createElement('div'); d.className = 'hint'; d.textContent = `${keyName(OPTS.keys.enter)} to chat`; CHAT.log.append(d); }
   for (const l of list) {
     const d = document.createElement('div'), n = document.createElement('span');
-    n.className = 'nm'; n.textContent = l.name; n.style.color = l.tint; d.append(n); chatRich(d, l.text, l.skin);
+    if (l.sys) { d.className = 'sys'; d.textContent = l.text; }
+    else { n.className = 'nm'; n.textContent = l.name; n.style.color = l.tint; d.append(n); chatRich(d, l.text, l.skin); }
     l.el = d; CHAT.log.append(d);
   }
   chatFade(now);
@@ -4752,6 +4985,12 @@ const chatAdd = (who, name, text, shirt, voice, skin) => {
   emojiSound(who, (EMOJI_RE.lastIndex = 0, EMOJI_RE.test(text))); EMOJI_RE.lastIndex = 0;
   chatRender();
 };
+const chatSay = (text, about) => {   // a line from the game itself: in the log only, no bubble and no voice, on gold (.sys). about: it takes the place of the last one about the same thing
+  if (about) CHAT.lines = CHAT.lines.filter((l) => l.about !== about);
+  CHAT.lines.push({ who: 'game', name: '', sys: true, about, text, t: performance.now() / 1000 });
+  if (CHAT.lines.length > CHAT.keep) CHAT.lines.shift();
+  readOut(text, true); $('gameSays').textContent = text; chatRender();   // (gameSays: the same line, for screen readers)
+};
 const chatNote = (text) => { const n = CHAT.form.querySelector(':scope > span'); CHAT.keys = CHAT.keys || n.textContent; n.textContent = text || CHAT.keys; n.classList.toggle('err', !!text); };
 CHAT.input.addEventListener('input', () => chatNote(''));
 const chatOpen = () => { for (const im of CHAT.form.querySelectorAll('.emos img')) im.src = emoURL(im.dataset.k, mySkin()); CHAT.used = true; CHAT.el.classList.add('open'); chatRender(); CHAT.input.focus();
@@ -4770,7 +5009,7 @@ document.addEventListener('mousedown', (e) => { if (CHAT.free && !CHAT.form.cont
 CHAT.form.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = chatCut(emojiCodes(CHAT.input.value).replace(/\s+/g, ' ').trim());
-  if (hasSlur(text)) { if (SLURS.warn) chatNote(SLURS.note); refuse(); return; }   // not sent: it stays in the box to edit
+  if (badLine(text)) { if (SLURS.warn) chatNote(SLURS.note); refuse(); return; }   // not sent: it stays in the box to edit
   if (text) { chatAdd('me', myName(), text, myShirt(), myVoice(), mySkin()); raise(EV.CHAT, { m: text }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); }
   chatClose();
 });
@@ -5012,7 +5251,7 @@ const olFix = new THREE.Vector3();   // a flipping pile's highlight, held still
 // can go on the table; drag one down into the bottom half (or press Enter on it) and it appears at a clear spot near
 // you. The bottom half lists everything on the table; × takes a thing away (not while someone's holding it).
 // Everyone at the table sees the same: new and removed things travel like any other change.
-const canEdit = () => !NET.me || amHost();
+const canEdit = () => !NET.me || amHost() || !!NET.lbc.myRoom().getCustomProperty('g');   // ('g': the table was made with Guests add items on)
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const playingCards = () => shuffle(['spade', 'heart', 'diamond', 'club'].flatMap((s) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map((r) => ({ item: null, rank: r, suit: s, down: true }))));
 const blueCards = () => playingCards().map((c) => ({ ...c, set: 'blue' }));   // the same 52 with blue backs: their own set, so A on a blue pile gathers only blue cards
@@ -5504,7 +5743,7 @@ const spLogin = () => {
 };
 // the sign-in page answers here: straight back (postMessage) or through Photon
 addEventListener('message', (e) => {
-  const d = e.data; if (!d || d.type !== 'bt-spotify' || !d.code) return;
+  const d = e.data; if (!APPTOP || !d || d.type !== 'bt-spotify' || !d.code) return;
   if (MUSIC.pending && d.state === MUSIC.pending.state && e.source) { try { e.source.postMessage({ type: 'bt-spotify-ok', state: d.state }, '*'); } catch {} }   // (so its window can say it worked)
   spGotCode(d.code, d.state);
 });
@@ -5596,6 +5835,7 @@ const setMusic = (m) => {
   applyMusic(); try { bgmUpdate(); } catch {}
 };
 const readMusic = (raw) => {
+  if (!APPTOP) return;
   let m = null; try { m = raw ? JSON.parse(raw) : null; } catch {}
   if (JSON.stringify(m) === JSON.stringify(MUSIC.now)) return;
   MUSIC.now = m; applyMusic(); try { bgmUpdate(); } catch {}
@@ -5682,7 +5922,7 @@ const spListSongs = async (id) => {   // a playlist's first 50 songs (Spotify ca
   return ((j && j.items) || []).map((e) => trackOf(e && (e.item || e.track))).filter(Boolean);
 };
 const fmtMs = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-if (spSaved()) spStart();   // connected before: straight back in
+if (APPTOP && spSaved()) spStart();   // connected before: straight back in
 // ---------- background music (gamenight) ----------
 // One piece, 63 bars at 75 bpm (201.6 s), looping without a gap: the last bar runs straight into the first (Ethan's
 // "gamenight 2" file, which has no silence after it). The file holds a
@@ -5790,9 +6030,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Ar
 addEventListener('focusin', (e) => { if (performance.now() - sfxKeyT < 150 && e.target.closest && e.target.closest('button, input, select, [tabindex]')) sfx('Highlight', 0.7); });
 // choosing a button makes the same sound (not the ones with a sound of their own: Table objects, the voices, and the first way in)
 document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('button, #tmenu .obj');
-  if (!b || b.closest('#lkVoices, #tmenu .tab, #mainmenu .mutes') || (!sfxIn && b.closest('#lbAlone, #lbCreate, #lbList'))) return;
-  if (b.closest('#lbAlone, #lbCreate, #lbList') && badName(b === lb.create)) return;   // (turned down: only the failure sound)
+  const b = e.target.closest && e.target.closest('button, #lbGuests, #lbClean, #tmenu .obj');
+  if (!b || b.closest('#lkVoices, #tmenu .tab, #pmenu .tab, #mainmenu .mutes') || (!sfxIn && b.closest('#lbAlone, #lbCreate, #lbList'))) return;
+  if (b.closest('#lbAlone, #lbCreate, #lbList') && badName(b === lb.create, b === lb.create ? lb.clean.checked : !!b.dataset.clean)) return;   // (turned down: only the failure sound)
   sfx('Highlight', 0.7);
 }, true);
 // Esc at the table: pause; back in: unpause (not when the game itself lets the mouse go, e.g. for the Table objects menu)
@@ -5807,12 +6047,12 @@ document.addEventListener('pointerlockchange', () => {
 // which screen you're looking at (and how long); keys go to it after a moment, and a hint says so
 const lapHint = document.createElement('div');
 lapHint.id = 'lapHint'; lapHint.innerHTML = '<span>On the laptop. Look away (or press ~) to stop</span>';
-document.body.append(lapHint); const lapPaint = paint(lapHint, true);
+if (APPTOP) document.body.append(lapHint); const lapPaint = paint(lapHint, true);
 let typingOn = null;
 const stepLaptops = (dt, now) => {
   let look = null;
   if (KB.lap && (!KB.on || !KB.lap.alive || !KB.lap.screen || KB.lap.screen.hold)) KB.lap = null;
-  const can = (locked || fallback) && !held && !MENU.open && !OVERHEAD.on && !CINEMA.on && !document.body.classList.contains('lobby') && !document.body.classList.contains('paused');
+  const can = (locked || fallback) && !held && !MENU.open && !PMENU.open && !OVERHEAD.on && !CINEMA.on && !document.body.classList.contains('lobby') && !document.body.classList.contains('paused');
   if (can) {
     const meshes = items.filter((o) => o.laptop && o.alive && o.screen).map((o) => o.mesh);
     if (KB.on) look = KB.lap;   // by keys: only the one you chose to use (G), so arrows aren't taken as you pass it
@@ -5848,7 +6088,7 @@ const makeLaptop = (x, z, yaw = 0) => {
 const SPAWNABLE = [
   { key: 'board', label: 'Chessboard', sub: 'or checkerboard', board: true, only: () => !!BOARD, make: () => setBoard(true) },
   { key: 'pyramid', label: 'Pyramid', sub: 'unleash the power', r: 0.056, only: () => items.some((o) => o.mesh === pyramid && o.alive), make: (x, z) => addPyramid(x, z) },
-  { key: 'laptop', label: 'Apptop', sub: 'spin some tunes', r: 0.15, make: (x, z) => makeLaptop(x, z) },
+  ...(APPTOP ? [{ key: 'laptop', label: 'Apptop', sub: 'spin some tunes', r: 0.15, make: (x, z) => makeLaptop(x, z) }] : []),
   { key: 'cards', label: 'Playing cards', sub: '52, shuffled', r: 0.056, make: (x, z) => makeDeck(playingCards(), x, z, 0) },
   { key: 'blue', label: 'Blue cards', sub: '52, blue - hike!', r: 0.056, make: (x, z) => makeDeck(blueCards(), x, z, 0) },
   { key: 'euchre', label: 'Euchre cards', sub: '24, nine to ace', r: 0.056, make: (x, z) => makeDeck(euchreCards(), x, z, 0) },
@@ -5865,10 +6105,15 @@ const SPAWNABLE = [
     } })),
 ];
 const spawnSound = (key) => sfx(/^chips/.test(key) ? 'Clicked_In' : ['cards', 'blue', 'euchre', 'color'].includes(key) ? 'Clicked_Out' : 'Dialogue_Blip');   // put out from the menu: the sound it makes when it's dropped
-const spawn = (key, near) => {   // near: where on the table (else the front of your side)
+const spawn = (key, near) => {   // (a guest's new things are theirs until they've settled; then the host has them, like everything at rest)
+  const had = NET.me && !amHost() ? new Set(items) : null, ok = spawnHere(key, near);
+  if (ok && had) for (const it of items) if (!had.has(it)) { it.owner = NET.myNr; it.mineAt = performance.now() / 1000; it.restSince = 0; }
+  return ok;
+};
+const spawnHere = (key, near) => {   // near: where on the table (else the front of your side)
   const sp = SPAWNABLE.find((o) => o.key === key);
   if (!sp || !canEdit() || (sp.only && sp.only())) return false;
-  if (sp.board) { sp.make(); if (near) { BOARD.mesh.position.x = near[0]; BOARD.mesh.position.z = near[1]; } spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); return true; }
+  if (sp.board) { sp.make(); if (near) { boardHome(BOARD, near[0], near[1]); BOARD.mesh.position.x = BOARD.spawn.x; BOARD.mesh.position.z = BOARD.spawn.z; } spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); return true; }
   const at = freeSpot(sp.r, near);
   if (!at) { MENU.say('No clear space on the table for that.'); return false; }
   sp.make(at[0], at[1]); spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others });
@@ -5888,9 +6133,11 @@ const destroyItem = (it, withCards = true) => {
 };
 const busyAnyone = (it) => it === held || busyMine(it) || (it.owner && it.owner !== NET.myNr && !!NET.me);   // yours in use, or someone else's right now
 // ---- the chessboard ----
-// It's an item like the others (picked up, turned, carried, shared), but it has no loose body of its own: it lies dead
-// flat, and while it does a fixed block under it holds everything up. Lift it and what was on it stays behind, on the
-// felt; put it down and it slides in under whatever's there.
+// It's an item like the others (picked up, turned, carried, thrown, shared), but on the table it has no body of its own:
+// it lies dead flat, and while it does a fixed block under it holds everything up. Lift it and what was on it stays
+// behind, on the felt; put it down and it slides in under whatever's there. Thrown, or let go past the table's edge, it's
+// loose: a real body like the others until it hits the floor (and comes back) or comes to rest on the table (and lies flat again).
+const BOARD_LOOSE = { still: 0.35, dist: 0.002, turn: 0.00005, flat: 12 };   // stayed within dist (m) and turn (1-|dot|) for still seconds: at rest. flat: how fast it then levels and slides fully onto the table (1/s)
 const setBoard = (on) => {
   if (!!BOARD === on) return;
   if (!on) { destroyItem(BOARD); return; }
@@ -5927,6 +6174,28 @@ const boardDown = (x, z, yaw) => {
   CHESS.on = true; boardBody.setEnabled(true);
 };
 const boardLim = (yaw) => HT - BOARD_W / 2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw))) - 0.004;   // how far out its middle can go with all of it on the table
+const boardHome = (it, x, z) => { const l = boardLim(0); it.spawn.set(Math.max(-l, Math.min(l, x)), it.restY, Math.max(-l, Math.min(l, z))); };   // where it comes back to from the floor
+const boardLoose = (it, v) => {                    // the physics has it now, moving at v (m/s)
+  boardUp(); it.loose = true; it.stillP = null;
+  const b = ensureBody(it); physItems.add(it);
+  if (!v) return;
+  kv.copy(v); if (kv.length() > RB.maxThrow) kv.setLength(RB.maxThrow);
+  kv.multiplyScalar(PS / TS); b.setLinvel({ x: kv.x, y: kv.y, z: kv.z }, true);
+};
+const boardLetGo = (it) => {                       // moving fast, or its middle past the edge: off it goes. Otherwise stepBoard puts it down
+  const p = it.mesh.position;
+  if (heldVel.length() > RB.placeSpeed || Math.abs(p.x) > HT || Math.abs(p.z) > HT) boardLoose(it, heldVel);
+};
+const boardTame = (it) => {                        // no body of its own any more
+  if (it.body) { try { world.removeRigidBody(it.body); } catch {} it.body = null; it.collider = null; }
+  physItems.delete(it); it.steer = false; it.anchor = null; it.stillP = null; it.vy = 0;
+};
+const boardStill = (it) => {                       // has it stayed put for a moment?
+  const m = it.mesh, now = performance.now() / 1000;
+  if (!it.stillP || it.stillP.distanceTo(m.position) > BOARD_LOOSE.dist || 1 - Math.abs(it.stillQ.dot(m.quaternion)) > BOARD_LOOSE.turn) { it.stillP = m.position.clone(); it.stillQ = m.quaternion.clone(); it.stillAt = now; }
+  return now - it.stillAt > BOARD_LOOSE.still;
+};
+const boardQ = new THREE.Quaternion();
 const boardGrab = (it) => {                        // where you took hold of it, in its own frame, so it doesn't jump to your hand
   const y = cardYaw(it.mesh), c = Math.cos(y), n = Math.sin(y), p = it.mesh.position;
   it.grab = { x: 0, z: 0 };
@@ -5937,7 +6206,7 @@ const boardGrab = (it) => {                        // where you took hold of it,
 };
 const boardHand = (it) => { const y = cardYaw(it.mesh), c = Math.cos(y), n = Math.sin(y), g = it.grab, p = it.mesh.position; return { x: p.x + g.x * c + g.z * n, z: p.z - g.x * n + g.z * c }; };
 const boardAt = (it, aim) => {
-  const y = cardYaw(it.mesh), c = Math.cos(y), n = Math.sin(y), g = it.grab, l = boardLim(y), lim = (v) => Math.max(-l, Math.min(l, v));
+  const y = cardYaw(it.mesh), c = Math.cos(y), n = Math.sin(y), g = it.grab, l = KB.on ? boardLim(y) : Infinity, lim = (v) => Math.max(-l, Math.min(l, v));
   return { x: lim(aim.x - (g.x * c + g.z * n)), z: lim(aim.z - (g.z * c - g.x * n)) };
 };
 const boardClear = () => {                         // the top of the tallest thing the held board is over
@@ -5953,16 +6222,29 @@ const boardClear = () => {                         // the top of the tallest thi
 };
 const stepBoard = (dt) => {
   const b = BOARD;
+  if (b && b.loose && !b.mirror && (!b.alive || b === held)) b.loose = false;   // on the floor, or caught
+  if (b && b.body && !b.loose) boardTame(b);
   if (!b || !b.alive || b === held) { boardUp(); return; }
-  const p = b.mesh.position; let to = p, turn = b.mesh.quaternion;
+  const p = b.mesh.position; let to = p, turn = b.mesh.quaternion, lies = true;
+  if (b.loose) {                                   // thrown or falling: the physics moves it (someone else's: it follows theirs, and knocks into things here)
+    boardUp();
+    if (b.mirror) return;
+    const still = boardStill(b), below = p.y < TABLE_TOP - 0.02;
+    if (below && (p.y < 0.1 || still)) { b.alive = b.loose = b.justDropped = false; boardTame(b); scene.remove(b.mesh); fellOff(b); return; }   // on the floor, flat or leaning on something, also under the table
+    if (below || !still) return;
+    b.loose = false; boardTame(b);                 // came to rest on the table
+  } else if (!b.mirror && p.y < b.restY - 0.02) { boardLoose(b); return; }   // whoever threw it left while it was falling: it's yours to finish
   if (b.mirror) { if (b.netTarget) { to = b.netTarget.p; turn = b.netTarget.q; } }   // someone else's: where they've put it
-  else {                                           // let go: straight down, flat
-    b.vy = p.y > b.restY ? (b.vy || 0) - 9.8 * dt : 0;
-    p.y = Math.max(b.restY, p.y + b.vy * dt); b.justDropped = false;
-    const y = cardYaw(b.mesh), l = boardLim(y);
-    b.mesh.rotation.set(0, y, 0); p.x = Math.max(-l, Math.min(l, p.x)); p.z = Math.max(-l, Math.min(l, p.z));
+  else {                                           // let go: straight down, flat, all of it on the table
+    const y = cardYaw(b.mesh), l = boardLim(y), k = 1 - Math.exp(-BOARD_LOOSE.flat * dt), x = Math.max(-l, Math.min(l, p.x)), z = Math.max(-l, Math.min(l, p.z));
+    boardQ.setFromAxisAngle(UP, y);
+    if (1 - Math.abs(boardQ.dot(turn)) > 1e-6) { turn.slerp(boardQ, k); lies = false; } else turn.copy(boardQ);
+    if (Math.hypot(x - p.x, z - p.z) > 0.0005) { p.x += (x - p.x) * k; p.z += (z - p.z) * k; lies = false; } else { p.x = x; p.z = z; }
+    const up = fpW.set(0, 1, 0).applyQuaternion(turn).y, floor = b.restY + (lies ? 0 : Math.sqrt(Math.max(0, 1 - up * up)) * BOARD_W / 2);   // (tilted: its low edge on the felt)
+    b.vy = p.y > floor ? (b.vy || 0) - 9.8 * dt : 0;
+    p.y = Math.max(floor, p.y + b.vy * dt); b.justDropped = false;
   }
-  if (p.y > b.restY + 0.003 || to.y > b.restY + 0.003) { boardUp(); return; }
+  if (!lies || Math.abs(p.y - b.restY) > 0.003 || Math.abs(to.y - b.restY) > 0.003 || fpW.set(0, 1, 0).applyQuaternion(turn).y < 0.9999) { boardUp(); return; }
   right.set(1, 0, 0).applyQuaternion(turn);
   const yaw = Math.atan2(-right.z, right.x);
   if (!CHESS.on) boardDown(to.x, to.z, yaw);
@@ -6077,12 +6359,15 @@ const renderMenuTable = () => {
 const removeRow = (r) => {
   if (!r || !canEdit()) return;
   if (r.lead && busyAnyone(r.lead)) return;
+  const ids = r.items.flatMap((it) => [it.id, ...(it.deck ? it.cards.filter((c) => c.item).map((c) => c.item.id) : [])]);
   for (const it of r.items) destroyItem(it);
+  if (NET.me && !amHost()) { for (const id of ids) sent.delete(id); raise(EV.STATE, { gone: ids }, { receivers: NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); }   // (the host has the say over it, so tell them)
 };
-const toggleMenu = (force) => {
+const toggleMenu = (force, quiet) => {   // quiet: closing because something else is opening
   if (document.body.classList.contains('lobby') || !canEdit()) return;
   const open = force != null ? force : !MENU.open;
   if (open === MENU.open) return;
+  if (open && PMENU.open) togglePlayers(false, true);
   MENU.open = open; MENU.hover = null; sfx(open ? 'Menu_Open' : 'Menu_Close');
   MENU.el.classList.toggle('open', open); MENU.tab.setAttribute('aria-expanded', String(open));
   document.body.classList.toggle('menuopen', open);
@@ -6093,7 +6378,7 @@ const toggleMenu = (force) => {
     const first = MENU.avail.querySelector('.obj:not([aria-disabled="true"])'); if (first) first.focus({ preventScroll: true });   // ready for the arrows
   } else {                                                           // back to the table
     if (MENU.el.contains(document.activeElement)) document.activeElement.blur();
-    if (!fallback) lock();
+    if (!fallback && !quiet) lock();
   }
 };
 MENU.tab.addEventListener('click', () => toggleMenu());
@@ -6128,6 +6413,107 @@ document.addEventListener('keydown', (e) => {   // arrows go from thing to thing
   const d = UI_DIRS[e.key]; if (d && MENU.open && !(e.target.closest && e.target.closest('input, textarea, #mainmenu'))) { e.preventDefault(); e.stopPropagation(); uiMove(d); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MENU.open && !(e.target.closest && e.target.closest('input, textarea'))) { e.preventDefault(); e.stopPropagation(); toggleMenu(false); } });
+// ---- the Players menu (P): a pill switch over Seats, Mute and Vote kick. Everyone at an online table has it ----
+const PMENU = { open: false, el: $('pmenu'), tab: $('pmenu').querySelector('.tab'), side: $('pmSide'), hint: $('pmHint'), at: 0, sig: '', who: 0, sure: 0, sureUntil: 0, sureFor: 4000 };   // at: which tab; who: whose square is open; sure: whose deciding vote you're being asked about
+PMENU.tabs = [...$('pmTabs').children];
+const PM_SEATS = ['your seat', 'to your left', 'across from you', 'to your right'];
+const PM_SIDES = [
+  { hint: 'Pick an open seat to move, or a player.', html: () => {
+    const who = new Map(Object.entries(NET.roster).map(([nr, p]) => [p.seat, [+nr, p]])), face = (nr, p) => `<img src="${emoURL('smile', p.skin, false)}" alt=""${nr !== NET.myNr && MUTED.has(muteKey(nr)) ? ' class="quiet"' : ''}>`;
+    let card = '';
+    const seats = [2, 1, 3, 0].map((rel) => {
+      const seat = (NET.me.seat + rel) % 4, [nr, p] = who.get(seat) || [];
+      if (!nr) return `<div class="seat" data-rel="${rel}"><span></span><button type="button" class="open" data-seat="${seat}" data-key="s${seat}" aria-label="Sit here, ${PM_SEATS[rel]}">Sit</button></div>`;
+      const name = rel === 0 ? 'You' : esc(cleanName(String(p.name || 'Player'), 'Player')), here = NET.players.has(nr);   // (someone still picking their look: just their square)
+      if (here && PMENU.who === nr) {
+        const k = kickState(nr), wait = voteWait();
+        card = `<div class="card" data-rel="${rel}" role="group" aria-label="${name}"><div class="who"><div class="face">${face(nr, p)}</div><div><b title="${name}">${name}</b><small>${k.can && k.early ? `<mark>Vote in ${clockOf(wait)}</mark>` : k.sub}</small></div></div><div class="does">${muteBtn(nr)}${voteBtn(nr, k, 'Kick')}</div></div>`;
+      }
+      return `<div class="seat" data-rel="${rel}"><span title="${name}">${name}</span><button type="button" data-who="${nr}" data-key="s${seat}"${rel === 0 ? ' class="you"' : ''}${here ? ` aria-expanded="${PMENU.who === nr}"` : ' disabled'} aria-label="${name}, ${PM_SEATS[rel]}${rel && MUTED.has(muteKey(nr)) ? ', muted' : ''}">${face(nr, p)}</button></div>`;
+    });
+    return `<div class="seats"><i></i>${seats.join('')}${card}</div>`; } },
+  { hint: 'Hides their chat and voice, just for you.', html: () => pmRows((nr) => ['', muteBtn(nr)]) },
+  { hint: () => { const w = voteWait(); return `${w ? `<mark>You can start a vote in ${clockOf(w)}</mark> ` : ''}Kicked players can't rejoin this table.`; }, html: () => pmRows((nr) => { const k = kickState(nr); return [k.sub, voteBtn(nr, k, 'Vote')]; }) },
+];
+const clockOf = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const muteBtn = (nr) => { const on = MUTED.has(muteKey(nr)); return `<button type="button" data-mute="${nr}" data-key="m${nr}" aria-pressed="${on}" aria-label="Mute ${esc(nameOf(nr))}">${on ? 'Muted' : 'Mute'}</button>`; };
+const kickState = (nr) => { const { votes, need, can } = tally(nr); return { mine: votes.includes(NET.myNr), can, early: !votes.length && voteWait() > 0, sub: can ? `<mark>${votes.length} of ${need} vote${need === 1 ? '' : 's'}</mark>` : `Needs ${need + 1} players` }; };
+const voteBtn = (nr, { mine, can, early, sub }, word) => { const sure = PMENU.sure === nr; return `<button type="button" data-vote="${nr}" data-key="v${nr}" aria-pressed="${mine}"${can && !early ? '' : ' disabled'}${sure ? ' class="sure"' : ''} aria-label="${sure ? 'Press again to kick' : 'Vote to kick'} ${esc(nameOf(nr))}, ${sub.replace(/<[^>]*>/g, '')}">${mine ? 'Voted' : sure ? 'Kick out?' : word}</button>`; };
+const pmRows = (f) => [...NET.players.keys()].map((nr) => { const [sub, b] = f(nr); return `<div class="row"><span>${esc(nameOf(nr))}${sub ? `<small>${sub}</small>` : ''}</span>${b}</div>`; }).join('') || '<div class="empty">Nobody else is here yet.</div>';
+const renderPlayers = () => {
+  if (!NET.me) return;
+  if (PMENU.who && !NET.players.has(PMENU.who)) PMENU.who = 0;
+  if (PMENU.sure && performance.now() > PMENU.sureUntil) PMENU.sure = 0;
+  const s = PM_SIDES[PMENU.at], html = s.html(), hint = typeof s.hint === 'function' ? s.hint() : s.hint;
+  if (PMENU.hintNow !== hint) PMENU.hint.innerHTML = PMENU.hintNow = hint;
+  if (PMENU.at + html === PMENU.sig) return;
+  PMENU.sig = PMENU.at + html;
+  const on = PMENU.side.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  PMENU.side.innerHTML = html;
+  if (on) { const b = [...PMENU.side.querySelectorAll('button:not(:disabled)')]; (b.find((x) => x.dataset.key === on) || b[0] || PMENU.tabs[PMENU.at]).focus({ preventScroll: true }); }   // redrawn under you: the same button
+};
+const pmShow = (k) => { PMENU.at = k; PMENU.sure = PMENU.who = 0; PMENU.tabs.forEach((t, i) => { t.setAttribute('aria-selected', i === k); t.tabIndex = i === k ? 0 : -1; }); PMENU.side.setAttribute('aria-labelledby', 'pmTab' + k); renderPlayers(); };
+PMENU.tabs.forEach((t, i) => {
+  t.addEventListener('click', () => pmShow(i));
+  t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = (i + d + PMENU.tabs.length) % PMENU.tabs.length; pmShow(k); PMENU.tabs[k].focus(); });
+});
+const pmWho = (nr) => {   // open a player's square (0: close it), growing out of their seat
+  const was = PMENU.who; PMENU.who = nr; PMENU.sure = 0; renderPlayers();
+  const card = PMENU.side.querySelector('.card');
+  if (card) {
+    card.scrollIntoView({ block: 'nearest' });   // (before it starts growing)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {   // from the seat's square to its spot
+      const c = card.getBoundingClientRect(), b = PMENU.side.querySelector(`[data-who="${nr}"]`).getBoundingClientRect(), z = b.width / 68;
+      card.animate([{ transform: `translate(${(b.left + b.width / 2 - c.left - c.width / 2) / z}px, ${(b.top + b.height / 2 - c.top - c.height / 2) / z}px) scale(${b.width / c.width}, ${b.height / c.height})`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    }
+    card.querySelector('button').focus({ preventScroll: true });
+  } else if (was) { const b = PMENU.side.querySelector(`[data-who="${was}"]`); if (b) b.focus({ preventScroll: true }); }
+};
+PMENU.side.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!NET.me) return;
+  if (!b) { if (PMENU.who && !e.target.closest('.card')) pmWho(0); return; }   // beside the open square: it closes
+  if (b.disabled || b.classList.contains('you')) return;
+  if (b.dataset.seat) { PMENU.who = 0; askSeat(+b.dataset.seat); }
+  else if (b.dataset.who) { pmWho(PMENU.who === +b.dataset.who ? 0 : +b.dataset.who); return; }
+  else if (b.dataset.mute) mute(+b.dataset.mute, !MUTED.has(muteKey(+b.dataset.mute)));
+  else {
+    const nr = +b.dataset.vote, { votes, need } = tally(nr), mine = votes.includes(NET.myNr);
+    if (!mine && !votes.length && voteWait()) { renderPlayers(); return; }   // (they've just taken theirs back: too soon for you to start one)
+    if (!mine && votes.length + 1 >= need && PMENU.sure !== nr) { PMENU.sure = nr; PMENU.sureUntil = performance.now() + PMENU.sureFor; }   // yours decides it: ask once more
+    else { PMENU.sure = 0; vote(nr, !mine); }
+  }
+  renderPlayers();
+});
+const togglePlayers = (force, quiet) => {   // quiet: closing because something else is opening
+  const open = force != null ? force : !PMENU.open;
+  if (open === PMENU.open || (open && (!NET.me || document.body.classList.contains('lobby')))) return;
+  if (open && MENU.open) toggleMenu(false, true);
+  PMENU.open = open; if (!quiet) sfx(open ? 'Menu_Open' : 'Menu_Close');
+  PMENU.el.classList.toggle('open', open); PMENU.tab.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('menuopen', open);
+  if (open) {
+    if (held) dropHeld();
+    if (document.pointerLockElement) document.exitPointerLock();
+    PMENU.sig = ''; pmShow(PMENU.at); PMENU.tabs[PMENU.at].focus({ preventScroll: true });
+  } else {
+    if (PMENU.el.contains(document.activeElement)) document.activeElement.blur();
+    if (!fallback && !quiet) lock();
+  }
+};
+PMENU.tab.addEventListener('click', () => togglePlayers());
+document.addEventListener('keydown', (e) => {
+  if (!PMENU.open || (e.target.closest && e.target.closest('input, textarea, #mainmenu'))) return;
+  if (UI_DIRS[e.key]) { e.preventDefault(); e.stopPropagation(); uiMove(UI_DIRS[e.key]); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (PMENU.who) pmWho(0); else togglePlayers(false); }   // (an open square first)
+});
+setInterval(() => {
+  const at = !!NET.me && !document.body.classList.contains('lobby');
+  document.body.classList.toggle('seated', at);
+  if (NET.me) seatGo();
+  if (PMENU.open && !at) togglePlayers(false, true); else if (PMENU.open && !PMENU.press) renderPlayers();   // (not mid click: the countdown would swap the button under the mouse)
+}, 250);
+PMENU.side.addEventListener('pointerdown', () => { PMENU.press = true; });
+for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { PMENU.press = false; });
 // a few times a second: who may edit, and the list while it's open
 setInterval(() => {
   const can = canEdit();
@@ -6367,16 +6753,17 @@ const readName = (e) => {
 const readWhat = (e) => {   // what to say for something on the page
   if (e.id === 'mainmenu') return document.body.classList.contains('paused') ? 'Paused' : 'Game night';
   if (e.matches('.line')) { const c = e.querySelector('input, button'); return c ? readWhat(c) : [...e.children].map((o) => o.textContent).join(': '); }
-  if (e.matches('#lbList li')) { const n = e.querySelector('.name'), m = e.querySelector('.meta'); return n ? `${n.textContent}, ${m.textContent.replace(/(\d+)\/(\d+)$/, '$1 of $2 players')}` : e.textContent; }
+  if (e.matches('#lbList li')) { const n = e.querySelector('.name'), m = e.querySelector('.meta'); return n ? `${n.textContent}, ${e.querySelector('.clean') ? 'clean, ' : ''}${m.textContent.replace(/(\d+)\/(\d+)$/, '$1 of $2 players')}` : e.textContent; }
   if (e.matches('.obj')) { const s = e.querySelector('small'), n = e.querySelector('span').firstChild; return `${n.textContent}, ${s.textContent}`; }
   if (e.matches('#tmTable .row')) return e.querySelector('span').innerHTML && (MENU.list[+e.dataset.i] || {}).label || '';
   if (e.matches('input[type=range]')) return `${readName(e)}, ${e.getAttribute('aria-valuetext') || $(e.id + 'V').textContent.replace('x', '')}`;
+  if (e.matches('input[type=checkbox]')) return `${readName(e)}, ${e.checked ? 'on' : 'off'}`;
   if (e.matches('input')) { const n = readName(e), p = e.placeholder; return `${n}, text box${e.value ? (e.type !== 'password' ? ', ' + e.value : ', filled in') : ', empty' + (p && p !== n ? '. ' + p : '')}`; }   // (empty: the sample text in it; a password is never said)
   if (e.matches('h1, h2, .group')) return [...e.childNodes].map((o) => o.textContent.trim()).filter(Boolean).join(', ');   // (not innerText: capitals from the styling may be spelled out)
   if (!e.matches('button, a')) return e.innerText;
   let t = readName(e);
   const row = e.closest('#lbList li'), on = (a) => e.getAttribute(a) === 'true';
-  if (row) t += ', ' + readWhat(row);
+  if (row) t = e.textContent + ', ' + readWhat(row);
   if (e.hasAttribute('aria-pressed')) t += on('aria-pressed') ? ', on' : ', off';
   else if (e.getAttribute('role') === 'switch') t += on('aria-checked') ? ', on' : ', off';
   else if (e.getAttribute('role') === 'tab') t += on('aria-selected') ? ', tab, selected' : ', tab';
@@ -6407,7 +6794,7 @@ const readEl = (e, again = false) => {
   READER.el = e; READER.said = t; const [over, under] = readUnder(e);
   readOut([pre.replace(/\.$/, ''), over, t, under].filter(Boolean).join('. '));
 };
-const READ_OF = '#mainmenu .sheet .line, #lbList li, #tmenu .obj, #tmTable .row, #mainmenu .sheet :is(h1, h2, p), #lobby h1, #lobby .status, #tmenu :is(h2, .hint, .group, .empty)', READ_ON = '#mainmenu, #lobby, #tmenu, #start, #chat';
+const READ_OF = '#mainmenu .sheet .line, #lbList li, #tmenu .obj, #tmTable .row, #mainmenu .sheet :is(h1, h2, p), #lobby h1, #lobby .status, #tmenu :is(h2, .hint, .group, .empty), #pmenu :is(.hint, .empty)', READ_ON = '#mainmenu, #lobby, #tmenu, #pmenu, #start, #chat';
 const readAt = (n) => (n && n.closest && n.closest(READ_ON) ? n.closest('button, input, a') || n.closest(READ_OF) : null);
 addEventListener('focusin', (e) => { const n = e.target; if (!OPTS.read) return; clearTimeout(READER.dwell); if (n.id === 'mainmenu') readEl(n, true); else if (readAt(n)) readEl(readAt(n)); });
 addEventListener('pointermove', (e) => {   // (only when the mouse really moves: not when the page scrolls under it)
@@ -6487,6 +6874,7 @@ const optUi = () => { optScale('opUi'); optScale('opChat'); };
 // Connect Spotify: the same login as the laptop's. It follows the connection while Options is open (and keeps a login ready,
 // because the browser only lets the window open straight from the click)
 const optSpot = () => {
+  $('opSpot').parentElement.hidden = !APPTOP; if (!APPTOP) return;
   const ms = MUSIC.status, on = ms === 'ready', b = $('opSpot'), v = $('opSpotV'), t = on ? 'Disconnect' : ms === 'connecting' ? 'Connecting' : 'Connect';
   const note = plainText(MUSIC.error && ms !== 'waiting' && ms !== 'connecting' ? MUSIC.error : on ? 'Connected' : ms === 'waiting' ? 'Finish logging in, in the other window' : ms === 'connecting' ? '' : 'Needs a Premium account');
   if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
@@ -6513,6 +6901,7 @@ const optDraw = (note = 'Click a key to change it.') => {
   setSuits4(OPTS.suits4);
   $('opNote').textContent = mmWait ? 'Press the new key, or Esc to keep the old one.' : note;
   MENU.tab.querySelector('kbd').textContent = keyName(OPTS.keys.e); MENU.tab.setAttribute('aria-label', `Table objects, press ${keyName(OPTS.keys.e)}`); chatRender();   // the hints at the table name your keys
+  PMENU.el.querySelectorAll('.tab kbd').forEach((n, i) => { n.textContent = keyName(OPTS.keys[i ? 'e' : 'p']); }); PMENU.tab.setAttribute('aria-label', `Players, press ${keyName(OPTS.keys.p)}`);
 };
 for (const [k, label] of KEY_ACTIONS) {
   const r = document.createElement('div'); r.className = 'line';
@@ -6628,7 +7017,7 @@ $('mainmenu').addEventListener('keydown', (e) => {   // Tab stays inside the ope
   const f = [...(mmSheet || document.querySelector('#mainmenu .btns')).querySelectorAll('button, input, a')].filter((b) => b.getClientRects().length), i = f.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
-for (const [what, b] of [['Move', 'Left stick'], ['Look around', 'Right stick'], ['Pick up, put down', 'A'], ['Back', 'B'], ['Flip, or drop one chip', 'X'], ['Lift a pile, use Apptop', 'Y'], ['Turn', 'LB'], ['Your hand', 'RB'], ['Gather cards or chips', 'LT'], ['Split a pile or chips', 'RT'], ['Look down at the table', 'View'], ['Table objects', 'Press right stick'], ['Pause', 'Menu']]) {   // (shown once a controller is in use)
+for (const [what, b] of [['Move', 'Left stick'], ['Look around', 'Right stick'], ['Pick up, put down', 'A'], ['Back', 'B'], ['Flip, or drop one chip', 'X'], [APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile', 'Y'], ['Turn', 'LB'], ['Your hand', 'RB'], ['Gather cards or chips', 'LT'], ['Split a pile or chips', 'RT'], ['Look down at the table', 'View'], ['Table objects', 'Press right stick'], ['Players', 'Press left stick'], ['Pause', 'Menu']]) {   // (shown once a controller is in use)
   const p = $('opPad'); if (!p.children.length) { const h = document.createElement('h2'); h.textContent = 'Controller'; p.append(h); }
   const r = document.createElement('div'), t = document.createElement('span'), v = document.createElement('b'); r.className = 'line'; t.textContent = what; v.textContent = b; r.append(t, v); p.append(r);
 }
@@ -6927,7 +7316,7 @@ const drawWebs = (() => {
 // pile is one stop), and the chosen one lights up. Carrying: the arrows slide it (a tap: a small step). The view turns
 // only when what you've chosen would be near the edge of the screen. A controller presses the same keys (padStep).
 const KB_DIRS = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };   // across, and toward you, on the table
-const kbSeated = () => (locked || fallback) && !MENU.open && !CINEMA.on && !['lobby', 'menu', 'paused', 'typing'].some((c) => document.body.classList.contains(c)) && !CHAT.el.classList.contains('open');
+const kbSeated = () => (locked || fallback) && !MENU.open && !PMENU.open && !CINEMA.on && !['lobby', 'menu', 'paused', 'typing'].some((c) => document.body.classList.contains(c)) && !CHAT.el.classList.contains('open');
 const kbLead = (it) => { if (!it || !it.chip || it.pouring) return it; const st = stackOf(it); return st[st.length - 1] || it; };
 const kbSpot = (it) => { const p = it.mesh.position; return it.board ? { x: p.x, z: p.z + BOARD_W / 2 - 0.015 } : p; };   // (the board: its edge nearest you, clear of what's on it)
 const kbStops = () => {
@@ -7013,7 +7402,7 @@ const kbTurn = () => {
 const kbKey = (e, k) => {   // true: that was one of these
   const dir = KB_DIRS[k], mine = dir || [' ', 'g', 'f', 'r', 'h'].includes(k);
   if (e.metaKey || e.ctrlKey || e.altKey || !kbSeated()) return false;
-  if (e.key === 'Tab') { e.preventDefault(); if (document.activeElement === MENU.tab) MENU.tab.blur(); else MENU.tab.focus({ preventScroll: true }); return true; }   // the one button at the table (left to the browser, Tab would leave the page and let the mouse go)
+  if (e.key === 'Tab') { e.preventDefault(); const tabs = [PMENU.tab, MENU.tab].filter((b) => b.getClientRects().length), to = tabs[tabs.indexOf(document.activeElement) + 1]; if (to) to.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur(); return true; }   // the buttons at the table, then none (left to the browser, Tab would leave the page and let the mouse go)
   const chips = k === 'a' && (mode === 'carry' ? held && held.chip : lastAim && lastAim.chip);
   if (!mine && !chips) return false;
   e.preventDefault(); kbOn();
@@ -7103,7 +7492,7 @@ const uiRoot = () => {
   const b = document.body.classList, m = document.getElementById('mainmenu');
   if (b.contains('menu') || b.contains('paused')) return [...m.querySelectorAll('.sheet')].find((s) => !s.hidden) || m.querySelector('.btns');
   if (b.contains('lobby')) return document.querySelector(b.contains('picking') ? '#lobby .look' : '#lobby .tables');
-  return MENU.open ? document.getElementById('tmPanel') : null;
+  return MENU.open ? document.getElementById('tmPanel') : PMENU.open ? document.getElementById('pmPanel') : null;
 };
 const uiList = (root) => [...root.querySelectorAll('button, input, a[href], .obj')].filter((e) => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
 const uiMove = ([dx, dy]) => {
@@ -7124,7 +7513,7 @@ const uiMove = ([dx, dy]) => {
 };
 
 // ---- the controller: presses the same keys. Buttons by the standard layout (Xbox names) ----
-const PAD = { btn: [], dir: '', t: 0, turnT: 0, dead: 0.25, push: 0.55, wait: 0.38, again: 0.16, look: 2.2, keys: { 0: ' ', 2: 'f', 3: 'g', 4: 'r', 5: 'h', 6: 'a', 7: 's', 8: 't', 11: 'e' } };
+const PAD = { btn: [], dir: '', t: 0, turnT: 0, dead: 0.25, push: 0.55, wait: 0.38, again: 0.16, look: 2.2, keys: { 0: ' ', 2: 'f', 3: 'g', 4: 'r', 5: 'h', 6: 'a', 7: 's', 8: 't', 10: 'p', 11: 'e' } };
 const padSit = () => { if (locked || fallback) return; KB.soft = fallback = true; document.body.classList.add('locked', 'fallback'); };   // (a controller can't capture the mouse, so it plays without)
 const padPress = (k) => { const o = { key: OPTS.keys[k], bubbles: true, cancelable: true }; document.body.dispatchEvent(new KeyboardEvent('keydown', o)); document.body.dispatchEvent(new KeyboardEvent('keyup', o)); };
 const padStep = (dt) => {
@@ -7151,13 +7540,14 @@ const padStep = (dt) => {
       if (!root.contains(act) || !uiList(root).includes(act)) { const p = root.querySelector('#mmPlay'); if (p) { if (cl.contains('paused')) resume(); else p.click(); } else uiMove([0, 1]); }
       else if (act.id === 'mmPlay' && cl.contains('paused')) resume();
       else if (act.classList.contains('obj')) act.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      else if (!act.matches('input')) act.click();
+      else if (!act.matches('input:not([type=checkbox])')) act.click();
     } else if (hit(1) || (hit(9) && cl.contains('paused'))) {
       if (sheet) { const d = root.querySelector('.done'); if (d) d.click(); }
       else if (cl.contains('paused')) resume();
       else if (MENU.open) { padSit(); toggleMenu(false); }
+      else if (PMENU.open) { padSit(); togglePlayers(false); }
       else if (cl.contains('lobby') && !cl.contains('menu')) document.getElementById(cl.contains('picking') ? 'lkBack' : 'lbBack').click();
-    } else if (hit(11) && MENU.open) { padSit(); toggleMenu(false); }
+    } else if (hit(11) && MENU.open) { padSit(); toggleMenu(false); } else if (hit(10) && PMENU.open) { padSit(); togglePlayers(false); }
     return;
   }
   if (cl.contains('typing') && typingOn) {   // using Apptop
@@ -7229,7 +7619,7 @@ function loop() {
       const st = chipStack(chipTarget), topY = st.length ? st[st.length - 1].mesh.position.y : chipTarget.mesh.position.y;
       p.y = Math.max(p.y, topY + CHIP.h + 0.004);
     } else if (held.board) {
-      // the board: held where you grabbed it, and never past the table's edge
+      // the board: held where you grabbed it
       const g = boardAt(held, tmp); tmp.x = g.x; tmp.z = g.z;
       p.lerp(tmp, 0.3);
     } else if (held.chip && gridAt(tmp)) {
@@ -7245,11 +7635,12 @@ function loop() {
       }
     }
     if (held.jump) p.copy(tmp);                  // just picked up: straight into your hand
+    const jumped = held.jump; if (held.board) held.jump = false;   // (the others: stepPhysics)
     // carried upright: tip it (and whatever rides on it) level, keeping its turn
     if (held.upAxis && !held.flip) {
       upFixV.copy(held.upAxis).applyQuaternion(held.mesh.quaternion);
       upFixQ.setFromUnitVectors(upFixV, UP);
-      held.mesh.quaternion.premultiply(upFixK.identity().slerp(upFixQ, held.jump ? 1 : 0.3));
+      held.mesh.quaternion.premultiply(upFixK.identity().slerp(upFixQ, jumped ? 1 : 0.3));
     }
     // piles are solid: ride over them, never through
     const over = surfaceUnder(held) - TABLE_TOP;
