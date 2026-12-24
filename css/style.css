@@ -1417,38 +1417,55 @@ body#top .site-footer { font-family: "Courier Prime", "Courier New", monospace; 
 .intro-tagline { font-style: italic; color: #2c2b27; }
 
 
-/* ---- Projects as circles in a daisy of seven: one in the middle and six petals around it, packed like
-   a honeycomb. With four projects, Shpruce is the middle and the petals fill clockwise from the top
-   (Succseat, Big Clock, Game Night); the other three petals are left open. The cluster is centred as a
-   group. Each circle is its own size container, so the type inside scales with it (cqw).
-   Positions are in units of one circle (D), with the centres spaced 1.06 D apart:
-     Shpruce (0, 1.06)  Succseat (0, 0)  Big Clock (.918, .53)  Game Night (.918, 1.59)
-   so the cluster is 1.918 D wide and 2.59 D tall. The page order is unchanged. */
-.project-grid {
-    --D: 250px;
-    display: block; position: relative;
-    width: min(100%, calc(1.918 * var(--D))); aspect-ratio: 1.918 / 2.59;
-    margin: 0 auto; padding: 0;
+/* ---- Projects as a dry stone garden: one group of stones, sized in the ratio 5 : 3 : 2. The big projects,
+   Shpruce and Game Night, are the size-5 stones; the smaller ones, Big Clock, Succseat and Displaced, are size 3; two
+   plain grey stones (decorative, hidden from screen readers) are size 2. They sit in one close, uneven
+   cluster, centred on the garden's vertical and horizontal centre lines, spaced so that even two stones
+   enlarged at once (hover, focus: 1.08x) keep a gap. The garden is landscape (16:9) on wide screens and a taller arrangement on phones, so the stones
+   stay readable. Positions and sizes are shares of the garden's width (--d: a stone's diameter); each stone
+   is its own size container, so the type inside scales with it (cqw). The page order of the projects is
+   unchanged. */
+.garden {
+    position: relative; margin: 0 auto;
+    /* as wide as the section allows, but short enough to fit the window under the heading */
+    width: min(100%, 72rem, calc((var(--vh, 100vh) - 13rem) * 1.7778));
+    aspect-ratio: 100 / 56.25;
+}
+.garden .project-grid { position: absolute; inset: 0; width: auto; aspect-ratio: auto; margin: 0; padding: 0; list-style: none; display: block; container-type: normal; }
+.garden .project-grid > .project, .garden .stone { position: absolute; aspect-ratio: 1 / 1; height: auto; box-sizing: border-box; border-radius: 50%; }
+.garden .project-grid > .project {
+    /* 17% / 14% / 15% of the stone's own width (padding percentages are of the garden's width) */
+    padding: calc(var(--d) * .17%) calc(var(--d) * .14%) calc(var(--d) * .15%);
     container-type: inline-size;
 }
+.garden .stones { position: absolute; inset: 0; pointer-events: none; }
+.garden .stone { background: #c9c5be; }
+.garden .project-grid > .project-shpruce { --d: 25; left: 24.87%; top: 21.05%; width: 25%; }
+.garden .project-grid > .project-game { --d: 25; left: 52.09%; top: 33.08%; width: 25%; }
+.garden .project-grid > .project-clock { --d: 15; left: 13.82%; top: 58.36%; width: 15%; }
+.garden .project-grid > .project-succseat { --d: 15; left: 71.23%; top: 10.44%; width: 15%; }
+.garden .project-grid > .project-displaced { --d: 15; left: 10.47%; top: 9.17%; width: 15%; }
+.garden .stone-1 { --d: 10; left: 79.53%; top: 45.46%; width: 10%; }
+.garden .stone-2 { --d: 10; left: 41.54%; top: 73.05%; width: 10%; }
 @media (max-width: 760px) {
-    .project-grid { --D: 200px; }
-    body#top #main-content > .projects ,    body#top #main-content > :where(.slide) > .projects { padding-left: .75rem; padding-right: .75rem; }
+    .garden { width: 100%; aspect-ratio: 100 / 162; }
+    .garden .project-grid > .project-shpruce { --d: 55; left: 7.44%; top: 0.85%; width: 55%; }
+    .garden .project-grid > .project-game { --d: 55; left: 35.89%; top: 34.73%; width: 55%; }
+    .garden .project-grid > .project-clock { --d: 33; left: 67.00%; top: 7.15%; width: 33%; }
+    .garden .project-grid > .project-succseat { --d: 33; left: 0.00%; top: 49.35%; width: 33%; }
+    .garden .project-grid > .project-displaced { --d: 33; left: 23.50%; top: 78.78%; width: 33%; }
+    .garden .stone-1 { --d: 22; left: 2.53%; top: 33.79%; width: 22%; }
+    .garden .stone-2 { --d: 22; left: 73.00%; top: 68.60%; width: 22%; }
 }
-.project-grid > .project {
-    position: absolute; width: 52.14%; height: 38.61%;
-    aspect-ratio: auto; box-sizing: border-box;
-    border-radius: 50%;
-    /* 17% / 14% / 15% of one circle, written as shares of the cluster's width (one circle = 52.14%) */
-    padding: 8.86% 7.3% 7.82%;
-    container-type: inline-size;
+/* a small stone keeps its picture and name; the one-line description is still read out but not shown once
+   the stone is too small for it (a container query measures the stone's content box, inside its padding) */
+@container (max-width: 150px) {
+    .garden .project-grid > .project p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 }
-.project-grid > .project:nth-child(1) { left: 0;      top: 40.93%; }   /* Shpruce, the middle */
-.project-grid > .project:nth-child(2) { left: 0;      top: 0; }        /* Succseat, the top petal */
-.project-grid > .project:nth-child(3) { left: 47.86%; top: 20.46%; }   /* Big Clock, upper right */
-.project-grid > .project:nth-child(4) { left: 47.86%; top: 61.39%; }   /* Game Night, lower right */
 .project-grid > .project .project-name { font-size: 9cqw; }
 .project-grid > .project p { font-size: 6.8cqw; line-height: 1.3; min-height: 0; }
+.garden .project-grid > .project .project-name { font-size: 8.5cqw; }
+.garden .project-grid > .project p { font-size: 6.1cqw; line-height: 1.28; }
 
 /* ---- The whole circle is the link: the project's name stays a real link (so it is announced once,
    by name) but looks like a plain title, and its click area is stretched over the circle. Hovering or
@@ -1634,13 +1651,27 @@ html.has-dunes.panels .slide-intro > .scene-header::before {
     mask-composite: intersect;
 }
 /* phones: the nav sits above the panel, whose top edge crosses the photo; the same added fade runs down from that edge */
-html.has-dunes:not(.panels) .slide-intro::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px; z-index: 0; pointer-events: none;
-    background: linear-gradient(to bottom, #efede9, rgba(239,237,233,.94) 20%, rgba(239,237,233,.7) 55%, rgba(239,237,233,0)); }
+/* narrow windows and phones: the nav sits above the intro panel, so the sand is pinned to the window behind the
+   page (js/dunes.js puts the canvas first in <body>) and shows through the header and the intro panel from the
+   top down; Projects, Contact and About stay solid sheets that slide over it */
+html.has-dunes:not(.panels) body > .dunes { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; z-index: -1; display: block; }
+html.has-dunes:not(.panels) #main-content { background-color: transparent; }
+html.has-dunes:not(.panels) #main-content > .slide-intro { background: transparent; }
+/* the header keeps its height (the photo still rises half into it); only a strip behind the links is solid,
+   then the same added fade, with both ends fading into the sand */
+html.has-dunes:not(.panels) .scene-header { --hfade: 22px; background: none; overflow: visible; isolation: isolate; }
+html.has-dunes:not(.panels) .scene-header::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: calc(76px + var(--hfade)); z-index: -1; pointer-events: none; background: #efede9;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent), linear-gradient(to right, transparent, rgba(0,0,0,.7) calc(var(--hfade) * .45), rgba(0,0,0,.94) calc(var(--hfade) * .8), #000 var(--hfade), #000 calc(100% - var(--hfade)), rgba(0,0,0,.94) calc(100% - var(--hfade) * .8), rgba(0,0,0,.7) calc(100% - var(--hfade) * .45), transparent);
+    mask-composite: intersect;
+}
 /* over open sand (mouse or pen) the pointer is a small soft dot in the sand's darkest shadow colour, centred where sand lands */
 @media (pointer: fine) {
     /* the dot stays while the button is held, wherever the pointer drifts */
     html.has-dunes.pouring, html.has-dunes.pouring * { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair !important; }
-    html.has-dunes .slide-intro > .dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
+    html.has-dunes canvas.dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
 }
 html.has-dunes.panels .slide-intro > .header-photo { margin-top: 1.25rem; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
 html.has-dunes.panels .slide-intro > .intro-text { margin-top: .75rem; padding: 34px 64px 38px; }
@@ -1656,3 +1687,13 @@ html.has-dunes #main-content .intro-text > .intro, html.has-dunes #main-content 
 html:not(.panels) .slide-contact, html:not(.panels) .slide-about { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
 /* centring with flex would shrink About's blocks (the map story) to their content: keep them full width, still capped by their own max-width */
 html:not(.panels) .slide-about > * { width: 100%; box-sizing: border-box; flex-shrink: 0; }
+
+/* wide screens: the Projects heading sits just above the garden but out of the centring (js/slides.js centres
+   a panel's content in the window), so the garden itself is centred on the window's centre lines */
+html.panels .slide-projects .projects { position: relative; }
+html.panels .slide-projects .projects > .section-heading { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 1.25rem; }
+/* equal padding above and below, so the centring lands the garden exactly on the window's horizontal centre line */
+html.panels .slide-projects { padding-bottom: 3rem; }
+
+/* Displaced: the globe is a smooth picture, not pixel art */
+.project-displaced .project-logo img { image-rendering: auto; }
