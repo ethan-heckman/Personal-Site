@@ -425,9 +425,53 @@
   ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--ui-scrollOn); }
   ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; }
   @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; } }   /* Firefox */
+  /* the main menu with the lads (Ethan, 2026-12-24): cream, four friends who pop up along the bottom. Take "lads" off the body tag for the brown glow and the row of suits */
+  #mmLads { display: none; position: fixed; inset: 0; z-index: 46; overflow: hidden; pointer-events: none; }   /* over every menu screen (Ethan): they're seen dropping away in front of Options, Credits and the lobby. Clicks go through them */
+  body.lads.menu #mmLads, body.lads #mmLads.busy { display: block; }
+  body.lads.menu #mainmenu { --title: clamp(56px, min(15.2vw, 24vh - 11vh * max(0, var(--ui) - 1)), 210px); background: #F4EDE0; justify-content: flex-start; box-sizing: border-box; padding-top: calc(8.5vh + var(--title)); }
+  #mmLads svg { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); overflow: visible; --tall: clamp(90px, 88vh - clamp(56px, min(15.2vw, 24vh - 11vh * max(0, var(--ui) - 1)), 210px) - 100px * var(--ui), 48vh); width: min(var(--tall) * 2.8, 100vw); aspect-ratio: 2.8; }
+  body.lads.sidemutes #mmLads svg { --tall: clamp(80px, 92.5vh - max(5vh, 72px * var(--ui)) - clamp(56px, min(15.2vw, 24vh - 11vh * max(0, var(--ui) - 1)), 210px) - 100px * var(--ui), 48vh); }
+  /* the waving suits: two on each side of the title, sized with it */
+  body.lads.menu #mmSuits { display: flex; bottom: calc(100% + 3.5vh / var(--ui) + 0.34em); font-size: calc(var(--title) / var(--ui)); gap: 0.13em; --rise: 0.07em; }
+  body.lads.menu #mmSuits .suit { flex: none; width: 0.34em; height: 0.34em; } body.lads.menu #mmSuits .suit:nth-child(2) { margin-right: 4.35em; }
+  body.lads.sidemutes:not(.paused) #mainmenu .mutes { flex-direction: row; } body.lads.sidemutes.menu #mainmenu { padding-top: calc(max(5vh, 72px * var(--ui)) + 3.5vh + var(--title)); }   /* a narrow window: the title starts under the mute buttons */
+  body.lads.menu #mainmenu .btns { top: auto; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; --gap: clamp(20px, 3vw / var(--ui), 44px); --row: calc(94vw / var(--ui) - 2 * var(--gap)); gap: 14px var(--gap); width: calc(96vw / var(--ui)); }
+  body.lads.menu #mainmenu .title { bottom: calc(100% + 3.5vh / var(--ui)); font-size: calc(var(--title) / var(--ui)); color: #2A2A28; text-shadow: none; }
+  body.lads.menu #mainmenu .btns > button { width: min(150px, var(--row) * 0.28); height: 56px; font-size: min(29px, 7.2vw / var(--ui)); color: var(--ui-bg); box-shadow: none; }
+  /* Play in the middle, in the game's gold: big, and slowly breathing, with two soft rings (delete its animation for a still one). The others are plain words until you point at them (Ethan) */
+  body.lads.menu #mainmenu #mmPlay { order: 2; width: min(300px, var(--row) * 0.44); height: min(88px, 24vw / var(--ui)); font-size: min(52px, 11.5vw / var(--ui)); background: var(--ui-gold); color: var(--ui-mainText); animation: playBreath 1.3s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+  @keyframes playBreath { from { transform: scale(1); box-shadow: 0 0 0 0 rgba(217,164,65,0.55), 0 0 0 0 rgba(217,164,65,0.28); } to { transform: scale(1.07); box-shadow: 0 0 0 calc(var(--gap) * 0.3) rgba(217,164,65,0.42), 0 0 0 calc(var(--gap) * 0.64) rgba(217,164,65,0.2); } }
+  @media (prefers-reduced-motion: reduce) { body.lads.menu #mainmenu #mmPlay { animation: none; box-shadow: 0 0 0 calc(var(--gap) * 0.2) rgba(217,164,65,0.35); } }
+  body.lads.menu #mainmenu :is(#mmOptions, #mmCredits) { order: 1; background: transparent; color: #3A241A; } body.lads.menu #mainmenu #mmCredits { order: 3; }
+  body.lads.menu #mainmenu #mmPlay:is(:hover, :focus-visible) { background: var(--ui-hover); } body.lads.menu #mainmenu :is(#mmOptions, #mmCredits):is(:hover, :focus-visible) { background: #3A241A; color: var(--ui-bg); }
+  body.lads.menu #mainmenu .btns > button:focus-visible { outline-offset: 3px !important; }
+  body.lads.menu #mainmenu .mutes button { background: var(--ui-box); box-shadow: 0 0 0 2px var(--ui-line); }
+  body.lads.menu #mainmenu .mutes button:hover { background: var(--ui-pick); }
+  body.lads.menu #mainmenu.sub, body.lads #lobby { background: #3A241A; }   /* behind every form (Options, Credits, the server menu, Pick your look): plain espresso, no table (Ethan). The title screen itself is cream */
 </style>
 </head>
-<body class="lobby menu cinema">
+<body class="lobby menu cinema lads">
+<!-- MOBILE SCREEN (Ethan, 2026-12-24): phones and tablets get the sad face and a message instead of the game, and nothing after this loads. MOBILE_SCREEN = false lets them into the game -->
+<style>
+  @font-face { font-family: VividlyMobile; src: url(data:font/woff2;base64,d09GMgABAAAAAAeoAA0AAAAADPgAAAdZAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAdAgEEQgKkTyNIQE2AiQDRAskAAQgBYJ0ByAMBxvZCVGUSlIM8dUBb4g+vYgRISFeIaZAteraT60dM4SfrqH6GavRT7jpv7sEDTEI2hRSE/hUdPOq86cCMxWYiHrp+bjYvn8ndHqEZ03GzQQaYOhnSdYkmNT/AOGUGzAAgDOheVetwYY44eFrcvz+aqb+XxfQQQgJjlvy1ssPCzEdlMR3P38/XxdpRdO1DnQ0xLvzVmdZFNXYQAm0Ea1/i7fA1w/uX0W8SeeUHnwBkI1Hk0AG8APvAYBxoxr6QEy4gskWmHWRN6Vds0qhJkmPRapMVm+88F83CXpjV1DyagEyKGRsyIpJTSIcovhCiUOWZlry6KibHv9KoIHeVNpaO13/5vbuij0WW2iBeXy8BXMkYH6jrEqxTJ4eOK4X/g2R1XmePDxiHbOwZefKvkcmlTmGIOYanPFmTixM0YlxiUHX91PVUiAQaY/1llOdG1QGrVBHqOP4LZ8F7JE/qhyNJXgMUaeKzHC5zkICrEive6pweAXyX3+GOldgL9VHpOpa3otInprXKpUVV+eaI81uISxQ19PtyMsjqqK003w3ezMQcy9Y/xQFGa1rCAihTrkvRh/ag9cWgL8xan964tIXKN+hjqvoKqrYnveaYR46HikcbI3abs/gHkyDn+F0F+GwI3xO5SkIJg2Dz7FeFPNL1fDWsubpI2FujPlV5Nt5sIRbKkzUVN/d6SczVAsr+Ws4wUsmpSxXm4i+dT6TfOQPoLCGtv9tCQBA071cLBZ/pUFEqM4J1zWrV9uOYW6Y9lcsPDOklagiEnP5lN8KKvYQfUekaxS2wnqiVu1Xp+i4tdrzA/ucG/JGzbxUgi/71XlhFywi33ohkF8wa8jZstlIxvN3plmWeC1QJCZqE4P10JP5YMVsYLpSGiG/FNIlRdOvaZolrdg+rViTtWVRTFkrR53z8+CqGU09RCiDtXpqUu5LdBaHvuxrQTRxXLZT7xYvznx97Kf+8rERT3CLwZ7ogcmEp7Pm7cJFyxWrSM0ArfESsr1tnyOK5wHuUosh7y/ob1dcsJ9WDtfN1Clmae65AnWHWmSV5LbY8QU8PRaZ6JlTNarA+Ru9oQ75H7ruvWYZzJCpwYTSbsV/7Tn9vjVaqksMnC2VB6Y0sbYMjOfYEhurSU63GlumsaLpdE5EiP4FrRAmE50w15OXFFO4+EL/Sc7q+481YZPbJay8osv1L3GNhQcjltHmCQGB7f3NE0NZwt3YI9rGZCtkpVeVmpW7cEdUEtxpilIWOtNk+z0Ak+a9AbrH00nELTshy1XSwpN1wN4qlYoXPzo1iCfkKs+3RJJWjz1gcXx9s1ZQDfEkh0lJFcOjYs6T2XUzo99FW1fNfnwka518hkh2Y82EHp6471pUzkMUY36hM/qZ3M1aBQaF0rMDsAInzY/kt21WkJi0N9IRB2S8edQKrZF6FemYk7LlVqRY9+SH3bC79TUZmVWvrmhr/y+SPTb3uwPLKO+7/MIIURpnkhO6kGtdVVZjnp8LWmwhJyb+7+O5k7d4NgsT6S21uo6N0pjkqSc0zuRtHaDGsZbn9ozS1xUNCtmvSRHWiOaxy+rXn6biz6zSCYxKaDLUStvEroxYbeRJmlm1iy1Xd1V3bNKBoaH+uVanXd1LMlEJyjy3jk1cYmBXnlSmKTPy4qOYGRd02n3rKHoUdsqpVWcsUPuyiqFPzgh2dhMmjuYxwuFLVdTuEb1aGef1tShjocprN8evnp2aJI2wC/K/Zyzl769oxRsmS62q1tO7afbdGRWBsFKU6v3rIZ/+M6SJP/W32RCV4FuTX/tRyH019Wn5jrzw9Jm3LLtHxtri0pVdrLDrwQuDxfO0G53WIDp361KTcUmmJSlGqUrpG1nAocmJ+eXVU6sj0ySK5IQV4QEDWwTZvgncEFqJyeCzQN7RM4P+yupzcTrfj2GGoJTaUfaZQz1B1uWt3HEoLPP7uXulCQGZre2vT9o4Zo1XDp1/+2I/9JPY2Rr++B2Oxrx9X9eQ3mk02+X80GBx5awMLT+MZ5Zd59k8FW/tc4w4ZcsEX+hptWL6sfEsJZdCTGTPM7z21s6wULuv+8Icjfr+bhYPIgb/uNMAt4fM7yZa46bDYkldm9rhUOu8q/EXC1K8ajmxd/e3L24+JJDrHlyqWr/n22Z5oN+N/BM8kmENAAAAAoBAxn5d3Zit+lVJES8AAG6vepsGAPC8tP8giKWYItweAJQw8Jfxs/KiejMMYsVO0dfwx/O1gwC/gGuQ2AWIbw0ktANi6wkJLYf49kGiR5DsMsTOMIhrPcS1GhJqCgl1gKS2QCIEgFcIAwDAABAEoKb5mkoXBLSqAGFAkY7ZjIJQTlSQrDrRZewJdDl7jUIt2al5jiyTz7t49Fg1t9BOb6X/CNhd5pvqIi2D7Th6qrELj3TiHvZJUknQRcmauuVjxLFn6E56LJgJoBGXlhlb178XzQ4kTk4xMCyLg2uzY5rBlgXslsEWMtKTp7iLm3QoYw7NddTeP9mhyqEQa27cgSqHbyDHAw==) format('woff2'); }   /* Vividly, only the letters in the message: the full one comes later in the file */
+  html.mobile, html.mobile body { background: #F4EDE0; }
+  #mobile { position: fixed; inset: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(32px, 6vh); background: #F4EDE0; }
+  #mobile svg { width: min(44vw, 38vh, 240px); height: auto; }
+  #mobile p { margin: 0; max-width: 13em; font: clamp(30px, 6vmin, 48px)/1.15 VividlyMobile, sans-serif; color: #1B1B19; text-align: center; text-wrap: balance; }
+</style>
+<script>
+(() => {
+  const MOBILE_SCREEN = true;
+  const n = navigator, touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;   // a laptop with a touchscreen also has a fine pointer, so it gets the game
+  const mobile = /Android|iPhone|iPad|iPod/i.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1) || touchOnly;   // iPads say they're Macs
+  if (!MOBILE_SCREEN || !mobile) return;
+  document.documentElement.className = 'mobile'; document.body.className = '';
+  document.body.insertAdjacentHTML('beforeend', `<main id="mobile"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-0.35 0.65 12.7 12.7"><g fill="#000000" stroke="#000000" stroke-width="0.7" stroke-linejoin="round"><ellipse cx="6" cy="7" rx="5.0769229" ry="5"/><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363"/></g><ellipse cx="10.923077" cy="7" rx="0.92307681" ry="1.3636363" fill="#d9a08d"/><ellipse cx="1.0769231" cy="7" rx="0.92307687" ry="1.3636363" fill="#d9a08d"/><ellipse cx="6" cy="7" rx="5.0769229" ry="5" fill="#d9a08d"/><circle cx="6" cy="7" r="0.75" fill="#dc8d82"/><circle cx="6" cy="7.75" r="0.75" fill="#dc8d82"/><ellipse cx="3.35" cy="5.75" rx="0.65" ry="0.75" fill="#000000"/><ellipse cx="8.65" cy="5.75" rx="0.65" ry="0.75" fill="#000000"/><rect x="5.25" y="7" width="1.5" height="0.75" fill="#dc8d82"/><path d="M 3.1,6.6 C 3.1,6.6 2.62,7.25 2.62,7.55 A 0.48,0.48 0 0 0 3.58,7.55 C 3.58,7.25 3.1,6.6 3.1,6.6 Z" fill="#7BA2CC"/><path d="M 4.6,10.45 Q 6,9.55 7.4,10.45" fill="none" stroke="#000000" stroke-width="0.5" stroke-linecap="round"/></svg><p>Game night is not available on mobile.</p></main>`);
+  document.write('<plaintext hidden>');   // the rest of the file turns into hidden text, so none of the game runs
+  window.stop();                          // and the download ends here
+})();
+</script>
+<!-- /MOBILE SCREEN -->
 <div id="crosshair"></div>
 <div id="pileCount" aria-live="polite"><span></span></div>
 <div id="cardInfo" aria-live="polite"><span></span><img alt=""></div>
@@ -456,6 +500,7 @@
     <div class="drop" id="tmTable" aria-live="polite"></div>
   </div>
 </div>
+<div id="mmLads" aria-hidden="true"></div>
 <div id="mainmenu" tabindex="-1">
   <!-- icons: Bootstrap Icons (MIT License, Copyright (c) 2019-2024 The Bootstrap Authors); the music notes are Ethan's own (sprite-10.svg), muted with the x from volume-mute-fill -->
   <div class="btns"><div class="mutes" role="group" aria-label="Quick settings"><button type="button" id="mmMusic" aria-pressed="false" aria-label="Mute music"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(1.25 1.25) scale(1.35)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(-0.35 3.25) scale(0.95)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g><path d="M13.854 5.646a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmSfx" aria-pressed="false" aria-label="Mute sound effects and voices"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"/><path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"/></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06m7.137 2.096a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmAcc" aria-label="Accessibility" title="Accessibility"><svg viewBox="1 0 9 10" aria-hidden="true"><path fill="#2F3E75" d="M9.5 3A0.5 0.5 0 0 1 10 3.5L10 3.5A0.5 0.5 0 0 1 9.5 4L8 4A1 1 0 0 0 7 5L7 9.5A0.5 0.5 0 0 1 6.5 10L6.5 10A0.5 0.5 0 0 1 6 9.5L6 7.5A0.5 0.5 0 0 0 5.5 7L5.5 7A0.5 0.5 0 0 0 5 7.5L5 9.5A0.5 0.5 0 0 1 4.5 10L4.5 10A0.5 0.5 0 0 1 4 9.5L4 5A1 1 0 0 0 3 4L1.5 4A0.5 0.5 0 0 1 1 3.5L1 3.5A0.5 0.5 0 0 1 1.5 3Z"/><path fill="#2F3E75" d="M4 1.5A1.5 1.5 0 0 1 5.5 0L5.5 0A1.5 1.5 0 0 1 7 1.5L7 1.5A1.5 1.5 0 0 1 5.5 3L5.5 3A1.5 1.5 0 0 1 4 1.5Z"/></svg></button><button type="button" id="mmBug" aria-label="Report a bug" title="Report a bug" hidden><svg viewBox="2 1 7 7" aria-hidden="true"><path fill="#1E1512" d="M8.5 4A.5.5 0 0 1 8.5 5L7.5 5A.5.5 0 0 1 7.5 4ZM8.5 6A.5.5 0 0 1 8.5 7L7.5 7A.5.5 0 0 1 7.5 6ZM2.5 4L3.5 4A.5.5 0 0 1 3.5 5L2.5 5A.5.5 0 0 1 2.5 4ZM2.5 6L3.5 6A.5.5 0 0 1 3.5 7L2.5 7A.5.5 0 0 1 2.5 6ZM3 1.5A.5.5 0 0 1 4 1.5A.5.5 0 0 1 3 1.5ZM7 1.5A.5.5 0 0 1 8 1.5A.5.5 0 0 1 7 1.5ZM4 3A1 1 0 0 1 5 2L6 2A1 1 0 0 1 7 3L7 3.3L4 3.3Z"/><path fill="#E0626C" d="M4 3L7 3A1 1 0 0 1 8 4L8 5.5A2.5 2.5 0 0 1 3 5.5L3 4A1 1 0 0 1 4 3Z"/><path fill="#D9A08D" d="M6 7.5A.5.5 0 0 1 5 7.5L5 5.5A.5.5 0 0 1 6 5.5Z"/></svg></button></div><h1 class="title" id="mmTitle" aria-label="game night">game night</h1><button type="button" id="mmPlay"><span class="play">Play</span><span class="res">Resume</span></button><button type="button" id="mmOptions">Options</button><button type="button" id="mmCredits">Credits</button><button type="button" id="mmQuit">Quit</button><div id="mmSuits" aria-hidden="true"></div></div>
@@ -7565,6 +7610,85 @@ const padStep = (dt) => {
   if (b[4] && was[4] && now > PAD.turnT) { PAD.turnT = now + 0.1; padPress('r'); }
   if (hit(1)) { if (mode === 'hand') setMode('look'); else if (OVERHEAD.on) OVERHEAD.on = false; }   // B: back
 };
+
+// ---------- the lads on the main menu ----------
+// Four friends, drawn to the measurements of the people at the table (units: a head is 26 from its middle to its edge):
+// the same flat shirt (shirtPts), its neckline 3.5 clear of the head, and the head on top of everything.
+// They pop up from below, each in its own time, then blink, look at your cursor (or each other) and fidget. Opening
+// Options or Credits, or pressing Play, sends them down again. A head is heavy: last down, and it swings a little after the body. On while the body tag has the class "lads".
+const LADS = { on: document.body.classList.contains('lads'), first: 0.35,     // first: s before the first one, when the page opens
+  up: [0.5, 0.95], wait: [0, 0.55], down: [0.24, 0.38], downWait: [0, 0.09],  // s: how long each takes, and how long it waits first (random in the range)
+  head: { lagUp: false,   // false: on the way up the head comes up with the body, in one piece (Ethan); true: it trails, and pops up last
+    tuck: 46, out: [0.34, 0.48], hang: [0.13, 0.22], pull: 15, upPull: 21, damp: 0.42, far: 62 },   // the head's own weight: it stays down on the chest (tuck: units) until the body is this far through its rise (out), and hangs in the air this long (s) once the body drops; pull: how hard it's drawn to its place (lower: heavier; upPull: while popping up); damp: 1 = no wobble; far: the most it can trail behind (units)
+  over: 1.5, gone: 215, act: [1.4, 4.6], look: 6,                             // over: how far they spring past their place; act: s between fidgets; look: units the face turns
+  who: [{ x: -198, y: 14, skin: 1, shirt: 6 }, { x: -66, y: -4, skin: 3, shirt: 3 }, { x: 66, y: 10, skin: 0, shirt: 1 }, { x: 198, y: -8, skin: 4, shirt: 0 }] };
+if (LADS.on) {
+  const el = $('mmLads'), still = matchMedia('(prefers-reduced-motion: reduce)'), rnd = ([a, b]) => a + Math.random() * (b - a);
+  el.innerHTML = `<svg viewBox="-280 -50 560 200">${LADS.who.map((f) => { const l = lookFrom(f);
+    const eye = (x) => `<circle class="eye" cx="${x}" cy="2" r="3.5"/><path class="shut" d="M${x - 3.5} 1.5Q${x} 4.800 ${x + 3.5} 1.5" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" visibility="hidden"/>`;
+    return `<g class="lad"><g class="body"><path d="M-28 175V36A14 14 0 0 1 -18.700 22.800A29.500 29.500 0 0 0 18.700 22.800A14 14 0 0 1 28 36V175Z" fill="${l.shirt}"/></g><g class="head"><g class="ears" fill="${l.skin}"><ellipse cx="-25" cy="1" rx="4.050" ry="6.750"/><ellipse cx="25" cy="1" rx="4.050" ry="6.750"/></g><circle r="26" fill="${l.skin}"/><g class="face">${eye(-13)}${eye(13)}<rect x="-3.500" y="2" width="7" height="10.500" rx="3.500" fill="${l.nose}"/></g></g></g>`; }).join('')}</svg>`;
+  const lads = [...el.querySelectorAll('.lad')].map((g, i) => ({ ...LADS.who[i], body: g.querySelector('.body'), head: g.querySelector('.head'), ears: g.querySelector('.ears'), face: g.querySelector('.face'), eyes: g.querySelectorAll('.eye'), shuts: g.querySelectorAll('.shut'),
+    k: 0, from: 0, to: 0, t0: 0, len: 1, pace: 2 + Math.random() * 1.4, ph: Math.random() * 6, act: '', actT: 0, actLen: 1, dir: 1, next: 0, blinkAt: 0, fx: 0, fy: 0, hx: LADS.who[i].x, hy: 400, vx: 0, vy: 0, ht: 0, vt: 0, out: 0.6, hang: 0 }));
+  let ptr = null, shown = false, shut = null, first = true, was = 0;
+  const SIZE = 1.45, HIP = 110;   // how big they're drawn, and how far below the head they lean from
+  addEventListener('pointermove', (e) => { ptr = [e.clientX, e.clientY]; });
+  const back = (u) => 1 + (LADS.over + 1) * (u - 1) ** 3 + LADS.over * (u - 1) ** 2;
+  const send = (up, now) => {
+    shown = up; const extra = up && first ? LADS.first : 0; if (up) first = false;
+    for (const l of lads) { l.from = l.k; l.to = up ? 1 : 0; l.len = still.matches ? 0.001 : rnd(up ? LADS.up : LADS.down); l.t0 = now + (still.matches ? 0 : extra + rnd(up ? LADS.wait : LADS.downWait)); l.gap = up && l.hy < 192 ? l.hy - l.place : 0; l.out = rnd(LADS.head.out); l.hang = rnd(LADS.head.hang); l.act = ''; l.next = l.t0 + l.len + rnd([0.3, 3]); l.blinkAt = l.t0 + l.len + rnd([0.2, BLINK.max]); }
+  };
+  const draw = () => {
+    requestAnimationFrame(draw);
+    const cl = document.body.classList, now = performance.now() / 1000, want = cl.contains('menu') && !$('mainmenu').classList.contains('sub');
+    if (want !== shown) send(want, now);
+    const busy = shown || lads.some((l) => l.k > 0 || l.hy < 192);
+    if (busy !== shut) { shut = busy; el.classList.toggle('busy', busy); }
+    if (!busy) return;
+    const dt = Math.min(0.05, now - was); was = now;
+    const box = el.firstChild.getBoundingClientRect(), s = box.width / 560;
+    lads.forEach((l, i) => {
+      const u = Math.max(0, Math.min(1, (now - l.t0) / l.len));
+      l.k = u <= 0 ? l.from : u >= 1 ? l.to : l.from + (l.to - l.from) * (l.to ? back(u) : u * u);
+      let x = l.x, y = l.y + LADS.gone * (1 - l.k), turn = 0, tip = 0, look = null;
+      if (!still.matches && l.to && u >= 1) {   // up: breathing, and now and then a fidget
+        const w = now * Math.PI * 2 / l.pace + l.ph; y += Math.sin(w) * 1.1; turn += Math.sin(w / 2) * 0.7;
+        if (!l.act && now > l.next) { l.act = ['hop', 'lean', 'glance', 'glance', 'nod', 'nudge', 'tilt'][Math.floor(Math.random() * 7)]; l.actT = now; l.actLen = { hop: 0.42, nod: 0.6, nudge: 0.8, lean: 1.3, tilt: 1.5, glance: 1.5 }[l.act] * rnd([0.85, 1.25]); l.dir = i === 0 ? 1 : i === 3 ? -1 : Math.random() < 0.5 ? 1 : -1; }
+        if (l.act) {
+          const a = (now - l.actT) / l.actLen, hill = Math.sin(Math.PI * Math.min(1, a)), hold = Math.min(1, hill * 1.8), e = hold * hold * (3 - 2 * hold);
+          if (a >= 1) { l.act = ''; l.next = now + rnd(LADS.act); }
+          else if (l.act === 'hop') y -= 11 * hill;
+          else if (l.act === 'nod') y += 2.5 * Math.abs(Math.sin(a * Math.PI * 2));
+          else if (l.act === 'nudge') { x += l.dir * 13 * e; turn += l.dir * 3 * e; }
+          else if (l.act === 'lean') turn += l.dir * 5 * e;
+          else if (l.act === 'tilt') tip = l.dir * 11 * e;
+          if (l.act === 'glance' || l.act === 'nudge') { tip += l.dir * 3 * e; look = [l.dir, 0.1]; }
+        }
+      }
+      l.body.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${SIZE}) rotate(${turn.toFixed(2)} 0 ${HIP})`);
+      // the head: on a spring to its place on the shoulders, so it trails whatever the body does
+      const H = LADS.head, a = turn * Math.PI / 180, tx = x + SIZE * HIP * Math.sin(a), place = y + SIZE * HIP * (1 - Math.cos(a)), tucked = l.to && u < l.out, hanging = !l.to && now < l.t0 + l.hang;
+      l.place = place;
+      if (l.to && u < 1 && !H.lagUp && !still.matches) { l.gap *= Math.exp(-12 * dt); l.hx = tx; l.hy = place + l.gap; l.ht = turn + tip; l.vx = l.vy = l.vt = 0; }   // (gap: called back up mid-drop, the head closes up again)
+      else if (still.matches) { l.hx = tx; l.hy = place; l.ht = turn + tip; l.vx = l.vy = l.vt = 0; }
+      else for (let n = 0; n < 4; n++) {
+        const h = dt / 4, pull = l.to && now < l.t0 + l.len + 0.5 ? H.upPull : H.pull, k = pull ** 2, c = 2 * H.damp * pull;
+        if (tucked) { l.hy = Math.max(place, Math.min(l.hy, place + H.tuck * SIZE)); if (l.from < 0.05) l.hy = place + H.tuck * SIZE; l.vy = 0; }
+        else if (!hanging) { l.vy += ((place - l.hy) * k - l.vy * c) * h; l.hy += l.vy * h; }
+        l.vx += ((tx - l.hx) * k - l.vx * c) * h; l.hx += l.vx * h;
+        l.vt += ((turn + tip - l.ht) * k - l.vt * c) * h; l.ht += l.vt * h;
+      }
+      if (l.to) l.hy = Math.max(place - H.far * 0.4, Math.min(place + H.far * SIZE, l.hy));
+      l.head.setAttribute('transform', `translate(${l.hx.toFixed(2)} ${l.hy.toFixed(2)}) scale(${SIZE}) rotate(${l.ht.toFixed(2)} 0 24)`);
+      if (!look && ptr) { const dx = ptr[0] - (box.left + (l.x + 280) * s), dy = ptr[1] - (box.top + (l.y + 50) * s), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260); look = [dx / d * k, dy / d * k]; }
+      if (!look) look = [0, 0];
+      l.fx += (look[0] * LADS.look - l.fx) * 0.14; l.fy += (look[1] * LADS.look * 0.9 - l.fy) * 0.14;
+      l.face.setAttribute('transform', `translate(${l.fx.toFixed(2)} ${l.fy.toFixed(2)})`); l.ears.setAttribute('transform', `translate(${(-l.fx * 0.25).toFixed(2)} ${(-l.fy * 0.25).toFixed(2)})`);
+      if (now > l.blinkAt + BLINK.duration) l.blinkAt = now + (Math.random() < BLINK.double ? BLINK.doubleGap - BLINK.duration : rnd([BLINK.min, BLINK.max]));
+      const b = now >= l.blinkAt; if (b !== l.b) { l.b = b; for (const e of l.eyes) e.setAttribute('visibility', b ? 'hidden' : 'visible'); for (const e of l.shuts) e.setAttribute('visibility', b ? 'visible' : 'hidden'); }
+    });
+  };
+  draw();
+}
 
 function loop() {
   requestAnimationFrame(loop);
