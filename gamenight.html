@@ -516,7 +516,9 @@
     <div class="line"><label for="opSens">Camera sensitivity</label><input type="range" id="opSens" min="0.2" max="4" step="0.1"><output id="opSensV" for="opSens"></output></div>
     <div class="line"><span>Swap mouse buttons</span><button type="button" id="opSwap" role="switch"></button></div>
     <div class="line"><span>Pick up and put down</span><b id="opL"></b></div>
+    <div class="line"><span>Lift a pile, a column or your hand</span><b id="opL2"></b></div>
     <div class="line"><span>Flip or turn</span><b id="opR"></b></div>
+    <div class="line"><span>Choose cards in your hand</span><b id="opR2"></b></div>
     <h2 class="sec"><svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"/><path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"/></svg>Sound</h2>
     <div class="line"><label for="opMusic">Music</label><input type="range" id="opMusic" min="0" max="100" step="5"><output id="opMusicV" for="opMusic"></output></div>
     <div class="line"><label for="opSfx">Sound effects</label><input type="range" id="opSfx" min="0" max="100" step="5"><output id="opSfxV" for="opSfx"></output></div>
@@ -790,7 +792,7 @@ const HEART = new Path2D(`M0 ${SHD} L${-SHD} 0 A${SR} ${SR} 0 0 1 0 ${-SHD} A${S
 const IHEART = new Path2D(`M0 ${-SHD} L${-SHD} 0 A${SR} ${SR} 0 0 0 0 ${SHD} A${SR} ${SR} 0 0 0 ${SHD} 0 Z`);
 // vertical offsets that center each suit on its own outline (same as the preview)
 const SUIT_DY = { diamond: 0, heart: (SLOBE - SHD) / 2, spade: -(SA + SA / 8 - SHD) / 2, club: 0 };
-const RED = '#C8352E', BLK = '#1B1B19', CREAM = '#F4EDE0';
+const RED = '#C8352E', BLK = '#1B1B19', SOFT_BLK = '#2A2A28', CREAM = '#F4EDE0';
 // colorblind friendly suits (Options, Accessibility): a color for each suit, picked so all four stay apart with any colorblindness.
 // card: on the cards; label: lighter, for the dark value labels; list: on the cream table objects list
 const SUITS4 = { on: false,
@@ -840,7 +842,7 @@ const toTex = (c) => {
 // the second set's faces: four color "suits", numbers 0-9, no suit symbol. Same pattern as its back, with the
 // field in the suit's color and the oval in white; a big number sits in the oval, small ones in the corners.
 const OVAL_COLORS = { green: '#2BB24C', blue: '#2E7BE6', red: '#E0352B', yellow: '#F5C21B' };
-const FIELD = { ...OVAL_COLORS, wild: '#151515' };   // a wild card belongs to no color: black, like the back
+const FIELD = { ...OVAL_COLORS, wild: SOFT_BLK };   // a wild card belongs to no color: black, like the back
 // action cards: reverse (arrow-repeat) and skip (ban), Bootstrap Icons paths (MIT), drawn on a 16-unit grid
 const ACTION_ICONS = {
   reverse: [['M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9', 'nonzero'],
@@ -941,7 +943,7 @@ const drawColorSuit = (ctx, colorName) => {
   const s = COLOR_SUITS.suits[colorName], { scale: k, line: w } = COLOR_SUITS;
   if (!s || !COLOR_SUITS.on) return;   // (a wild has no color, so no suit)
   const at = (dx, dy, color) => { ctx.save(); ctx.translate(CW / 2 + dx, COLOR_SUITS.y + dy); ctx.scale(k, k); drawSuit(ctx, s, color); ctx.restore(); };
-  for (let i = 0; i < 24; i++) at(Math.cos(i * Math.PI / 12) * w, Math.sin(i * Math.PI / 12) * w, '#151515');   // the outline: the suit in black, nudged all the way round
+  for (let i = 0; i < 24; i++) at(Math.cos(i * Math.PI / 12) * w, Math.sin(i * Math.PI / 12) * w, SOFT_BLK);   // the outline: the suit in black, nudged all the way round
   at(0, 0, '#FFFFFF');
 };
 const ovalFrontTex = (rank, colorName) => {
@@ -1103,7 +1105,7 @@ const cardFace = (tex) => dither(CARD_LIT, THREE.FrontSide, tex, { emissive: '#f
 const cardSide = new THREE.MeshBasicMaterial({ visible: false });   // edges are paper-thin: nothing to draw
 const deckSide = dither('#F4EDE0', THREE.FrontSide, null, { emissive: '#ffffff', emissiveIntensity: CARD_GLOW * 0.6 });
 // the second set's back: black with a big red oval, turned 45 degrees (same white border as the first set)
-const OVAL_BACK = { color: '#151515', oval: RED, scale: 1.3, rotate: 45 };
+const OVAL_BACK = { color: SOFT_BLK,   /* the black chips' black (Ethan) */ oval: RED, scale: 1.3, rotate: 45 };
 const ovalBackTex = () => {
   const [c, ctx] = makeCanvas();
   ctx.fillStyle = '#FFFFFF'; roundRect(ctx, 0, 0, CW, CHh, 12); ctx.fill();
@@ -2175,7 +2177,7 @@ const CHIP_COLORS = {
   white: { face: '#F4EDE0', ring: '#2A4A7A' },
   red: { face: '#C8452F', ring: '#F4EDE0' },
   blue: { face: '#3460BE', ring: '#F4EDE0' },
-  black: { face: '#2A2A28', ring: '#F4EDE0' },   // brighter than true navy: under the warm bulb anything darker reads as black
+  black: { face: SOFT_BLK, ring: '#F4EDE0' },   // brighter than true navy: under the warm bulb anything darker reads as black
 };
 const chipMatsOf = {};
 for (const [k, c] of Object.entries(CHIP_COLORS)) chipMatsOf[k] = [dither(c.face), dither(c.ring)];
@@ -2938,6 +2940,7 @@ handR.position.copy(restR);
 
 // ---------- controls ----------
 // Left click toggles grabbing; right click flips a card; hold the right button and move the mouse to turn an item.
+// In your hand: right click chooses cards, a click takes the chosen ones out, a long press takes them all (GROUPS).
 // On a pile: click deals you the top card; long-press to pick up the whole pile (then click again to set it down).
 // Aiming at (or carrying) a pile: A gathers every card on the table into it (under it, face down).
 // Carrying a pile or chips: S splits it (the smaller bottom half goes down on the table).
@@ -2956,7 +2959,7 @@ const SENS = 0.0022;                 // radians per pixel of mouse movement (tim
 const APPTOP = false;   // the laptop and its Spotify: put away (Ethan). true brings all of it back: Table objects, Options, the key hints, other people's laptops
 const KEY_ACTIONS = [   // usual key, what it does
   ['arrowleft', 'Move left'], ['arrowright', 'Move right'], ['arrowup', 'Move away'], ['arrowdown', 'Move closer'],
-  [' ', 'Pick up, put down'], ['g', APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile'], ['f', 'Flip, or drop one chip'], ['r', 'Turn'], ['h', 'Your hand'],
+  [' ', 'Pick up, put down'], ['g', APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile, column or hand'], ['f', 'Flip, choose, drop one chip'], ['r', 'Turn'], ['h', 'Your hand'],
   ['a', 'Gather cards or chips'], ['s', 'Split a pile or chips'], ['t', 'Look down at the table'], ['e', 'Table objects'], ['p', 'Players'], ['enter', 'Chat'],
 ];
 const OPTS = { key: 'bt.options', sens: 1, swap: false, suits4: false, music: 100, sfx: 100, voices: 100, read: false, readVol: 100, ui: 100, chat: 100, keys: {} };   // ui: UI scale, %; chat: the same for the chat (its log, bubbles and the line you type in); read, readVol: read text aloud, and how loud; music, sfx, voices: volumes, % of the game's own levels; suits4: colorblind friendly suits; keys: usual key -> your key
@@ -3006,7 +3009,7 @@ const canvas = renderer.domElement;
 const handNdc = new THREE.Vector2();     // your right hand's spot on screen (hand / carry)
 const cursorNdc = new THREE.Vector2();   // the real mouse cursor (used when the mouse isn't captured)
 
-const setMode = (m) => { mode = m; document.body.classList.toggle('handmode', m !== 'look' && !(held && held.light)); };
+const setMode = (m) => { mode = m; if (m === 'look') for (const c of fan) c.chosen = false; document.body.classList.toggle('handmode', m !== 'look' && !(held && held.light)); };
 
 // Fallback for places that block pointer lock (e.g. embedded previews): the cursor aims, drag to look.
 let fallback = false, dragging = false;
@@ -3074,7 +3077,7 @@ document.addEventListener('mousemove', (e) => {
   }
   if (leftDown) {                             // moving with the button down on a pile picks it up
     leftDown.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
-    if (leftDown.moved > DECK_HOLD.px) liftDeck();
+    if (leftDown.moved > DECK_HOLD.px) pressTake(false);
   }
   if (rightDown) {                            // right button held: turn the item with the mouse
     const mx = e.movementX;
@@ -3116,7 +3119,58 @@ let rightDown = null;   // { t, target, moved, rotating }
 // It then stays in your hand like a card (no need to keep the button down): click again to set it down.
 // Drop it off the table and it comes back shuffled.
 const DECK_HOLD = { ms: 220, px: 6 };
-let leftDown = null;    // { deck, t, aim, moved }  (deck: the pile or chip under the press)
+// Groups of cards, in and out of your hand. A pile you carry goes into your hand whole, like a card. Hold the button on
+// one of several loose cards lying over each other (a column) and they all come up, as a pile; hold it on a card in your
+// hand and the whole hand does. Right click cards in your hand to choose them: they stand up, and a click on one takes
+// them all out as a pile. A quick click is still one card. on: false = one card at a time, as before
+const GROUPS = { on: true, ms: 350, lift: 0.02, gap: 5 };   // ms: how long to hold; lift: how far (m) a chosen card stands up; gap: the most room (cards) the hand opens for a pile
+const columnOf = (it) => {   // the loose cards it lies over or under, and theirs, bottom to top
+  const free = (c) => c.card && c.alive && !c.inFan && !c.inDeck && c !== held && !c.remoteHeld && !c.flip && !c.spin && !c.restOn;
+  if (!GROUPS.on || !free(it)) return [it];
+  const all = items.filter(free), found = [it];
+  for (const a of found) for (const b of all) {
+    if (found.includes(b) || Math.hypot(a.mesh.position.x - b.mesh.position.x, a.mesh.position.z - b.mesh.position.z) > 0.11) continue;
+    if (rectsOverlap(cornersOf(a), cornersOf(b))) found.push(b);
+  }
+  return found.sort((a, b) => a.mesh.position.y - b.mesh.position.y || (a.landT || 0) - (b.landT || 0));
+};
+const carryAsPile = (cards, x, z, heading) => {   // these cards (bottom to top), off the table or out of your hand, become the pile you're carrying
+  const list = cards.map((c) => ({ item: c, rank: c.rank, suit: c.suit, set: c.set, down: faceDown(c.mesh) }));
+  for (const c of cards) { clearLean(c); c.alive = false; c.inDeck = true; scene.remove(c.mesh); }
+  const d = makeDeck(list, x, z, heading), m = HT - CARD_L;
+  d.spawn.set(THREE.MathUtils.clamp(x, -m, m), d.restY, THREE.MathUtils.clamp(z, -m, m)); d.spawnRot.set(0, heading, 0);   // off the table, it comes back here
+  pickUp(d);
+};
+const liftColumn = (it) => {
+  const cards = columnOf(it), b = cards[0];
+  if (cards.length < 2) pickUp(it); else carryAsPile(cards, b.mesh.position.x, b.mesh.position.z, cardYaw(b.mesh));
+};
+const chosenWith = (c) => (c.chosen ? fan.filter((o) => o.chosen) : [c]);   // what a click on this card in your hand takes
+const choose = (c) => { if (!GROUPS.on || !c) return; c.chosen = !c.chosen; sfx('Highlight', 0.5); };
+const takeCards = (cards) => {   // out of your hand: one is a card, more are a pile, face up, the leftmost at the bottom
+  if (cards.length < 2) { if (cards[0]) takeFromFan(cards[0]); return; }
+  for (const c of cards) outOfFan(c);
+  const p = cards[0].mesh.position; carryAsPile(cards, p.x, p.z, 0);
+};
+const intoHand = (it, index) => {   // what you're carrying goes into your hand, a pile card by card (its bottom card leftmost)
+  if (!it.deck) { addToFan(it, index); return; }
+  for (let i = flights.length - 1; i >= 0; i--) {   // cards still on their way to it (A): they're in it now
+    const f = flights[i]; if (f.deck !== it) continue;
+    scene.remove(f.mesh); for (const c of f.cards) c.down = true;
+    it.cards.unshift(...f.cards); flights.splice(i, 1);
+  }
+  if (NET.me && !sent.has(it.id)) sent.set(it.id, {});   // (so the others hear that the pile is gone, however briefly you had it)
+  it.alive = false; removeItem(it);
+  it.cards.forEach((c, i) => addToFan(placeLoose(c, 0, 0, 0), index + i));
+};
+const pressTake = (whole) => {   // the button's been let go quickly, or moved (whole: held long enough) on a pile, a column or your hand
+  const { deck, fan: c, card, aim } = leftDown;
+  if (deck) { liftDeck(); return; }
+  leftDown = null; handNdc.copy(aim);
+  if (c) { if (fan.includes(c)) takeCards(whole ? [...fan] : chosenWith(c)); }
+  else if (card.alive && !card.inFan && !card.remoteHeld) { if (whole) liftColumn(card); else pickUp(card); }
+};
+let leftDown = null;    // { deck, t, aim, moved }  (deck: the pile or chip under the press; or fan: a card in your hand; or card: one of a column)
 // the chips stacked with this one, bottom to top
 const chipStack = (c) => items.filter((o) => o.chip && o.alive && !o.riding && !o.spin && !o.pouring && !o.hoovering && (o !== held || o === c)
   && Math.hypot(o.mesh.position.x - c.mesh.position.x, o.mesh.position.z - c.mesh.position.z) < CHIP.r * 0.6)
@@ -3454,24 +3508,28 @@ document.addEventListener('mousedown', (e) => {
   if (mouseBtn(e) === 0 && BULB.aim) { bulbPut(); return; }   // holding the light bulb, with its place lit up: back in it goes
   if (mouseBtn(e) === 2 && mode === 'carry' && held && held.chip) { dropOneChip(); return; }   // carrying chips: right click puts one down
   if (mouseBtn(e) === 2) {
+    const mine = GROUPS.on && (mode === 'hand' || (fallback && mode === 'look')) && fanCardAt(aimNdc());
+    if (mine) { choose(mine); return; }   // a card in your hand: chosen, or not any more
     const target = mode === 'carry' ? held : (mode === 'look' || mode === 'hand') ? pickAt(aimNdc()) : null;
     rightDown = { t: performance.now(), target: target && target.board && target !== held ? null : target, moved: 0, rotating: false };   // (the board turns only while you hold it, so nothing on it is left askew)
     return;
   }
   if (mouseBtn(e) !== 0) return;
   if (mode === 'carry') {
-    if (held && held.card && overFan()) { addToFan(held, insertIndex()); handFlashUntil = performance.now() + 260; held = null; setMode('look'); }
+    if (held && handable(held) && overFan()) { intoHand(held, insertIndex()); handFlashUntil = performance.now() + 260; held = null; setMode('look'); }
     else dropHeld();
     return;
   }
   const aim = aimNdc();
   if (fallback || mode === 'hand') {
     const c = fanCardAt(aim);
+    if (c && GROUPS.on && fan.length > 1) { leftDown = { fan: c, t: performance.now(), aim: aim.clone(), moved: 0 }; return; }   // click or long press, like a pile
     if (c) { handNdc.copy(aim); takeFromFan(c); return; }
   }
   const it = pickAt(aim);
   if (it && it.chip) { handNdc.copy(aim); liftStack(it); hoover = { t: performance.now() / 1000, next: 0 }; return; }   // a chip: the whole stack comes up (hold on: and hoovers up more)
   if (it && it.deck) { leftDown = { deck: it, t: performance.now(), aim: aim.clone(), moved: 0 }; return; }   // click or long press: decided on release / after a moment
+  if (it && it.card && columnOf(it).length > 1) { leftDown = { card: it, t: performance.now(), aim: aim.clone(), moved: 0 }; return; }   // the same, on a column
   if (it) { handNdc.copy(aim); pickUp(it); return; }
   if (bulbUnder(aim)) { handNdc.copy(aim); bulbTake(); return; }
   if (ovUp()) return;   // from above, empty space does nothing
@@ -3483,6 +3541,7 @@ document.addEventListener('mouseup', (e) => {
   if (inPanel(e) && !held && !leftDown && !rightDown) return;
   if (mouseBtn(e) === 0) hoover = null;
   if (mouseBtn(e) === 0) {
+    if (leftDown && !leftDown.deck) { pressTake(false); return; }   // …or the one card (or the ones you've chosen)
     if (leftDown) {                                       // let go quickly: deal the top card
       const d = leftDown.deck; handNdc.copy(leftDown.aim); leftDown = null;
       if (d.alive && d !== held) pickUp(drawFromDeck(d));
@@ -3682,11 +3741,12 @@ const addToFan = (it, index) => {
   it.mesh.scale.setScalar(FAN.scale);
   fan.splice(index, 0, it);
 };
-const takeFromFan = (it) => {
+const handable = (it) => !!it.card || (GROUPS.on && !!it.deck);   // may go into your hand
+const outOfFan = (it) => {
   fan.splice(fan.indexOf(it), 1);
   it.pivot.remove(it.mesh);
   fanRoot.remove(it.pivot);
-  it.inFan = false;
+  it.inFan = it.chosen = false;
   it.mesh.userData.outline.visible = false;
   // back into the room under your hand, face up and flat
   it.mesh.scale.setScalar(1);
@@ -3696,8 +3756,8 @@ const takeFromFan = (it) => {
   ray.setFromCamera(handNdc, camera);
   if (!ray.ray.intersectPlane(holdPlane, it.mesh.position)) ray.ray.at(0.6, it.mesh.position);
   scene.add(it.mesh);
-  pickUp(it);
 };
+const takeFromFan = (it) => { outOfFan(it); pickUp(it); };
 
 // ---------- table snap grid ----------
 // Carry a card near one lying on the table and five spots appear around it: above (further from you), below,
@@ -4486,7 +4546,7 @@ const seatGo = () => {
 // when the voter does. The host's game counts them and does the kicking (if it's the host being kicked, the game of whoever
 // has been here longest does). A kicked player's own game then leaves, and the table keeps a note ('k') so they can't come back.
 // There are no accounts: a player is known by a random id kept in their browser (each table only sees a scramble of it).
-const KICK = { wait: 180, waitHost: true, min: 2 };   // wait: s after joining before you can start a vote (you can still add yours to someone else's; joining again starts it over); waitHost: whoever made the table waits too   // min: votes it takes: more than half of the others, and at least this many (with just two players: the host alone)
+const KICK = { wait: 180, waitHost: true, min: 2, thumbs: 60 };   // wait: s after joining before you can start a vote (you can still add yours to someone else's; joining again starts it over); waitHost: whoever made the table waits too   // min: votes it takes: more than half of the others, and at least this many (with just two players: the host alone)
 const PID = (() => { let p = store.get('bt.pid'); if (!p) { p = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('bt.pid', p); } return p; })();
 const banKey = (room = NET.lbc.myRoom().name) => {
   let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -4509,13 +4569,19 @@ const vote = (target, on) => {
 };
 const voteWait = () => (NET.made && !KICK.waitHost ? 0 : Math.max(0, Math.ceil(KICK.wait - (performance.now() - NET.joinedAt) / 1000)));   // s left before you can start one
 const nameOf = (nr) => (nr === NET.myNr ? 'You' : (NET.players.get(nr) || {}).name || 'Someone');
+const thumbVote = (text) => {   // a thumb in chat counts on a vote that's going: up adds your vote, down takes it back. On the latest vote only, for KICK.thumbs s after its last vote (so a thumb later on is just a thumb), and never on one against you
+  const up = text.includes(':thumbsup:'); if (!NET.me || !NET.voteAt || up === text.includes(':thumbsdown:')) return;   // (neither, or both)
+  const [target, at] = [...NET.voteAt].filter(([nr]) => NET.roster[nr] && tally(nr).votes.length).sort((a, b) => b[1] - a[1])[0] || [];
+  if (!target || target === NET.myNr || performance.now() - at > KICK.thumbs * 1000) return;
+  const { votes, can } = tally(target); if (can && votes.includes(NET.myNr) !== up) vote(target, up);
+};
 const votesRead = () => {   // new votes: say so in the chat log with the count so far (one line for each player being voted on, always the latest), and if there are enough, out they go
   if (!NET.me) return;
-  const seated = seatedNrs(), first = !NET.votesSeen; if (first) NET.votesSeen = new Map();
+  const seated = seatedNrs(), first = !NET.votesSeen; if (first) { NET.votesSeen = new Map(); NET.voteAt = new Map(); }
   for (const target of seated) {
     const { votes, need, can } = tally(target);
     const was = NET.votesSeen.get(target) || [], came = votes.filter((nr) => !was.includes(nr)), went = was.filter((nr) => !votes.includes(nr) && seated.includes(nr));
-    NET.votesSeen.set(target, votes);
+    NET.votesSeen.set(target, votes); if (came.length) NET.voteAt.set(target, performance.now());
     const whom = target === NET.myNr ? 'you' : nameOf(target), count = `${votes.length} of ${need}`;
     if (first) { if (votes.length) chatSay(`Vote to kick ${whom}: ${count}`, `vote${target}`); }
     else if (came.length) chatSay(`${came.map(nameOf).join(' and ')} voted to kick ${whom}: ${count}`, `vote${target}`);
@@ -5055,7 +5121,7 @@ CHAT.form.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = chatCut(emojiCodes(CHAT.input.value).replace(/\s+/g, ' ').trim());
   if (badLine(text)) { if (SLURS.warn) chatNote(SLURS.note); refuse(); return; }   // not sent: it stays in the box to edit
-  if (text) { chatAdd('me', myName(), text, myShirt(), myVoice(), mySkin()); raise(EV.CHAT, { m: text }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); }
+  if (text) { chatAdd('me', myName(), text, myShirt(), myVoice(), mySkin()); raise(EV.CHAT, { m: text }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); thumbVote(text); }
   chatClose();
 });
 CHAT.input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); chatClose(); } e.stopPropagation(); });
@@ -6859,7 +6925,7 @@ for (const id of ['lbStatus', 'lkStatus', 'opNote']) {   // messages that come u
 // ---- the table ----
 const readCard = (c) => { const s = Object.keys(SUIT_SYM).find((k) => k === c.suit); return c.rank === 'wild' ? 'Wild' : s ? `${RANK_SAY[c.rank] || c.rank} of ${SUIT_SAY[SUIT_SYM[s]]}` : cardName(c); };
 const readThing = (it) => {
-  if (fan.includes(it)) return `${readCard(it)}, in your hand`;
+  if (fan.includes(it)) return `${readCard(it)}, in your hand${it.chosen ? ', chosen' : ''}`;
   if (!it.alive || it.inFan) return '';
   if (it.light) return 'Light bulb';
   if (it.card) return faceDown(it.mesh) ? 'Card, face down' : readCard(it);
@@ -6941,6 +7007,7 @@ const optDraw = (note = 'Click a key to change it.') => {
     b.setAttribute('aria-label', `${b.dataset.label}: ${b.textContent}`);
   }
   $('opL').textContent = OPTS.swap ? 'Right click' : 'Left click'; $('opR').textContent = OPTS.swap ? 'Left click' : 'Right click';
+  $('opL2').textContent = OPTS.swap ? 'Hold right click' : 'Hold left click'; $('opR2').textContent = $('opR').textContent;
   $('opSwap').textContent = OPTS.swap ? 'On' : 'Off'; $('opSwap').setAttribute('aria-checked', String(OPTS.swap)); $('opSwap').setAttribute('aria-label', 'Swap mouse buttons');
   $('opSuits').textContent = OPTS.suits4 ? 'On' : 'Off'; $('opSuits').setAttribute('aria-checked', String(OPTS.suits4)); $('opSuits').setAttribute('aria-label', 'Colorblind friendly suits');
   setSuits4(OPTS.suits4);
@@ -7062,7 +7129,7 @@ $('mainmenu').addEventListener('keydown', (e) => {   // Tab stays inside the ope
   const f = [...(mmSheet || document.querySelector('#mainmenu .btns')).querySelectorAll('button, input, a')].filter((b) => b.getClientRects().length), i = f.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
-for (const [what, b] of [['Move', 'Left stick'], ['Look around', 'Right stick'], ['Pick up, put down', 'A'], ['Back', 'B'], ['Flip, or drop one chip', 'X'], [APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile', 'Y'], ['Turn', 'LB'], ['Your hand', 'RB'], ['Gather cards or chips', 'LT'], ['Split a pile or chips', 'RT'], ['Look down at the table', 'View'], ['Table objects', 'Press right stick'], ['Players', 'Press left stick'], ['Pause', 'Menu']]) {   // (shown once a controller is in use)
+for (const [what, b] of [['Move', 'Left stick'], ['Look around', 'Right stick'], ['Pick up, put down', 'A'], ['Back', 'B'], ['Flip, choose, drop one chip', 'X'], [APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile, column or hand', 'Y'], ['Turn', 'LB'], ['Your hand', 'RB'], ['Gather cards or chips', 'LT'], ['Split a pile or chips', 'RT'], ['Look down at the table', 'View'], ['Table objects', 'Press right stick'], ['Players', 'Press left stick'], ['Pause', 'Menu']]) {   // (shown once a controller is in use)
   const p = $('opPad'); if (!p.children.length) { const h = document.createElement('h2'); h.textContent = 'Controller'; p.append(h); }
   const r = document.createElement('div'), t = document.createElement('span'), v = document.createElement('b'); r.className = 'line'; t.textContent = what; v.textContent = b; r.append(t, v); p.append(r);
 }
@@ -7433,6 +7500,7 @@ const kbLift = (whole) => {
   else if (it.deck && whole) { leftDown = { deck: it, t: performance.now(), aim: handNdc.clone(), moved: 0 }; liftDeck(); }
   else if (it.deck) { const c = drawFromDeck(it); if (c) pickUp(c); }
   else if (!whole) pickUp(it);
+  else if (it.card && columnOf(it).length > 1) liftColumn(it);
   if (held) kbGrabbed();
 };
 const kbPut = () => {
@@ -7462,14 +7530,15 @@ const kbKey = (e, k) => {   // true: that was one of these
   if (e.repeat) return true;
   if (k === ' ') {
     if (mode === 'carry' && held) kbPut();
-    else if (mode === 'hand') { const c = fan[KB.fan]; if (c) { KB.at.set(0, 0, HT * 0.55); handNdc.set(0, -0.3); takeFromFan(c); KB.free = KB.socket = KB.bulb = false; } }
+    else if (mode === 'hand') { if (fan[KB.fan]) kbTake(chosenWith(fan[KB.fan])); }
     else kbLift(false);
-  } else if (k === 'g') { if (mode === 'look') kbLift(true); }
+  } else if (k === 'g') { if (mode === 'look') kbLift(true); else if (mode === 'hand' && GROUPS.on && fan.length) kbTake([...fan]); }   // (hand up: the whole hand)
   else if (k === 'f') {
     if (mode === 'carry' && held) { if (held.chip) { const it = held; dropOneChip(); if (!held) KB.item = it; } else if (held.card || held.deck) startFlip(held); }
+    else if (mode === 'hand') choose(fan[KB.fan]);
     else if (mode === 'look') { const it = pickAt(); if (it && (it.card || it.deck)) startFlip(it); }
   } else if (k === 'h') {
-    if (ovUp()) { if (mode !== 'carry' || held.card) { OVERHEAD.on = false; KB.wantHand = true; } }   // (from above your hand isn't in sight: back to your seat first)
+    if (ovUp()) { if (mode !== 'carry' || handable(held)) { OVERHEAD.on = false; KB.wantHand = true; } }   // (from above your hand isn't in sight: back to your seat first)
     else kbHand();
   } else if (chips) {
     if (mode !== 'carry') { KB.item = kbLead(lastAim); kbLift(true); }
@@ -7477,11 +7546,12 @@ const kbKey = (e, k) => {   // true: that was one of these
   }
   return true;
 };
+const kbTake = (cards) => { KB.at.set(0, 0, HT * 0.55); handNdc.set(0, -0.3); takeCards(cards); KB.free = KB.socket = KB.bulb = false; };
 const kbHand = () => {
   if (mode === 'carry') {
-    if (!held || !held.card) return;
+    if (!held || !handable(held)) return;
     KB.last.set(KB.at.x, 0, KB.at.z); kbPointHand();
-    addToFan(held, fan.length); handFlashUntil = performance.now() + 260; held = null; setMode('look'); KB.item = kbNearest(KB.last.x, KB.last.z);
+    intoHand(held, fan.length); handFlashUntil = performance.now() + 260; held = null; setMode('look'); KB.item = kbNearest(KB.last.x, KB.last.z);
   } else if (mode === 'hand') setMode('look');
   else { KB.bulb = false; KB.fan = Math.max(0, fan.length - 1); setMode('hand'); }
 };
@@ -7710,7 +7780,7 @@ function loop() {
   }
 
   // right hand: carrying, raised, or resting
-  const cardOverFan = mode === 'carry' && held && held.card && overFan();
+  const cardOverFan = mode === 'carry' && held && handable(held) && overFan();
   if (mode === 'carry' && held) {
     if (held.light && !ovUp() && (!KB.on || KB.socket)) bulbHold(dt);
     const p = held.mesh.position;
@@ -7820,20 +7890,20 @@ function loop() {
 
   // fan layout: leave a gap where a carried card would go; lift the card under your hand
   const gap = cardOverFan ? insertIndex() : -1;
-  const n = fan.length + (gap >= 0 ? 1 : 0);
-  const hover = mode === 'hand' || (fallback && mode === 'look') ? fanCardAt(aimNdc()) : null;
+  const room = gap < 0 ? 0 : held.deck ? Math.min(GROUPS.gap, held.cards.length) : 1, n = fan.length + room;
+  const hover = mode === 'hand' || (fallback && mode === 'look') ? fanCardAt(aimNdc()) : null, lit = hover ? chosenWith(hover) : [];
   fan.forEach((it, j) => {
-    const slot = j + (gap >= 0 && j >= gap ? 1 : 0);
+    const slot = j + (gap >= 0 && j >= gap ? room : 0);
     it.pivot.rotation.z = THREE.MathUtils.lerp(it.pivot.rotation.z, -slotAngle(slot, n), 0.25);
-    it.mesh.position.y = THREE.MathUtils.lerp(it.mesh.position.y, FAN.radius + cardRise() + (it === hover ? FAN.hoverLift : 0), 0.3);
+    it.mesh.position.y = THREE.MathUtils.lerp(it.mesh.position.y, FAN.radius + cardRise() + (it === hover ? FAN.hoverLift : 0) + (it.chosen ? GROUPS.lift : 0), 0.3);
     setOnTop(it.mesh, true, 8 + slot / 100);   // left to right, all under the fist
     const ol = it.mesh.userData.outline;           // outline sits just behind its card
     ol.visible = true;
     ol.material.depthTest = false;
     ol.position.set(0, 0, 0); ol.layers.set(0);
     ol.renderOrder = 8 + slot / 100 - 0.001;
-    ol.material.color.set(it === hover ? HIGHLIGHT.color : OUTLINE.color);
-    ol.geometry = it === hover ? outlineLitGeo : outlineGeo;
+    ol.material.color.set(lit.includes(it) ? HIGHLIGHT.color : OUTLINE.color);
+    ol.geometry = lit.includes(it) ? outlineLitGeo : outlineGeo;
   });
 
   if (mode !== 'carry') updateSnap();   // hides the grid when you're not carrying a card
@@ -7887,7 +7957,7 @@ function loop() {
   else badge.hide();
   if (fallback && !dragging) canvas.style.cursor = KB.on ? 'none' : aimItem || hover ? 'pointer' : mode === 'carry' ? 'grabbing' : 'grab';
 
-  if (leftDown && performance.now() - leftDown.t > DECK_HOLD.ms) liftDeck();   // held long enough: the whole pile comes up
+  if (leftDown && performance.now() - leftDown.t > (leftDown.deck ? DECK_HOLD.ms : GROUPS.ms)) pressTake(true);   // held long enough: the whole pile (or column, or your whole hand) comes up
   for (const it of items) if (it.flip) stepFlip(it, dt);
   stepFlights(); stepPour(); stepHoover(dt);
   stepPickup();
