@@ -249,6 +249,9 @@
   #tmenu.open .panel { display: block; }
   #tmenu h2 { margin: 0 0 8px; font: 19pt/1 Vividly, sans-serif; color: var(--ui-text); letter-spacing: 0.3px; }
   #tmenu h2 small { font: 16pt/1 Vividly, sans-serif; color: var(--ui-sub); margin-left: 6px; }
+  #tmenu .head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; } #tmenu .head h2 { margin: 0; }
+  #tmClear { box-sizing: border-box; height: 40px; min-width: 150px; padding: 0 16px; border: 2px solid var(--ui-line); border-radius: 999px; background: transparent; color: var(--ui-text); font: inherit; cursor: pointer; }
+  #tmClear:not(:disabled):hover { border-color: var(--ui-gold); } #tmClear.sure { border-color: var(--ui-err) !important; color: var(--ui-err); } #tmClear:disabled { opacity: 0.45; cursor: default; }
   #tmenu .hint { margin: -2px 0 10px; color: var(--ui-sub); }
   #tmenu .avail { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; margin-bottom: 14px; padding: 6px; border: 1px solid var(--ui-line); border-radius: 6px; }
   #tmenu .avail .group { grid-column: 1 / -1; }
@@ -344,9 +347,9 @@
   #chat { --chat: calc(clamp(16pt, 1.4vw, 24pt) * var(--ui-chat)); --chat-w: min(26em, 100vw - 24px); display: none; font: var(--chat)/1.35 Vividly, sans-serif; color: #F4EDE0; }
   body:not(.lobby):not(.menu) #chat { display: block; }
   #chat .log { position: fixed; left: 50%; bottom: calc(1.35em + 56px); width: var(--chat-w); transform: translateX(-50%); z-index: 14; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; max-height: 60vh; overflow: hidden; gap: 6px; pointer-events: none; }
-  #chat .log div { flex: none; box-sizing: border-box; padding: 5px 14px; border-radius: 20px; max-width: 100%; overflow-wrap: anywhere; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='rgba(18,17,15,0.62)'/%3E%3Crect width='1' height='1' fill='rgba(18,17,15,0.96)'/%3E%3Crect x='2' y='2' width='1' height='1' fill='rgba(18,17,15,0.96)'/%3E%3Crect x='2' width='1' height='1' fill='rgba(18,17,15,0.82)'/%3E%3Crect y='2' width='1' height='1' fill='rgba(18,17,15,0.82)'/%3E%3C/svg%3E"); background-size: 4px 4px; image-rendering: pixelated; transition: opacity 0.6s; }
+  #chat .log div { flex: none; box-sizing: border-box; padding: 5px 14px; border-radius: 20px; max-width: 100%; overflow-wrap: anywhere; background-image: var(--chat-back, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='rgba(18,17,15,0.62)'/%3E%3Crect width='1' height='1' fill='rgba(18,17,15,0.96)'/%3E%3Crect x='2' y='2' width='1' height='1' fill='rgba(18,17,15,0.96)'/%3E%3Crect x='2' width='1' height='1' fill='rgba(18,17,15,0.82)'/%3E%3Crect y='2' width='1' height='1' fill='rgba(18,17,15,0.82)'/%3E%3C/svg%3E")); background-size: 4px 4px; image-rendering: pixelated; transition: opacity 0.6s; }
   #chat .log .nm { margin-right: 6px; }
-  #chat .log .hint { opacity: 0.45; padding: 10px 16px; border-radius: 999px; } #chat .log:has(.hint) { bottom: 22px; }   /* right where the line you type in opens */
+  #chat .log .hint { opacity: var(--chat-hint, 0.45); padding: 10px 16px; border-radius: 999px; } #chat .log:has(.hint) { bottom: 22px; }   /* right where the line you type in opens */
   #chat .inp { position: fixed; left: 50%; bottom: 22px; width: var(--chat-w); transform: translateX(-50%); z-index: 14; box-sizing: border-box; display: none; align-items: center; gap: 8px;
     padding: 8px 14px; border-radius: 999px; border: 2px solid var(--ui-gold); background: var(--ui-bg); color: var(--ui-text); }
   #chat.open .inp { display: flex; }
@@ -378,7 +381,7 @@
   #chat .bub.mine::after { display: none; }
   #chat .bub.mine .nm { display: inline; margin-right: 6px; }
   /* keyboard focus: one gold ring everywhere. It lies right over a thing's own edge (gray, or gold when it's picked), so there are never two */
-  #mainmenu button:focus-visible, #mainmenu input:focus-visible, #mainmenu a:focus-visible, #lobby button:focus-visible, #lobby input:focus-visible, #tmenu .tab:focus-visible, #pmenu button:focus-visible, #tmenu .obj:focus-visible, #tmenu .row button:focus-visible, #start button:focus-visible,
+  #mainmenu button:focus-visible, #mainmenu input:focus-visible, #mainmenu a:focus-visible, #lobby button:focus-visible, #lobby input:focus-visible, #tmenu .tab:focus-visible, #pmenu button:focus-visible, #tmenu .obj:focus-visible, #tmenu .row button:focus-visible, #tmClear:focus-visible, #start button:focus-visible,
   body.pad #mainmenu :is(button, input, a):focus, body.pad #lobby :is(button, input):focus, body.pad #tmenu :is(button, .obj):focus, body.pad #pmenu button:focus {
     outline: 4px solid var(--ui-gold) !important; outline-offset: -2px !important; }
   /* gold buttons: a gap, or gold on gold wouldn't show */
@@ -507,14 +510,14 @@
     <h2>Available</h2>
     <p class="hint">Drag onto the table (or press Enter) to put one out.</p>
     <div class="avail" id="tmAvail"></div>
-    <h2>On the table <small id="tmCount"></small></h2>
+    <div class="head"><h2>On the table <small id="tmCount"></small></h2><button type="button" id="tmClear">Clear table</button></div>
     <div class="drop" id="tmTable" aria-live="polite"></div>
   </div>
 </div>
 <div id="mmLads" aria-hidden="true"></div>
 <div id="mainmenu" tabindex="-1">
   <!-- icons: Bootstrap Icons (MIT License, Copyright (c) 2019-2024 The Bootstrap Authors); the music notes are Ethan's own (sprite-10.svg), muted with the x from volume-mute-fill -->
-  <div class="btns"><div class="mutes" role="group" aria-label="Quick settings"><button type="button" id="mmMusic" aria-pressed="false" aria-label="Mute music"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(1.25 1.25) scale(1.35)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(-0.35 3.25) scale(0.95)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g><path d="M13.854 5.646a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmSfx" aria-pressed="false" aria-label="Mute sound effects and voices"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"/><path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"/></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06m7.137 2.096a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmAcc" aria-label="Accessibility" title="Accessibility"><svg viewBox="1 0 9 10" aria-hidden="true"><path fill="#2F3E75" d="M9.5 3A0.5 0.5 0 0 1 10 3.5L10 3.5A0.5 0.5 0 0 1 9.5 4L8 4A1 1 0 0 0 7 5L7 9.5A0.5 0.5 0 0 1 6.5 10L6.5 10A0.5 0.5 0 0 1 6 9.5L6 7.5A0.5 0.5 0 0 0 5.5 7L5.5 7A0.5 0.5 0 0 0 5 7.5L5 9.5A0.5 0.5 0 0 1 4.5 10L4.5 10A0.5 0.5 0 0 1 4 9.5L4 5A1 1 0 0 0 3 4L1.5 4A0.5 0.5 0 0 1 1 3.5L1 3.5A0.5 0.5 0 0 1 1.5 3Z"/><path fill="#2F3E75" d="M4 1.5A1.5 1.5 0 0 1 5.5 0L5.5 0A1.5 1.5 0 0 1 7 1.5L7 1.5A1.5 1.5 0 0 1 5.5 3L5.5 3A1.5 1.5 0 0 1 4 1.5Z"/></svg></button><button type="button" id="mmBug" aria-label="Report a bug" title="Report a bug" hidden><svg viewBox="2 1 7 7" aria-hidden="true"><path fill="#1E1512" d="M8.5 4A.5.5 0 0 1 8.5 5L7.5 5A.5.5 0 0 1 7.5 4ZM8.5 6A.5.5 0 0 1 8.5 7L7.5 7A.5.5 0 0 1 7.5 6ZM2.5 4L3.5 4A.5.5 0 0 1 3.5 5L2.5 5A.5.5 0 0 1 2.5 4ZM2.5 6L3.5 6A.5.5 0 0 1 3.5 7L2.5 7A.5.5 0 0 1 2.5 6ZM3 1.5A.5.5 0 0 1 4 1.5A.5.5 0 0 1 3 1.5ZM7 1.5A.5.5 0 0 1 8 1.5A.5.5 0 0 1 7 1.5ZM4 3A1 1 0 0 1 5 2L6 2A1 1 0 0 1 7 3L7 3.3L4 3.3Z"/><path fill="#E0626C" d="M4 3L7 3A1 1 0 0 1 8 4L8 5.5A2.5 2.5 0 0 1 3 5.5L3 4A1 1 0 0 1 4 3Z"/><path fill="#D9A08D" d="M6 7.5A.5.5 0 0 1 5 7.5L5 5.5A.5.5 0 0 1 6 5.5Z"/></svg></button></div><h1 class="title" id="mmTitle" aria-label="game night">game night</h1><button type="button" id="mmPlay"><span class="play">Play</span><span class="res">Resume</span></button><button type="button" id="mmOptions">Options</button><button type="button" id="mmCredits">Credits</button><button type="button" id="mmQuit">Quit</button><div id="mmSuits" aria-hidden="true"></div></div>
+  <div class="btns"><div class="mutes" role="group" aria-label="Quick settings"><button type="button" id="mmMusic" aria-pressed="false" aria-label="Mute music"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(-0.1 1.25) scale(1.35)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(-0.35 3.25) scale(0.95)"><path d="M1 7.5A1.5 1.5 0 0 1 2.5 6L2.5 6A1.5 1.5 0 0 1 4 7.5L4 7.5A1.5 1.5 0 0 1 2.5 9L2.5 9A1.5 1.5 0 0 1 1 7.5ZM9 7.5A1.5 1.5 0 0 1 7.5 9L7.5 9A1.5 1.5 0 0 1 6 7.5L6 7.5A1.5 1.5 0 0 1 7.5 6L7.5 6A1.5 1.5 0 0 1 9 7.5Z"/><path d="M4 7.5A0.5 0.5 0 0 1 3.5 8L3.5 8A0.5 0.5 0 0 1 3 7.5L3 1.5A0.5 0.5 0 0 1 3.5 1L8.5 1A0.5 0.5 0 0 1 9 1.5L9 7.5A0.5 0.5 0 0 1 8.5 8L8.5 8A0.5 0.5 0 0 1 8 7.5L8 3.5A0.5 0.5 0 0 0 7.5 3L4.5 3A0.5 0.5 0 0 0 4 3.5Z"/></g><path d="M13.854 5.646a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmSfx" aria-pressed="false" aria-label="Mute sound effects and voices"><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"/><path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"/></svg><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06m7.137 2.096a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg></button><button type="button" id="mmAcc" aria-label="Accessibility" title="Accessibility"><svg viewBox="1 0 9 10" aria-hidden="true"><path fill="#2F3E75" d="M9.5 3A0.5 0.5 0 0 1 10 3.5L10 3.5A0.5 0.5 0 0 1 9.5 4L8 4A1 1 0 0 0 7 5L7 9.5A0.5 0.5 0 0 1 6.5 10L6.5 10A0.5 0.5 0 0 1 6 9.5L6 7.5A0.5 0.5 0 0 0 5.5 7L5.5 7A0.5 0.5 0 0 0 5 7.5L5 9.5A0.5 0.5 0 0 1 4.5 10L4.5 10A0.5 0.5 0 0 1 4 9.5L4 5A1 1 0 0 0 3 4L1.5 4A0.5 0.5 0 0 1 1 3.5L1 3.5A0.5 0.5 0 0 1 1.5 3Z"/><path fill="#2F3E75" d="M4 1.5A1.5 1.5 0 0 1 5.5 0L5.5 0A1.5 1.5 0 0 1 7 1.5L7 1.5A1.5 1.5 0 0 1 5.5 3L5.5 3A1.5 1.5 0 0 1 4 1.5Z"/></svg></button><button type="button" id="mmBug" aria-label="Report a bug" title="Report a bug" hidden><svg viewBox="2 1 7 7" aria-hidden="true"><path fill="#1E1512" d="M8.5 4A.5.5 0 0 1 8.5 5L7.5 5A.5.5 0 0 1 7.5 4ZM8.5 6A.5.5 0 0 1 8.5 7L7.5 7A.5.5 0 0 1 7.5 6ZM2.5 4L3.5 4A.5.5 0 0 1 3.5 5L2.5 5A.5.5 0 0 1 2.5 4ZM2.5 6L3.5 6A.5.5 0 0 1 3.5 7L2.5 7A.5.5 0 0 1 2.5 6ZM3 1.5A.5.5 0 0 1 4 1.5A.5.5 0 0 1 3 1.5ZM7 1.5A.5.5 0 0 1 8 1.5A.5.5 0 0 1 7 1.5ZM4 3A1 1 0 0 1 5 2L6 2A1 1 0 0 1 7 3L7 3.3L4 3.3Z"/><path fill="#E0626C" d="M4 3L7 3A1 1 0 0 1 8 4L8 5.5A2.5 2.5 0 0 1 3 5.5L3 4A1 1 0 0 1 4 3Z"/><path fill="#D9A08D" d="M6 7.5A.5.5 0 0 1 5 7.5L5 5.5A.5.5 0 0 1 6 5.5Z"/></svg></button></div><h1 class="title" id="mmTitle" aria-label="game night">game night</h1><button type="button" id="mmPlay"><span class="play">Play</span><span class="res">Resume</span></button><button type="button" id="mmOptions">Options</button><button type="button" id="mmCredits">Credits</button><button type="button" id="mmQuit">Quit</button><div id="mmSuits" aria-hidden="true"></div></div>
   <div class="sheet" id="mmOptSheet" role="dialog" aria-modal="true" aria-labelledby="mmOptT" hidden>
     <h1 id="mmOptT">Options</h1>
     <h2 class="sec"><svg class="ic" viewBox="1 0 9 10" aria-hidden="true"><path fill="#2F3E75" d="M9.5 3A0.5 0.5 0 0 1 10 3.5L10 3.5A0.5 0.5 0 0 1 9.5 4L8 4A1 1 0 0 0 7 5L7 9.5A0.5 0.5 0 0 1 6.5 10L6.5 10A0.5 0.5 0 0 1 6 9.5L6 7.5A0.5 0.5 0 0 0 5.5 7L5.5 7A0.5 0.5 0 0 0 5 7.5L5 9.5A0.5 0.5 0 0 1 4.5 10L4.5 10A0.5 0.5 0 0 1 4 9.5L4 5A1 1 0 0 0 3 4L1.5 4A0.5 0.5 0 0 1 1 3.5L1 3.5A0.5 0.5 0 0 1 1.5 3Z"/><path fill="#2F3E75" d="M4 1.5A1.5 1.5 0 0 1 5.5 0L5.5 0A1.5 1.5 0 0 1 7 1.5L7 1.5A1.5 1.5 0 0 1 5.5 3L5.5 3A1.5 1.5 0 0 1 4 1.5Z"/></svg>Accessibility</h2>
@@ -522,6 +525,7 @@
     <div class="line"><label for="opReadVol">Read aloud volume</label><input type="range" id="opReadVol" min="0" max="100" step="5"><output id="opReadVolV" for="opReadVol"></output></div>
     <div class="line"><label for="opUi">UI scale</label><input type="range" id="opUi" min="80" max="200" step="10"><output id="opUiV" for="opUi"></output></div>
     <div class="line"><label for="opChat">Chat scale</label><input type="range" id="opChat" min="80" max="200" step="10"><output id="opChatV" for="opChat"></output></div>
+    <div class="line"><label for="opSee">Chat transparency</label><input type="range" id="opSee" min="0" max="100" step="5"><output id="opSeeV" for="opSee"></output></div>
     <div class="line"><span>Colorblind friendly suits</span><button type="button" id="opSuits" role="switch"></button></div>
     <h2 class="sec"><svg class="ic" viewBox="2 0 6 10" aria-hidden="true"><path fill="#1E1512" d="M6 3.5A0.5 0.5 0 0 1 5.5 4L5.5 4A0.5 0.5 0 0 1 5 3.5L5 2.4A0.4 0.4 0 0 0 4.6 2L3 2A1 1 0 0 1 2 1L2 0.5A0.5 0.5 0 0 1 2.5 0L2.5 0A0.5 0.5 0 0 1 3 0.5L3 0.8A0.2 0.2 0 0 0 3.2 1L4.5 1A1.5 1.5 0 0 1 6 2.5Z"/><path fill="#8F8F8F" d="M3 5.5A2.5 2.5 0 0 1 5.5 3L5.5 3A2.5 2.5 0 0 1 8 5.5L8 7.5A2.5 2.5 0 0 1 5.5 10L5.5 10A2.5 2.5 0 0 1 3 7.5Z"/><path fill="#5c5c5c" d="M5 4.5A0.5 0.5 0 0 1 5.5 4L5.5 4A0.5 0.5 0 0 1 6 4.5L6 5.5A0.5 0.5 0 0 1 5.5 6L5.5 6A0.5 0.5 0 0 1 5 5.5Z"/></svg>Mouse</h2>
     <div class="line"><label for="opSens">Camera sensitivity</label><input type="range" id="opSens" min="0.2" max="4" step="0.1"><output id="opSensV" for="opSens"></output></div>
@@ -1109,6 +1113,26 @@ const gridAt = (p) => {
   return { c, r, ...fromBoard((c + 0.5) * CHESS.sq - half, (r + 0.5) * CHESS.sq - half) };
 };
 const sameSquare = (a, b) => a && b && a.c === b.c && a.r === b.r;
+const squareMid = (c, r) => fromBoard((c + 0.5 - CHESS.n / 2) * CHESS.sq, (r + 0.5 - CHESS.n / 2) * CHESS.sq);
+// carrying something over the board: a square only pulls near its middle, and between squares it follows your hand, so it
+// can go corner to corner. The square it'll land in changes the same way: past a corner, straight to the one diagonally
+// across, without flicking through the two beside it. (All in squares: pull: full, then none, this far from the middle;
+// keep: the last square stays till you're this far from its middle, within near of another's, or your hand rests: under still in wait s)
+const SQ = { pull: [0.3, 0.5], keep: 1, near: 0.45, wait: 0.15, still: 0.07 };
+const landSquare = (it, p) => {
+  const g = gridAt(p), q = it.sq, now = performance.now() / 1000;
+  if (!q || Math.hypot(p.x - it.sqX, p.z - it.sqZ) > SQ.still * CHESS.sq) { it.sqX = p.x; it.sqZ = p.z; it.sqT = now; }
+  if (g && q && !sameSquare(g, q) && now - it.sqT < SQ.wait && Math.hypot(p.x - g.x, p.z - g.z) > SQ.near * CHESS.sq) {
+    const m = squareMid(q.c, q.r);
+    if (Math.hypot(p.x - m.x, p.z - m.z) < SQ.keep * CHESS.sq) return { c: q.c, r: q.r, ...m };
+  }
+  it.sq = g && { c: g.c, r: g.r };
+  return g;
+};
+const squarePull = (p, g) => {   // p, moved toward the square's middle as much as it pulls there
+  const d = Math.hypot(p.x - g.x, p.z - g.z) / CHESS.sq, k = 1 - THREE.MathUtils.smoothstep(d, SQ.pull[0], SQ.pull[1]);
+  p.x += (g.x - p.x) * k; p.z += (g.z - p.z) * k;
+};
 // Card faces partly light themselves so the orange bulb only warms them a little instead of
 // turning them yellow; corners are cut out of the face art with alphaTest (rounded corners).
 const CARD_LIT = '#8a8a8a', CARD_GLOW = 0.62;
@@ -1700,6 +1724,7 @@ const colliderFor = (it) => {
   if (it.deck) { const s = deckShape(it); it.shapeKey = s.key; return { desc: s.desc, mat: RB.deck }; }
   if (it.board) return { desc: RAPIER.ColliderDesc.cuboid(BOARD_W / 2 * PS, CHESS.h / 2 * PS, BOARD_W / 2 * PS), mat: RB.board };
   if (it.die) return { desc: RAPIER.ColliderDesc.cuboid(DIE.size / 2 * PS, DIE.size / 2 * PS, DIE.size / 2 * PS), mat: RB.solid };
+  if (it.man) return { desc: RAPIER.ColliderDesc.cylinder(it.floorHalf * PS, it.r * PS), mat: RB.solid };
   if (it.light) return { desc: RAPIER.ColliderDesc.ball(0.035 * PS), mat: RB.bulb };   // the light bulb: a round glass (its cap is added below), so it can't stand on it
   return { desc: hullOf(it.mesh.geometry), mat: RB.solid };
 };
@@ -1708,6 +1733,7 @@ const attachCollider = (it) => {
   desc.setFriction(mat.friction).setRestitution(mat.bounce || 0);
   if (mat.density) desc.setDensity(mat.density);
   it.collider = world.createCollider(desc, it.body);
+  if (it.man) it.collider.setCollisionGroups(GROUP_MAN);
   if (it.light) world.createCollider(RAPIER.ColliderDesc.cylinder(SCREW.h / 2 * PS, SCREW.r * PS).setTranslation(0, (SCREW_TOP - SCREW.h / 2) * PS, 0)
     .setFriction(mat.friction).setRestitution(mat.bounce).setDensity(mat.cap), it.body);   // the metal cap, heavier than the glass: it's what tips the bulb over
 };
@@ -1720,12 +1746,16 @@ const vQ = (q) => ({ x: q.x, y: q.y, z: q.z, w: q.w });
 // still bump everything loose on the table
 const GROUP_LOOSE = (0x0001 << 16) | 0xFFFF, GROUP_CARRIED = (0x0002 << 16) | 0xFFFD;
 const GROUP_LEFT = (0x0004 << 16) | 0xFFFD;   // just left behind by something picked up from under it: doesn't touch carried things for a moment
+// chessmen: a carried one passes the ones standing on the board without knocking into them
+const GROUP_MAN = (0x0008 << 16) | 0xFFFF, GROUP_MAN_CARRIED = (0x0002 << 16) | 0xFFF5;
+const looseGroup = (it) => (it.man ? GROUP_MAN : GROUP_LOOSE), carriedGroup = (it) => (it.man ? GROUP_MAN_CARRIED : GROUP_CARRIED);
 const KIN = RAPIER.RigidBodyType.KinematicPositionBased, DYN = RAPIER.RigidBodyType.Dynamic, FIXED = RAPIER.RigidBodyType.Fixed;
 const ensureBody = (it) => {
   if (it.body) return it.body;
   poseOf(it);
   const desc = (it.card ? RAPIER.RigidBodyDesc.kinematicPositionBased() : RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setLinearDamping(0.05).setAngularDamping(spinDampOf(it)))
     .setTranslation(wp.x * PS, wp.y * PS, wp.z * PS).setRotation(vQ(wq));
+  if (it.man) desc.lockRotations();   // chessmen never tip over
   it.body = world.createRigidBody(desc);
   attachCollider(it);
   it.lastP = wp.clone(); it.lastQ = wq.clone(); it.kv = new THREE.Vector3();
@@ -1762,7 +1792,7 @@ const placeDown = (members) => {
   }
   // brought down to a short height over where it'll land, then let go: it still drops the last bit and lands,
   // rather than falling the whole way from your hand (and knocking things about) or appearing there at once
-  drop -= RB.placeGap + (solid.every((m) => m.chip) ? RB.dropFromChip : RB.dropFrom);
+  drop -= RB.placeGap + (solid.every((m) => m.chip || m.man) ? RB.dropFromChip : RB.dropFrom);
   for (const m of solid) { if (drop > 0 && m.mesh.parent === scene) m.mesh.position.y -= drop; m.kv.set(0, 0, 0); }
   if (!(drop > 0)) return false;
   return true;
@@ -1816,7 +1846,7 @@ const stepPhysics = (dt) => {
   for (const it of live) if (!it.card && (!it.board || it.loose)) physItems.add(it);   // cards have no body at all: the game places them, nothing collides with them (the chessboard has one only while it's loose: see stepBoard)
   // 1. hand the game's moves to the bodies
   for (const it of physItems) {
-    const on = live.has(it) && it.alive && !it.inFan && !it.inDeck;
+    const on = live.has(it) && it.alive && !it.inFan && !it.inDeck && !(it.riding && it.riding.board);   // (on the board you're moving: part of it)
     if (!on) { if (it.body && it.body.isEnabled()) it.body.setEnabled(false); continue; }
     const b = ensureBody(it);
     poseOf(it);
@@ -1838,7 +1868,7 @@ const stepPhysics = (dt) => {
     } else if (driven(it)) {
       // held, carried, flipping: still a real body, steered toward where the game wants it each step. It shoves what's
       // in the way with its own weight instead of ramming through, so a light bump nudges rather than launches.
-      if (!it.steer) { it.steer = true; it.leftUntil = 0; it.collider.setCollisionGroups(GROUP_CARRIED); b.setGravityScale(0, true); b.setLinearDamping(0); b.setAngularDamping(0); it.kTo.copy(it.lastP); it.kToQ.copy(it.lastQ); }
+      if (!it.steer) { it.steer = true; it.leftUntil = 0; it.collider.setCollisionGroups(carriedGroup(it)); b.setGravityScale(0, true); b.setLinearDamping(0); b.setAngularDamping(0); it.kTo.copy(it.lastP); it.kToQ.copy(it.lastQ); }
       if (it.jump) {                                 // just picked up: the body jumps to where it's held, rather than traveling there
         it.jump = false;
         b.setTranslation(vP(wp), false); b.setRotation(vQ(wq), false); b.setLinvel({ x: 0, y: 0, z: 0 }, false); b.setAngvel({ x: 0, y: 0, z: 0 }, false);
@@ -1850,7 +1880,7 @@ const stepPhysics = (dt) => {
       it.lastP.copy(wp); it.lastQ.copy(wq);
     } else {
       if (it.steer) {                                // just let go: it leaves with the speed it was moving at
-        it.steer = false; it.collider.setCollisionGroups(GROUP_LOOSE); b.setGravityScale(1, true); b.setLinearDamping(0.05); b.setAngularDamping(spinDampOf(it));
+        it.steer = false; it.collider.setCollisionGroups(looseGroup(it)); b.setGravityScale(1, true); b.setLinearDamping(0.05); b.setAngularDamping(spinDampOf(it));
         const t = b.translation();
         // where the game put it, unless that's just where the body was blocked from going (keep the body's honest spot)
         if (it.forcePlace || Math.hypot(t.x / PS - wp.x, t.y / PS - wp.y, t.z / PS - wp.z) > RB.snapAway) { b.setTranslation(vP(wp), true); b.setRotation(vQ(wq), true); }
@@ -1869,7 +1899,7 @@ const stepPhysics = (dt) => {
           if (o && o.steer) { inside = true; return false; } return true;
         });
         if (inside) it.leftUntil = now + 0.1;
-        else { it.leftUntil = 0; it.collider.setCollisionGroups(GROUP_LOOSE); }
+        else { it.leftUntil = 0; it.collider.setCollisionGroups(looseGroup(it)); }
       }
     }
   }
@@ -1945,6 +1975,7 @@ const stepPhysics = (dt) => {
   // 4. off the table and down on the floor: gone, and back in a moment; a pile set down over cards takes them in
   for (const it of items) {
     if (it.card || !it.alive || driven(it) || !it.body) continue;
+    if (it.man) manOverEdge(it);
     const p = it.mesh.position, onTable = Math.abs(p.x) < HT && Math.abs(p.z) < HT;
     if (!onTable && p.y < 0.1) {
       it.alive = false; it.justDropped = false;
@@ -2973,9 +3004,9 @@ const KEY_ACTIONS = [   // usual key, what it does
   [' ', 'Pick up, put down'], ['g', APPTOP ? 'Lift a pile, use Apptop' : 'Lift a pile, column or hand'], ['f', 'Flip, choose, drop one chip'], ['r', 'Turn'], ['h', 'Your hand'],
   ['a', 'Gather cards or chips'], ['s', 'Split a pile or chips'], ['t', 'Look down at the table'], ['e', 'Table objects'], ['p', 'Players'], ['enter', 'Chat'],
 ];
-const OPTS = { key: 'bt.options', sens: 1, swap: false, suits4: false, music: 100, sfx: 100, voices: 100, read: false, readVol: 100, ui: 100, chat: 100, keys: {} };   // ui: UI scale, %; chat: the same for the chat (its log, bubbles and the line you type in); read, readVol: read text aloud, and how loud; music, sfx, voices: volumes, % of the game's own levels; suits4: colorblind friendly suits; keys: usual key -> your key
-const optsReset = () => { OPTS.sens = 1; OPTS.swap = false; OPTS.suits4 = false; OPTS.read = false; OPTS.readVol = 100; OPTS.ui = OPTS.chat = 100; OPTS.music = OPTS.sfx = OPTS.voices = 100; for (const [k] of KEY_ACTIONS) OPTS.keys[k] = k; };
-const optsSave = () => { try { localStorage.setItem(OPTS.key, JSON.stringify({ sens: OPTS.sens, swap: OPTS.swap, suits4: OPTS.suits4, music: OPTS.music, sfx: OPTS.sfx, voices: OPTS.voices, read: OPTS.read, readVol: OPTS.readVol, ui: OPTS.ui, chat: OPTS.chat, keys: OPTS.keys })); } catch {} };
+const OPTS = { key: 'bt.options', sens: 1, swap: false, suits4: false, music: 100, sfx: 100, voices: 100, read: false, readVol: 100, ui: 100, chat: 100, see: 30, keys: {} };   // ui: UI scale, %; chat: the same for the chat (its log, bubbles and the line you type in); see: how see-through the dark behind the chat log's words is, % (0 solid, 30 the usual look, 100 none); read, readVol: read text aloud, and how loud; music, sfx, voices: volumes, % of the game's own levels; suits4: colorblind friendly suits; keys: usual key -> your key
+const optsReset = () => { OPTS.sens = 1; OPTS.swap = false; OPTS.suits4 = false; OPTS.read = false; OPTS.readVol = 100; OPTS.ui = OPTS.chat = 100; OPTS.see = 30; OPTS.music = OPTS.sfx = OPTS.voices = 100; for (const [k] of KEY_ACTIONS) OPTS.keys[k] = k; };
+const optsSave = () => { try { localStorage.setItem(OPTS.key, JSON.stringify({ sens: OPTS.sens, swap: OPTS.swap, suits4: OPTS.suits4, music: OPTS.music, sfx: OPTS.sfx, voices: OPTS.voices, read: OPTS.read, readVol: OPTS.readVol, ui: OPTS.ui, chat: OPTS.chat, see: OPTS.see, keys: OPTS.keys })); } catch {} };
 optsReset();
 try {
   const o = JSON.parse(localStorage.getItem(OPTS.key)) || {};
@@ -2985,6 +3016,7 @@ try {
   OPTS.read = o.read === true;
   if (o.ui >= 80 && o.ui <= 200) OPTS.ui = OPTS.chat = o.ui;   // (saved before chat had its own: chat keeps the size it was)
   if (o.chat >= 80 && o.chat <= 200) OPTS.chat = o.chat;
+  if (o.see >= 0 && o.see <= 100) OPTS.see = o.see;
   if (o.voices === undefined) o.voices = o.sfx;   // (saved when they shared a slider)
   for (const k of ['music', 'sfx', 'voices', 'readVol']) if (o[k] >= 0 && o[k] <= 100) OPTS[k] = o[k];
   const saved = o.keys || {}, mine = KEY_ACTIONS.map(([k]) => k).filter((k) => typeof saved[k] === 'string' && saved[k]), ks = mine.map((k) => saved[k]);
@@ -3003,6 +3035,16 @@ const uiScale = () => {   // everything written on the screen (menus, chat, labe
   document.documentElement.style.setProperty('--ui-chat', OPTS.chat / 100);   // chat has its own
 };
 uiScale(); addEventListener('resize', uiScale);
+const chatSee = () => {   // the dark behind the chat log's words, more or less see-through; the words themselves never fade. The game's own gold lines, the bubbles and the line you type in are always solid
+  const t = OPTS.see, st = document.documentElement.style;
+  if (t === 30) { st.removeProperty('--chat-back'); st.removeProperty('--chat-hint'); return; }   // the usual look, as in the CSS
+  const a = (v) => (t < 30 ? 1 - (1 - v) * t / 30 : v * (100 - t) / 70).toFixed(3), dot = (x, y, w, v) => `<rect x='${x}' y='${y}' width='${w}' height='${w}' fill='rgba(18,17,15,${a(v)})'/>`;
+  // (each dot has its own square, not one on top of another, so 0 is solid and 100 is nothing)
+  let dots = ''; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) dots += dot(x, y, 1, (x === 0 && y === 0) || (x === 2 && y === 2) ? 0.985 : (x === 2 && y === 0) || (x === 0 && y === 2) ? 0.932 : 0.62);   // (the CSS's dots, with what's under them counted in)
+  st.setProperty('--chat-back', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'>${dots}</svg>`)}")`);
+  st.setProperty('--chat-hint', t < 30 ? (1 - 0.55 * t / 30).toFixed(3) : 0.45);   // "Enter to chat" is faint as a whole: it firms up too
+};
+chatSee();
 const volOf = (k) => (OPTS[k] / 100) ** 2;   // a slider's place as loudness: squared, so halfway sounds about half as loud
 const keyAct = (key) => {
   const p = key.toLowerCase();
@@ -3226,6 +3268,7 @@ const chipSpot = (x, z, color, n, skip) => {
 const solidThing = (o) => !o.chip && !o.card && !o.deck && !o.board;
 const footOf = (o) => {
   if (o.chip) return CHIP.r;
+  if (o.man) return o.r;
   if (o._foot == null) {
     const q = o.mesh.quaternion.clone(); o.mesh.quaternion.identity(); o.mesh.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(o.mesh); o.mesh.quaternion.copy(q); o.mesh.updateMatrixWorld(true);
@@ -3472,19 +3515,21 @@ const spillChips = (group, near) => {
 };
 const snapChipToGrid = (c) => {
   if (!c || !c.chip || (c.kv && c.kv.length() > RB.placeSpeed)) return;   // (a flick lands where it lands)
-  const g = gridAt(c.mesh.position);
+  const g = CHESS.on && c.landing || gridAt(c.mesh.position);   // (where the ring was)
   if (g) { c.mesh.position.x = g.x; c.mesh.position.z = g.z; c.mesh.updateMatrixWorld(true); }
 };
-const dropHeld = () => {
+const dropHeld = (take = false) => {   // take: you set it down yourself, so a chessman may capture
   const gentle = held && !(held.kv && held.kv.length() > RB.placeSpeed);
   if (held && held.chip && !chipTarget && gentle) snapChipToGrid(held);
   const spill = held && held.chip && !chipTarget && gentle ? wrongPlace([held, ...(held.riders || []).filter((o) => o.chip)]) : null;
   if (held && held.chip && !chipTarget && !spill && !(held.riders || []).length) moveToChipSpot(held);
+  let cap = null;
+  if (held && held.man && gentle) cap = manToSpot(held, CHESS.on && held.landing, take).cap;   // a chessman: to the middle of an empty square, or the one it captures in
   settleHeld();                               // snaps a card into a lit grid spot, if any
   if (held && held.alive) { held.justDropped = true; landed(held); }
   if (held && held.die) startRoll(held, heldVel);   // let go of the die: it rolls
   if (held && held.board) boardLetGo(held);   // the chessboard: thrown, let go past the edge, or put down
-  const group = held ? [held, ...(held.riders || [])] : [];
+  const group = held ? [held, ...(!held.board && held.riders || [])] : [];   // (the board keeps what's on it until it lies: see stepBoard)
   if (held && held.chip && group.length > 1) for (const o of group) o.throwCap = RB.maxThrowPile;   // a flicked pile of chips only slides a little
   // what rides on it lets go exactly where it sits on it. (Each body trails its spot a little while carried, and
   // they don't collide with each other then; let go like that, one would start inside another and burst out of it,
@@ -3498,16 +3543,18 @@ const dropHeld = () => {
     }
     for (const o of group) o.forcePlace = true;
   }
-  if (held && held.riders) {                  // a carried chip stack: the riders become loose chips again, sitting on it
+  if (held && held.riders && !held.board) {   // a carried chip stack: the riders become loose chips again, sitting on it
     for (const o of held.riders) { scene.attach(o.mesh); o.riding = null; o.vy = 0; landed(o); }
     held.riders = null;
   }
   if (spill) spillChips(group.filter((o) => o.chip), spill);   // over a stack they don't belong on: they spill off it
   else if (held && held.chip && group.length > 1 && !(held.kv && held.kv.length() > RB.placeSpeed)) startPour(group);   // a stack: chips fall into a column
+  else if (cap) { held.mesh.position.y = BOARD_TOP + held.floorHalf + RB.placeGap + RB.dropFromChip; held.kv.set(0, 0, 0); held.forcePlace = true; }   // (onto its square: what's in it is leaving)
   else if (held && !held.card) placeDown(group);   // let go gently: set down on what's below, not dropped from hand height
   if (held) held.heldByButton = false;
   held = null;                                // otherwise it drops where it is
   setMode('look');
+  if (cap) pickUp(cap);                       // captured: into your hand, with the pickup sound
 };
 const inPanel = (e) => e.target && e.target.closest && e.target.closest('#tmenu, #pmenu');   // the objects panel and the Players menu take their own clicks
 document.addEventListener('mousedown', (e) => {
@@ -3528,7 +3575,7 @@ document.addEventListener('mousedown', (e) => {
   if (mouseBtn(e) !== 0) return;
   if (mode === 'carry') {
     if (held && handable(held) && overFan()) { intoHand(held, insertIndex()); handFlashUntil = performance.now() + 260; held = null; setMode('look'); }
-    else dropHeld();
+    else dropHeld(true);
     return;
   }
   const aim = aimNdc();
@@ -3580,7 +3627,7 @@ addEventListener('resize', () => {
 // ---------- items: pick up, drop, respawn ----------
 const REACH = 1.2;             // how far (m, horizontally) you can carry an item from your seat
 const RESPAWN_MS = 1000;       // testing: items that hit the floor come back after this long
-const looseMeshes = () => items.filter((it) => it.alive && !it.inFan && it !== held && !it.remoteHeld).map((it) => it.mesh);
+const looseMeshes = () => items.filter((it) => it.alive && !it.inFan && it !== held && !it.remoteHeld && !it.riding).map((it) => it.mesh);
 const itemOf = (mesh) => items.find((it) => it.mesh === mesh);
 const AIM_ASSIST_PX = 34;     // a click this close (px) to an item still grabs it
 const AIM_STICK = 1.8;        // once something is lit, it stays lit until you're this many times further away
@@ -3597,7 +3644,7 @@ const pickAt = (ndc) => {
   const hit = ray.intersectObjects(looseMeshes(), false)[0];
   const under = hit && itemOf(hit.object);
   if (under && !under.board) return under;                  // pointing right at something always wins (but a piece close by wins over the board it's on)
-  const free = (it) => it && it.alive && !it.inFan && it !== held && !it.remoteHeld && !it.pouring && !it.hoovering;
+  const free = (it) => it && it.alive && !it.inFan && it !== held && !it.remoteHeld && !it.riding && !it.pouring && !it.hoovering;
   if (free(lastAim) && !lastAim.board && screenDist(lastAim, ndc) < AIM_ASSIST_PX * AIM_STICK) return lastAim;
   let best = null, bestD = AIM_ASSIST_PX;
   for (const it of items) {
@@ -3628,7 +3675,7 @@ const restingOn = (base) => {
 // which of a thing's own axes should point up while it's carried: the pyramid stands on its base; a die on whichever
 // face is nearest down; a chip or a deck lies flat on whichever side it was on (a face-up deck stays face up)
 const upAxisOf = (it) => {
-  if (it.mesh === pyramid || it.laptop || it.board || it.light) return new THREE.Vector3(0, 1, 0);   // (a laptop: base down)
+  if (it.man || it.mesh === pyramid || it.laptop || it.board || it.light) return new THREE.Vector3(0, 1, 0);   // (a laptop: base down)
   const axes = it.die ? [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] : [[0, 1, 0], [0, -1, 0]];
   let best = null, bd = -2;
   for (const a of axes) {
@@ -3645,7 +3692,7 @@ const pickUp = (it) => {
   it.upAxis = it.card ? null : upAxisOf(it);
   it.jump = true; for (const o of it.riders || []) o.jump = true;   // straight into your hand: no traveling there through what's around it
   held = it;
-  it.stackOn = null;
+  it.stackOn = it.landing = it.sq = null;
   it.carryYaw = cardYaw(it.mesh);   // its own turn: a grid spot squares it up only while you're over it
   it.vy = 0;
   holdPlane.constant = -(it.restY + LIFT);   // carry height depends on the item
@@ -3677,6 +3724,7 @@ const stepRespawns = () => {
 const respawn = (it) => {
   it.fell = false;
   it.mesh.position.copy(it.spawn);
+  if (it.man) manToSpot(it);           // (its square may be taken by now)
   it.mesh.position.y += 0.25;          // drops back onto its spot
   it.mesh.rotation.copy(it.spawnRot);
   resetMotion(it); landed(it);
@@ -3963,7 +4011,9 @@ const chipGhost = (() => {
   return m;
 })();
 const updateChipGhost = (aim) => {
-  const g = mode === 'carry' && held && held.chip && !hoover ? gridAt(aim) : null;
+  let g = mode === 'carry' && held && (held.man || held.chip && !hoover) ? landSquare(held, aim) : null;
+  if (g && held.man) g = manSpot(held, g, true);
+  if (held) held.landing = g;
   chipGhost.visible = !!g;
   if (g) chipGhost.position.set(g.x, BOARD_TOP + 0.0004, g.z);
 };
@@ -3972,7 +4022,7 @@ const updateChipMagnet = (aim) => {
   updateChipGhost(aim);
   if (mode !== 'carry' || !held || !held.chip || hoover) return;   // (no magnet while you're hoovering)
   let best = null, bd = CHIP.r * CHIP_STACK.reach;
-  const sq = gridAt(aim);
+  const sq = held.landing;
   for (const c of items) {
     if (!c.chip || c === held || !c.alive || c.spin || c.riding || c.hoovering || c.pouring) continue;
     if (sq && !sameSquare(gridAt(c.mesh.position), sq)) continue;   // on the board: only the stack in this square
@@ -4785,11 +4835,12 @@ connect();   // look for tables straight away
 const SYNC = { stale: 1.0, rate: 12, settle: 0.8, posEps: 0.0003, rotEps: 0.00002, follow: 22, snap: 0.25, keyframe: 2 };
 const netById = new Map();
 const byNid = (id) => { let it = netById.get(id); if (it && items.includes(it)) return it; it = items.find((o) => o.id === id); if (it) netById.set(id, it); return it || null; };
-const kindOf = (it) => (it.deck ? 'deck' : it.card ? 'card' : it.chip ? 'chip' : it.mesh === pyramid ? 'pyr' : it.laptop ? 'lap' : it.board ? 'brd' : it.light ? 'blb' : it.die ? 'die' : 'x');
+const kindOf = (it) => (it.deck ? 'deck' : it.card ? 'card' : it.chip ? 'chip' : it.mesh === pyramid ? 'pyr' : it.laptop ? 'lap' : it.board ? 'brd' : it.light ? 'blb' : it.man ? 'man' : it.die ? 'die' : 'x');
 const sigOf = (it) => (it.deck ? `${it.alive}|${it.ver}` : it.card ? `${it.alive}|${!!it.inDeck}|${!!it.inFan}` : it.screen ? `${it.alive}|${it.screen.sig()}` : it.board ? `${it.alive}|${!!it.loose}` : `${it.alive}`);
 const descOf = (it) => {
   const d = { id: it.id, k: kindOf(it), a: it.alive ? 1 : 0 };
   if (it.chip) d.c = it.color;
+  if (it.man) { d.c = it.side; d.p = it.man; }
   if (it.card) { d.r = it.rank; d.s = it.suit; d.set = it.set || 'red'; d.dk = it.inDeck ? 1 : 0; d.hand = it.inFan ? 1 : 0; }
   if (it.deck) d.cards = it.cards.map((c) => [c.rank, c.suit, c.set || 'red', c.down ? 1 : 0, c.item ? c.item.id : 0]);
   if (it.screen) d.ap = it.screen.desc();   // a laptop: what's on its screen (Apptop)
@@ -4836,6 +4887,7 @@ const makeFromDesc = (d, pose) => {
   else if (d.k === 'lap' && APPTOP) it = makeLaptop(p.x, p.z);
   else if (d.k === 'brd') { setBoard(true); it = BOARD; }
   else if (d.k === 'blb') it = makeBulb(p);
+  else if (d.k === 'man' && Object.hasOwn(MEN_ART, d.p)) it = makeMan(d.c === 'black' ? 'black' : 'white', d.p, p.x, p.z);
   if (!it) return null;
   it.id = d.id; netById.set(it.id, it);
   it.mesh.position.copy(p); it.mesh.quaternion.copy(q);
@@ -5390,7 +5442,7 @@ const colorCards = () => {
 };
 // a clear spot for something r m round: off the board, inside the table's edge, nearest the front of your side
 const SPAWN = { pref: [0, 0.33], step: 0.02, edge: 0.06, gap: 0.012 };
-const roundOf = (it) => (it.deck || it.card ? 0.056 : it.chip ? CHIP.r : it.mesh === pyramid ? 0.056 : it.laptop ? 0.15 : 0.04);
+const roundOf = (it) => (it.man ? it.r : it.deck || it.card ? 0.056 : it.chip ? CHIP.r : it.mesh === pyramid ? 0.056 : it.laptop ? 0.15 : 0.04);
 const freeSpot = (r, near = SPAWN.pref) => {   // near: as close to here as it can be
   let best = null, bd = Infinity;
   const lim = HT - SPAWN.edge - r;
@@ -6135,7 +6187,7 @@ const sfxLandings = (dt) => {
     const dy = y - it.sfxY; it.sfxY = y;
     if (dy < -1e-5) it.sfxFall += -dy;                       // coming down (a bounce up in between still counts as one fall)
     else if (dy < 1e-5) {                                    // stopped: if it came down far enough, it landed
-      if (it.sfxFall > SFX.fall) sfx(it.chip || it.light ? 'Clicked_In' : it.card || it.deck ? 'Clicked_Out' : 'Dialogue_Blip', 0.35 + 0.65 * Math.min(1, it.sfxFall / SFX.full));
+      if (it.sfxFall > SFX.fall) sfx(it.chip || it.light || it.man ? 'Clicked_In' : it.card || it.deck ? 'Clicked_Out' : 'Dialogue_Blip', 0.35 + 0.65 * Math.min(1, it.sfxFall / SFX.full));
       it.sfxFall = 0;
     }
   }
@@ -6207,8 +6259,198 @@ const makeLaptop = (x, z, yaw = 0) => {
   it.screen = laptopScreen(it); m.material[2] = it.screen.mat;
   return it;
 };
+// ---------- chessmen: Ethan's drawings, standing on the table and always facing you ----------
+// Each is a flat picture (drawn from the shapes below, bottom layer first; b: the piece's color, t: its trim), turned to
+// face whoever's looking, like the people are. To the physics it's an upright cylinder that can't tip over. From above
+// the pictures lie flat, small enough for a square each. They go to the middle of a square, like chips (see manSpot).
+const MEN = { on: true,   // false: not in the Table objects menu
+  layer: 0.00015,   // m between a picture's layers
+  fit: 0.95,   // how much of a square the biggest piece takes up, border and all. They're all drawn to one scale, so they keep the drawings' proportions
+  edge: 'fuzzy',   // the border round a piece: one of edges. w: how wide (m); fuzz: a dithered edge this much wider still; heavy: thicker toward one side and down, like a brush line (m)
+  edges: { none: { w: 0.0014 }, opposite: { white: BLK, black: CREAM, w: 0.0014 }, soft: { white: '#6F472E', black: '#8F8F8F', w: 0.0014 }, dark: { white: BLK, black: '#000000', w: 0.0014 },
+    thick: { white: '#6F472E', black: '#8F8F8F', w: 0.0027 }, brush: { white: '#6F472E', black: '#8F8F8F', w: 0.0014, heavy: [0.0026, -0.0013] }, fuzzy: { white: '#6F472E', black: '#8F8F8F', w: 0.0018, fuzz: 0.0022 } },
+  colors: { white: { b: '#FFFFFF', t: '#E2D6BF' }, black: { b: SOFT_BLK, t: '#4D4D4D' } },
+  back: ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'],
+  spares: ['queen'], spareGap: 0.012 };   // extra pieces beside the board, for each side ([] = none), and how far from it (m)
+const MEN_ART = {
+  pawn: { w: 7, h: 10, parts: [
+    'bM2.485 3.5L4.515 3.5L5.515 7.5L5.515 8.5L1.485 8.5L1.485 7.5Z',
+    'bM2 1.5A1.5 1.5 0 0 1 5 1.5A1.5 1.5 0 0 1 2 1.5Z',
+    'tM2.5 3L4.5 3A0.5 0.5 0 0 1 4.5 4L2.5 4A0.5 0.5 0 0 1 2.5 3Z',
+    'bM0 9A1 1 0 0 1 1 8L6 8A1 1 0 0 1 7 9L7 9.5A0.5 0.5 0 0 1 6.5 10L0.5 10A0.5 0.5 0 0 1 0 9.5Z',
+    'tM1.5 7L5.5 7A0.5 0.5 0 0 1 5.5 8L1.5 8A0.5 0.5 0 0 1 1.5 7Z'] },
+  rook: { w: 7, h: 11, parts: [
+    'bM1.5 2L5.5 2L5.5 9.5L1.5 9.5Z',
+    'tM5.5 4.75L4.5 4.75A0.25 0.25 0 0 0 4.5 5.25L5.5 5.25Z',
+    'tM2 3A1.5 1.5 0 0 1 0.5 1.5L0.5 0.5A0.5 0.5 0 0 1 1.5 0.5A0.5 0.5 0 0 0 2.5 0.5A0.5 0.5 0 0 1 3 0L4 0A0.5 0.5 0 0 1 4.5 0.5A0.5 0.5 0 0 0 5.5 0.5A0.5 0.5 0 0 1 6.5 0.5L6.5 1.5A1.5 1.5 0 0 1 5 3Z',
+    'bM0 10A1 1 0 0 1 1 9L6 9A1 1 0 0 1 7 10L7 10.5A0.5 0.5 0 0 1 6.5 11L0.5 11A0.5 0.5 0 0 1 0 10.5Z',
+    'tM1.5 8L5.5 8A0.5 0.5 0 0 1 5.5 9L1.5 9A0.5 0.5 0 0 1 1.5 8Z'] },
+  knight: { w: 8, h: 11, parts: [
+    'bM2.5 9.5L2.5 8L2.911 4.796L2.354 5.354A0.5 0.5 0 0 1 1.646 5.354L0.646 4.354A0.5 0.5 0 0 1 0.646 3.646L2.939 1.354A1.5 1.5 0 0 1 4.217 0.93L4.823 0.323A0.25 0.25 0 0 1 5.237 0.421L5.792 2.085L6.061 2.354A1.5 1.5 0 0 1 6.5 3.414L6.5 9.5Z',
+    'tM3 2.5A0.5 0.5 0 0 1 4 2.5A0.5 0.5 0 0 1 3 2.5Z',
+    'tM2.973 4.673L3.396 4.25L4 4.25A0.75 0.75 0 0 0 4.75 3.5L4.75 3A0.25 0.25 0 0 1 5.25 3L5.25 3.5A1.25 1.25 0 0 1 4 4.75L3.604 4.75L3.327 5.027A0.25 0.25 0 0 1 2.973 4.673Z',
+    'bM1 10A1 1 0 0 1 2 9L7 9A1 1 0 0 1 8 10L8 10.5A0.5 0.5 0 0 1 7.5 11L1.5 11A0.5 0.5 0 0 1 1 10.5Z',
+    'tM2.5 8L6.5 8A0.5 0.5 0 0 1 6.5 9L2.5 9A0.5 0.5 0 0 1 2.5 8Z'] },
+  bishop: { w: 7, h: 14, parts: [
+    'bM2.495 5.5L4.505 5.5L5.433 12L5.433 12.5L1.567 12.5L1.567 12Z',
+    'bM3 0.5A0.5 0.5 0 0 1 4 0.5A0.5 0.5 0 0 1 3 0.5Z',
+    'bM2 2.5A1.5 1.5 0 0 1 5 2.5L5 3.5A1.5 1.5 0 0 1 2 3.5Z',
+    'tM4.369 1.277L3.323 2.323A0.25 0.25 0 0 0 3.677 2.677L4.723 1.631A1.5 1.5 0 0 0 4.369 1.277Z',
+    'tM2.5 5L4.5 5A0.5 0.5 0 0 1 4.5 6L2.5 6A0.5 0.5 0 0 1 2.5 5Z',
+    'bM0 13A1 1 0 0 1 1 12L6 12A1 1 0 0 1 7 13L7 13.5A0.5 0.5 0 0 1 6.5 14L0.5 14A0.5 0.5 0 0 1 0 13.5Z',
+    'tM1.5 11L5.5 11A0.5 0.5 0 0 1 5.5 12L1.5 12A0.5 0.5 0 0 1 1.5 11Z'] },
+  queen: { w: 9, h: 17, parts: [
+    'tM3 3.2L3 2A1 1 0 0 1 4 1L5 1A1 1 0 0 1 6 2L6 3.2Z',
+    'bM4 0.5A0.5 0.5 0 0 1 5 0.5A0.5 0.5 0 0 1 4 0.5Z',
+    'bM2.5 2A0.5 0.5 0 0 1 2.974 2.342L3.193 3L4 3L4 2.5A0.5 0.5 0 0 1 5 2.5L5 3L5.807 3L6.026 2.342A0.5 0.5 0 0 1 6.974 2.658L6.027 5.5L2.973 5.5L2.026 2.658A0.5 0.5 0 0 1 2.5 2Z',
+    'bM2.996 5.5L6.004 5.5L7.004 13.5L7.004 14.5L1.996 14.5L1.996 13.5Z',
+    'tM2.5 5L6.5 5A0.5 0.5 0 0 1 6.5 6L2.5 6A0.5 0.5 0 0 1 2.5 5Z',
+    'bM0 15.5A1.5 1.5 0 0 1 1.5 14L7.5 14A1.5 1.5 0 0 1 9 15.5L9 16.5A0.5 0.5 0 0 1 8.5 17L0.5 17A0.5 0.5 0 0 1 0 16.5Z',
+    'tM1.5 13L7.5 13A0.5 0.5 0 0 1 7.5 14L1.5 14A0.5 0.5 0 0 1 1.5 13Z'] },
+  king: { w: 9, h: 18, parts: [
+    'tM4 0.5A0.5 0.5 0 0 1 5 0.5L5 1L5.5 1A0.5 0.5 0 0 1 5.5 2L5 2L5 3.5L4 3.5L4 2L3.5 2A0.5 0.5 0 0 1 3.5 1L4 1Z',
+    'bM2.5 3L6.5 3A0.5 0.5 0 0 1 6.974 3.658L6.027 6.5L2.973 6.5L2.026 3.658A0.5 0.5 0 0 1 2.5 3Z',
+    'bM2.996 6.5L6.004 6.5L7.004 14.5L7.004 15.5L1.996 15.5L1.996 14.5Z',
+    'tM2.5 6L6.5 6A0.5 0.5 0 0 1 6.5 7L2.5 7A0.5 0.5 0 0 1 2.5 6Z',
+    'bM0 16.5A1.5 1.5 0 0 1 1.5 15L7.5 15A1.5 1.5 0 0 1 9 16.5L9 17.5A0.5 0.5 0 0 1 8.5 18L0.5 18A0.5 0.5 0 0 1 0 17.5Z',
+    'tM1.5 14L7.5 14A0.5 0.5 0 0 1 7.5 15L1.5 15A0.5 0.5 0 0 1 1.5 14Z'] } };
+const manShape = (d) => {   // a drawing's path (M, L, A and Z only) as a shape. Arcs are circles; y goes up
+  const s = new THREE.Shape(); let x = 0, y = 0;
+  for (const [, c, a] of d.matchAll(/([MLAZ])([^MLAZ]*)/g)) {
+    const n = a.trim().split(/[ ,]+/).map(Number);
+    if (c === 'M') { [x, y] = n; s.moveTo(x, -y); } else if (c === 'L') { [x, y] = n; s.lineTo(x, -y); } else if (c === 'A') {
+      const [r0, , , , sweep, X, Y] = n, dx = X - x, dy = Y - y, len = Math.hypot(dx, dy), r = Math.max(r0, len / 2), up = Math.sqrt(Math.max(0, r * r - len * len / 4)) * (sweep ? 1 : -1);
+      const cx = (x + X) / 2 - dy / len * up, cy = (y + Y) / 2 + dx / len * up, a0 = Math.atan2(y - cy, x - cx); let da = Math.atan2(Y - cy, X - cx) - a0;
+      if (sweep && da < 0) da += Math.PI * 2; if (!sweep && da > 0) da -= Math.PI * 2;
+      const k = Math.max(3, Math.ceil(Math.abs(da) / 0.2));
+      for (let i = 1; i < k; i++) s.lineTo(cx + r * Math.cos(a0 + da * i / k), -(cy + r * Math.sin(a0 + da * i / k)));
+      s.lineTo(X, -Y); [x, y] = [X, Y];
+    }
+  }
+  return s;
+};
+const manMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), manHide = new THREE.MeshBasicMaterial({ visible: false });
+const manPad = (({ w, heavy, fuzz = 0 }) => w + fuzz / 2 + (heavy ? heavy[0] / 2 : 0))(MEN.edges[MEN.edge]);   // room for the border on each side
+const manUnit = (MEN.fit * CHESS.sq - manPad * 2) / Math.max(...Object.values(MEN_ART).map((a) => a.w));   // m per unit of the drawings: the widest base fits its square
+const manFlat = MEN.fit * CHESS.sq / (Math.max(...Object.values(MEN_ART).map((a) => a.h)) * manUnit + manPad * 2);   // lying flat, seen from above: this much smaller, so the king fits lengthwise
+const manEdge = (d, r, put) => {   // a line r units either side of a drawing's outline, round at the corners, as triangles
+  const v = manShape(d).getPoints(), n = 10, ring = Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * Math.PI * 2), r * Math.sin(i / n * Math.PI * 2)]);
+  v.forEach((a, i) => {
+    const b = v[(i + 1) % v.length], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+    for (let k = 0; k < n; k++) { const p = ring[k], q = ring[(k + 1) % n]; put(a.x, a.y); put(a.x + p[0], a.y + p[1]); put(a.x + q[0], a.y + q[1]); }
+    if (l < 1e-6) return;
+    const x = -dy / l * r, y = dx / l * r;
+    for (const [p, q] of [[a, 1], [b, 1], [b, -1], [a, 1], [b, -1], [a, -1]]) put(p.x + x * q, p.y + y * q);
+  });
+};
+const manGeos = {};
+const manGeo = (side, piece) => manGeos[side + piece] || (manGeos[side + piece] = (() => {
+  const { w, h, parts } = MEN_ART[piece], unit = manUnit, pos = [], col = [], edge = MEN.edges[MEN.edge];
+  const skew = edge.heavy ? edge.heavy[0] / 2 : 0;   // (the heavy side takes up room too: the piece sits a little to the other side)
+  if (edge[side]) {   // (behind the piece, so only its outside shows)
+    const c = new THREE.Color(edge[side]), rings = [[edge.w, 1, 0, 0]];
+    if (edge.heavy) for (let k = 1; k <= 6; k++) rings.push([edge.w, 1, edge.heavy[0] * k / 6, edge.heavy[1] * k / 6]);
+    if (edge.fuzz) for (let k = 1; k <= 5; k++) rings.push([edge.w + edge.fuzz * k / 5, 1 - k / 6, 0, 0]);
+    for (const [r, alpha, dx, dy] of rings) for (const d of parts) manEdge(d.slice(1), r / unit, (x, y) => { pos.push((x - w / 2) * unit + dx - skew, (y + h / 2) * unit + dy, -MEN.layer); col.push(c.r, c.g, c.b, alpha); });
+  }
+  parts.forEach((d, i) => {
+    const g = new THREE.ShapeGeometry(manShape(d.slice(1))).toNonIndexed(), p = g.attributes.position, c = new THREE.Color(MEN.colors[side][d[0]]);
+    for (let k = 0; k < p.count; k++) { pos.push((p.getX(k) - w / 2) * unit - skew, (p.getY(k) + h / 2) * unit, i * MEN.layer); col.push(c.r, c.g, c.b, 1); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  return g;
+})());
+manMat.onBeforeCompile = (s) => {   // see-through parts of a border are dithered, like the hints
+  s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0)); float m[16] = float[16](${BAYER4.map((v) => v.toFixed(5)).join(', ')}); if (diffuseColor.a < m[q.y * 4 + q.x]) discard; diffuseColor.a = 1.0; }`);
+};
+const makeMan = (side, piece, x, z) => {
+  const a = MEN_ART[piece], u = manUnit, h = a.h * u, r = (piece === 'knight' ? 7 : a.w) / 2 * u;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(r * 2, h, r * 2), manHide), pic = new THREE.Mesh(manGeo(side, piece), manMat);   // (the box is never drawn: it's the room it takes up)
+  m.raycast = (rc, hits) => { const on = []; pic.raycast(rc, on); for (const t of on) hits.push({ ...t, object: m }); };   // pointing at it: at the picture itself
+  m.position.set(x, floorAt(x, z) + h / 2, z); m.add(pic); scene.add(m);
+  const it = addItem(m, { man: piece, side, pic, r, restY: TABLE_TOP + h / 2, floorHalf: h / 2 });
+  landed(it);
+  return it;
+};
+// every frame, just before drawing: the pictures turn to the camera. top: 0 standing up, to 1 lying flat, seen from above
+const manQ = new THREE.Quaternion(), manPQ = new THREE.Quaternion(), manP = new THREE.Vector3();
+const faceMen = (eye) => {
+  const v = OVERHEAD.v, top = CINEMA.on ? +!!SHOTS[CINEMA.shot].top : v * v * (3 - 2 * v);
+  for (const it of items) {
+    if (!it.man || !it.alive) continue;
+    it.mesh.getWorldPosition(manP); it.mesh.getWorldQuaternion(manPQ);
+    manQ.setFromAxisAngle(UP, Math.atan2(eye.position.x - manP.x, eye.position.z - manP.z)).slerp(eye.quaternion, top);
+    it.pic.quaternion.copy(manPQ.invert()).multiply(manQ); it.pic.scale.setScalar(1 + (manFlat - 1) * top);
+    it.pic.position.y = (0.003 - it.floorHalf) * top;   // (lying flat: down on its square)
+  }
+};
+// where a piece goes when it's set down at p: the middle of the square, or of the nearest empty one. Off the board: right
+// there, or the nearest clear spot, with all of its base on the table
+const manTaken = (it, g) => items.some((o) => o !== it && o !== held && o.alive && !o.card && !o.board && !o.inFan && !o.inDeck && bottomOf(o) < BOARD_TOP + 0.03 && sameSquare(gridAt(o.mesh.position), g));
+const manThere = (it, g) => {   // the other color's piece in that square, if you can take it
+  const o = items.find((o) => o.man && o !== it && o !== held && o.alive && !o.riding && !o.remoteHeld && o.side !== it.side && bottomOf(o) < BOARD_TOP + 0.03 && sameSquare(gridAt(o.mesh.position), g));
+  return o && !(o.owner && o.owner !== NET.myNr && NET.me) ? o : null;
+};
+const manSpot = (it, p, take) => {   // take: a square with the other color's piece in it will do (cap: that piece)
+  const g = gridAt(p);
+  if (g) {
+    const cap = take && manThere(it, g);
+    if (cap) return { ...g, cap };
+    if (!manTaken(it, g)) return g;
+    let best = null, bd = Infinity;
+    for (let r = 0; r < CHESS.n; r++) for (let c = 0; c < CHESS.n; c++) {
+      const q = fromBoard((c + 0.5 - CHESS.n / 2) * CHESS.sq, (r + 0.5 - CHESS.n / 2) * CHESS.sq), d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (d < bd && !manTaken(it, { c, r })) { bd = d; best = { c, r, ...q }; }
+    }
+    return best || g;
+  }
+  if (Math.abs(p.x) > HT + it.r || Math.abs(p.z) > HT + it.r) return p;   // past the edge: it falls
+  const l = HT - it.r - 0.002, x = Math.max(-l, Math.min(l, p.x)), z = Math.max(-l, Math.min(l, p.z));
+  return clearSpot(x, z, it.r, [it]);
+};
+const manToSpot = (it, at, take) => { const s = manSpot(it, at || it.mesh.position, take); it.mesh.position.x = s.x; it.mesh.position.z = s.z; it.mesh.updateMatrixWorld(true); return s; };
+const manOverEdge = (it) => {   // slid half off the table: it can't tip, so it's helped over the edge
+  const p = it.mesh.position, x = Math.max(0, Math.abs(p.x) - HT) * Math.sign(p.x), z = Math.max(0, Math.abs(p.z) - HT) * Math.sign(p.z);
+  if ((x || z) && bottomOf(it) > TABLE_TOP - 0.01) { const d = Math.hypot(x, z), v = 0.15 * PS / TS, b = it.body.linvel(); it.body.setLinvel({ x: x / d * v, y: b.y, z: z / d * v }, true); }
+};
+// all 32, set up to play, white on your side, and an extra queen of each color beside the board (MEN.spares). No board out:
+// the board comes with them
+const setMen = (near) => {
+  if (!CHESS.on) {
+    if (BOARD) { MENU.say('Put the chessboard down first.'); return false; }
+    const l = boardLim(0), at = (v) => Math.max(-l, Math.min(l, v)); boardPose(near ? at(near[0]) : 0, near ? at(near[1]) : 0, 0);
+  }
+  const mid = CHESS.n / 2, turn = Math.round(CHESS.yaw / (Math.PI / 2)) * Math.PI / 2, tc = Math.round(Math.cos(turn)), ts = Math.round(Math.sin(turn));   // (the board's side nearest you)
+  const spot = (file, rank) => { const a = (file + 0.5 - mid) * CHESS.sq, b = (mid - 0.5 - rank) * CHESS.sq; return { x: a * tc - b * ts, z: a * ts + b * tc }; };   // file from your left, rank from your side, in the board's own frame
+  const half = mid * CHESS.sq, clear = items.every((o) => {
+    if (!o.alive || o.card || o.board || o.inFan || o.inDeck) return true;
+    const q = toBoard(o.mesh.position.x, o.mesh.position.z), r = roundOf(o), file = Math.abs(ts ? q.z : q.x), rank = Math.abs(ts ? q.x : q.z);
+    return file > half + r || rank > half + r || rank < half - 2 * CHESS.sq - r;
+  });
+  if (!clear) { MENU.say('Clear a space for the chessmen first.'); return false; }
+  if (!CHESS.on) { const { x, z, yaw } = CHESS; setBoard(true); boardHome(BOARD, x, z); BOARD.mesh.position.set(x, BOARD.restY, z); boardDown(x, z, yaw); }
+  for (const [side, r0, r1] of [['white', 0, 1], ['black', 7, 6]]) for (let f = 0; f < CHESS.n; f++) {
+    const put = (piece, rank) => { const s = spot(f, rank), q = fromBoard(s.x, s.z); makeMan(side, piece, q.x, q.z); };
+    const q = spot(3, 0), light = (Math.round((q.x + half) / CHESS.sq - 0.5) + Math.round((q.z + half) / CHESS.sq - 0.5)) % 2 === 0;   // the queens stand on their own color
+    put(MEN.back[light ? f : 7 - f], r0); put('pawn', r1);
+  }
+  for (const side of ['white', 'black']) for (const piece of MEN.spares) {   // on that side's right, by its back row; taken, or no table there: further along, then on the other side, then anywhere clear
+    const r = MEN_ART[piece].w / 2 * manUnit, out = BOARD_W / 2 + r + MEN.spareGap, s = side === 'white' ? 1 : -1; let at = null;
+    for (const across of [1, -1]) for (let k = 0; k < CHESS.n && !at; k++) {
+      const a = across * s * out, b = s * (mid - 0.5 - k) * CHESS.sq, q = fromBoard(a * tc - b * ts, a * ts + b * tc), l = HT - r - SPAWN.edge;
+      if (Math.abs(q.x) < l && Math.abs(q.z) < l && items.every((o) => !o.alive || o.board || o.inFan || o.inDeck || Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) > r + roundOf(o) + 0.004)) at = [q.x, q.z];
+    }
+    at = at || freeSpot(r); if (at) makeMan(side, piece, at[0], at[1]);
+  }
+  return true;
+};
+
 const SPAWNABLE = [
   { key: 'board', label: 'Chessboard', sub: 'or checkerboard', board: true, only: () => !!BOARD, make: () => setBoard(true) },
+  ...(MEN.on ? [{ key: 'men', label: 'Chessmen', get sub() { return cleanTable() ? 'queen sh*t' : 'queen shit'; },   // (with an asterisk at tables with the profanity filter on)
+     only: () => items.some((o) => o.man), make: () => false }] : []),
   { key: 'pyramid', label: 'Pyramid', sub: 'unleash the power', r: 0.056, only: () => items.some((o) => o.mesh === pyramid && o.alive), make: (x, z) => addPyramid(x, z) },
   ...(APPTOP ? [{ key: 'laptop', label: 'Apptop', sub: 'spin some tunes', r: 0.15, make: (x, z) => makeLaptop(x, z) }] : []),
   { key: 'cards', label: 'Playing cards', sub: '52, shuffled', r: 0.056, make: (x, z) => makeDeck(playingCards(), x, z, 0) },
@@ -6226,7 +6468,7 @@ const SPAWNABLE = [
       }
     } })),
 ];
-const spawnSound = (key) => sfx(/^chips/.test(key) ? 'Clicked_In' : ['cards', 'blue', 'euchre', 'color'].includes(key) ? 'Clicked_Out' : 'Dialogue_Blip');   // put out from the menu: the sound it makes when it's dropped
+const spawnSound = (key) => sfx(/^chips|^men$/.test(key) ? 'Clicked_In' : ['cards', 'blue', 'euchre', 'color'].includes(key) ? 'Clicked_Out' : 'Dialogue_Blip');   // put out from the menu: the sound it makes when it's dropped
 const spawn = (key, near) => {   // (a guest's new things are theirs until they've settled; then the host has them, like everything at rest)
   const had = NET.me && !amHost() ? new Set(items) : null, ok = spawnHere(key, near);
   if (ok && had) for (const it of items) if (!had.has(it)) { it.owner = NET.myNr; it.mineAt = performance.now() / 1000; it.restSince = 0; }
@@ -6236,6 +6478,7 @@ const spawnHere = (key, near) => {   // near: where on the table (else the front
   const sp = SPAWNABLE.find((o) => o.key === key);
   if (!sp || !canEdit() || (sp.only && sp.only())) return false;
   if (sp.board) { sp.make(); if (near) { boardHome(BOARD, near[0], near[1]); BOARD.mesh.position.x = BOARD.spawn.x; BOARD.mesh.position.z = BOARD.spawn.z; } spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); return true; }
+  if (key === 'men') { if (!setMen(near)) return false; spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); return true; }
   const at = freeSpot(sp.r, near);
   if (!at) { MENU.say('No clear space on the table for that.'); return false; }
   sp.make(at[0], at[1]); spawnSound(key); raise(EV.SPAWN, { k: key }, { receivers: NET.Photon && NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others });
@@ -6245,7 +6488,7 @@ const spawnHere = (key, near) => {   // near: where on the table (else the front
 const destroyItem = (it, withCards = true) => {
   if (withCards && it.deck) for (const c of it.cards) if (c.item && c.item !== it) destroyItem(c.item, false);
   if (it.screen) { it.screen.dispose(); it.screen = null; }
-  if (it.board) { boardUp(); BOARD = null; }
+  if (it.board) { boardFree(it); boardUp(); BOARD = null; }
   it.alive = false;
   if (it.mesh.parent) it.mesh.parent.remove(it.mesh);
   removeItem(it);
@@ -6256,8 +6499,8 @@ const destroyItem = (it, withCards = true) => {
 const busyAnyone = (it) => it === held || busyMine(it) || (it.owner && it.owner !== NET.myNr && !!NET.me);   // yours in use, or someone else's right now
 // ---- the chessboard ----
 // It's an item like the others (picked up, turned, carried, thrown, shared), but on the table it has no body of its own:
-// it lies dead flat, and while it does a fixed block under it holds everything up. Lift it and what was on it stays
-// behind, on the felt; put it down and it slides in under whatever's there. Thrown, or let go past the table's edge, it's
+// it lies dead flat, and while it does a fixed block under it holds everything up. Lift it and the chessmen and chips on it
+// come along, each in its square (it.riders); cards and anything else stay behind, on the felt. Put it down and it slides in under whatever's there. Thrown, or let go past the table's edge, it's
 // loose: a real body like the others until it hits the floor (and comes back) or comes to rest on the table (and lies flat again).
 const BOARD_LOOSE = { still: 0.35, dist: 0.002, turn: 0.00005, flat: 12 };   // stayed within dist (m) and turn (1-|dot|) for still seconds: at rest. flat: how fast it then levels and slides fully onto the table (1/s)
 const setBoard = (on) => {
@@ -6266,6 +6509,28 @@ const setBoard = (on) => {
   boardMesh.position.set(0, TABLE_TOP + CHESS.h / 2, 0); boardMesh.rotation.set(0, 0, 0); scene.add(boardMesh);
   BOARD = addItem(boardMesh, { board: true, h: CHESS.h, restY: TABLE_TOP + CHESS.h / 2, floorHalf: CHESS.h / 2 });
   landed(BOARD);
+};
+const BOARD_TAKES = true;   // false: lifting the board leaves the chessmen and chips behind too
+const boardLoad = (b) => {                         // just lifted: what's on it and comes along
+  if (!BOARD_TAKES || !CHESS.on) return;
+  b.riders = [...(b.riders || []), ...items.filter((o) => (o.man || o.chip) && o.alive && o !== held && !o.riding && !o.remoteHeld && !o.pouring && !o.hoovering && !o.flip
+    && !(NET.me && o.owner && o.owner !== NET.myNr) && onBoard(o.mesh.position.x, o.mesh.position.z) && bottomOf(o) > BOARD_TOP - 0.003)];
+  b.mesh.updateMatrixWorld(true);
+  for (const o of b.riders) if (!o.riding) { b.mesh.attach(o.mesh); o.riding = b; o.sfxY = null; o.vx = o.vz = 0; }
+};
+const boardFree = (b) => {                         // they're on their own again, right where they are on it
+  const on = (b.riders || []).filter((o) => o.riding === b).sort((x, y) => x.mesh.position.y - y.mesh.position.y);
+  b.riders = null; b.mesh.updateMatrixWorld(true);
+  for (const o of on) { scene.attach(o.mesh); o.riding = null; o.jump = false; o.vy = 0; o.sfxY = o.anchor = null; o.spawn.set(o.mesh.position.x, o.spawn.y, o.mesh.position.z); landed(o); }
+  return on;
+};
+const besideBoard = (o) => {                       // the nearest clear spot along the board's edges, or null
+  const m = o.mesh.position, out = BOARD_W / 2 + o.r + MEN.spareGap, l = HT - o.r - 0.002; let best = null, bd = Infinity;
+  for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = -20; k <= 20; k++) {
+    const q = fromBoard(ux * out + uz * out * k / 20, uz * out + ux * out * k / 20), d = Math.hypot(q.x - m.x, q.z - m.z);
+    if (d < bd && Math.abs(q.x) < l && Math.abs(q.z) < l && items.every((t) => t === o || !t.alive || t.board || t.riding || t.inFan || t.inDeck || Math.hypot(t.mesh.position.x - q.x, t.mesh.position.z - q.z) > o.r + roundOf(t) + 0.004)) { bd = d; best = q; }
+  }
+  return best;
 };
 const boardMine = (o) => o.alive && !o.card && !o.board && !o.inFan && !o.inDeck && o !== held && !o.riding && !o.pouring && !o.hoovering && (!NET.me || authority(o));   // solid things on the table that you have the say over (cards find the board themselves)
 const nudge = (o, y) => { o.mesh.position.y += y; o.sfxY = null; o.anchor = null; if (o.body) o.body.wakeUp(); };
@@ -6298,11 +6563,15 @@ const boardDown = (x, z, yaw) => {
 const boardLim = (yaw) => HT - BOARD_W / 2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw))) - 0.004;   // how far out its middle can go with all of it on the table
 const boardHome = (it, x, z) => { const l = boardLim(0); it.spawn.set(Math.max(-l, Math.min(l, x)), it.restY, Math.max(-l, Math.min(l, z))); };   // where it comes back to from the floor
 const boardLoose = (it, v) => {                    // the physics has it now, moving at v (m/s)
+  const off = boardFree(it);
   boardUp(); it.loose = true; it.stillP = null;
   const b = ensureBody(it); physItems.add(it);
   if (!v) return;
   kv.copy(v); if (kv.length() > RB.maxThrow) kv.setLength(RB.maxThrow);
   kv.multiplyScalar(PS / TS); b.setLinvel({ x: kv.x, y: kv.y, z: kv.z }, true);
+  for (const o of off) {                           // what was on it flies too, each by itself
+    const ob = ensureBody(o); poseOf(o); ob.setEnabled(true); teleport(o, ob); o.lastP.copy(wp); o.lastQ.copy(wq); ob.setLinvel({ x: kv.x, y: kv.y, z: kv.z }, true);
+  }
 };
 const boardLetGo = (it) => {                       // moving fast, or its middle past the edge: off it goes. Otherwise stepBoard puts it down
   const p = it.mesh.position;
@@ -6319,6 +6588,7 @@ const boardStill = (it) => {                       // has it stayed put for a mo
 };
 const boardQ = new THREE.Quaternion();
 const boardGrab = (it) => {                        // where you took hold of it, in its own frame, so it doesn't jump to your hand
+  boardLoad(it);
   const y = cardYaw(it.mesh), c = Math.cos(y), n = Math.sin(y), p = it.mesh.position;
   it.grab = { x: 0, z: 0 };
   ray.setFromCamera(handNdc, aimCam());
@@ -6335,7 +6605,7 @@ const boardClear = () => {                         // the top of the tallest thi
   const m = BOARD.mesh.position, keep = [CHESS.x, CHESS.z, CHESS.yaw]; let top = TABLE_TOP;
   CHESS.x = m.x; CHESS.z = m.z; CHESS.yaw = cardYaw(BOARD.mesh);
   for (const o of items) {
-    if (o === BOARD || !o.alive || o.inFan || o.inDeck || !overBoard(o.mesh.position.x, o.mesh.position.z, o.card ? 0.05 : roundOf(o))) continue;
+    if (o === BOARD || !o.alive || o.riding || o.inFan || o.inDeck || !overBoard(o.mesh.position.x, o.mesh.position.z, o.card ? 0.05 : roundOf(o))) continue;
     if (o.laptop && !o.mesh.geometry.boundingBox) o.mesh.geometry.computeBoundingBox();
     top = Math.max(top, o.laptop ? o.mesh.position.y + o.mesh.geometry.boundingBox.max.y : ownTop(o));
   }
@@ -6346,6 +6616,7 @@ const stepBoard = (dt) => {
   const b = BOARD;
   if (b && b.loose && !b.mirror && (!b.alive || b === held)) b.loose = false;   // on the floor, or caught
   if (b && b.body && !b.loose) boardTame(b);
+  if (b && b.riders && b !== held && (b.mirror || !b.alive)) boardFree(b);   // someone else caught it
   if (!b || !b.alive || b === held) { boardUp(); return; }
   const p = b.mesh.position; let to = p, turn = b.mesh.quaternion, lies = true;
   if (b.loose) {                                   // thrown or falling: the physics moves it (someone else's: it follows theirs, and knocks into things here)
@@ -6369,7 +6640,19 @@ const stepBoard = (dt) => {
   if (!lies || Math.abs(p.y - b.restY) > 0.003 || Math.abs(to.y - b.restY) > 0.003 || fpW.set(0, 1, 0).applyQuaternion(turn).y < 0.9999) { boardUp(); return; }
   right.set(1, 0, 0).applyQuaternion(turn);
   const yaw = Math.atan2(-right.z, right.x);
-  if (!CHESS.on) boardDown(to.x, to.z, yaw);
+  if (!CHESS.on) {
+    if (b.riders) {
+      p.y = b.restY; boardPose(to.x, to.z, yaw);
+      for (const o of items) if (o.man && boardMine(o) && overBoard(o.mesh.position.x, o.mesh.position.z, o.r)) {   // (an extra queen beside where the board was, say)
+        const q = besideBoard(o); if (q) { o.mesh.position.x = q.x; o.mesh.position.z = q.z; o.spawn.x = q.x; o.spawn.z = q.z; nudge(o, 0); o.mesh.updateMatrixWorld(true); }
+      }
+    }
+    boardDown(to.x, to.z, yaw);
+    if (b.riders) {
+      const on = boardFree(b);
+      for (const o of items) if (o.man && boardMine(o) && !on.includes(o)) { const g = gridAt(o.mesh.position); if (g && manTaken(o, g)) manToSpot(o); }   // (it was on the felt, right under one of them)
+    }
+  }
   else if (Math.hypot(to.x - CHESS.x, to.z - CHESS.z) > 1e-4 || Math.abs(Math.sin(yaw - CHESS.yaw)) > 1e-4) boardPose(to.x, to.z, yaw);
 };
 if (CHESS.start) setBoard(true);
@@ -6416,6 +6699,7 @@ const iconSvg = (kind, color) => {
   }
   if (kind === 'laptop') return svg('<svg x="1.5" y="2.5" width="7" height="5" viewBox="1.5 2.5 7 5"><path fill="#3B7EA1" d="M6 8L6 8A1 1 0 0 1 5 9L5 9A1 1 0 0 1 4 8L4 7L3 7L3 7.5A0.5 0.5 0 0 1 2.5 8L2.5 8A0.5 0.5 0 0 1 2 7.5L2 2.5A0.5 0.5 0 0 1 2.5 2L2.5 2A0.5 0.5 0 0 1 3 2.5L3 3L7 3L7 2.5A0.5 0.5 0 0 1 7.5 2L7.5 2A0.5 0.5 0 0 1 8 2.5L8 7A1 1 0 0 1 7 8Z"/><path fill="#2F3E75" d="M7 3L8 3A1 1 0 0 1 9 4L9 6A1 1 0 0 1 8 7L7 7L7 7A1 1 0 0 1 6 8L6 8A1 1 0 0 1 5 7L5 4A1 1 0 0 1 6 3L6 3L6 2.5A0.5 0.5 0 0 1 6.5 2L6.5 2A0.5 0.5 0 0 1 7 2.5Z"/></svg><path fill="' + LAPTOP.body + '" d="M1 3A1 1 0 0 1 2 2L8 2A1 1 0 0 1 9 3L9 7L9 7A1 1 0 0 1 10 8L10 8A1 1 0 0 1 9 9L1 9A1 1 0 0 1 0 8L0 8A1 1 0 0 1 1 7L1 7ZM2 3L2 7L8 7L8 3Z"/><path fill="#1E1512" d="M3 4.5A0.5 0.5 0 0 1 3.5 4L3.5 4A0.5 0.5 0 0 1 4 4.5L4 4.5A0.5 0.5 0 0 1 3.5 5L3.5 5A0.5 0.5 0 0 1 3 4.5ZM4 5.5A0.5 0.5 0 0 1 4.5 5L5.5 5A0.5 0.5 0 0 1 6 5.5L6 5.5A0.5 0.5 0 0 1 5.5 6L4.5 6A0.5 0.5 0 0 1 4 5.5ZM6 4.5A0.5 0.5 0 0 1 6.5 4L6.5 4A0.5 0.5 0 0 1 7 4.5L7 4.5A0.5 0.5 0 0 1 6.5 5L6.5 5A0.5 0.5 0 0 1 6 4.5Z"/>', '-0.5 0 11 11');   // Ethan's own laptop icon (in art/), its frame in the laptop's gray; the inner box keeps the screen's colors from peeking out round the frame
   if (kind === 'pyramid') return svg(`<path d="M13 3 23.5 19.5 13 23Z" fill="${PYR_COLOR}"/><path d="M13 3 2.5 19.5 13 23Z" fill="${PYR_SHADE}"/>`);   // two faces, two shades, like the Shpruce tree
+  if (kind === 'men') return svg(`<g transform="translate(5 2) scale(2)">${MEN_ART.knight.parts.map((d) => `<path d="${d.slice(1)}" fill="${MEN.colors.black[d[0]]}"/>`).join('')}</g>`);
   if (kind === 'board') return svg([0, 1, 2, 3].map((i) => `<rect x="${3 + (i % 2) * 10}" y="${3 + (i >> 1) * 10}" width="10" height="10" fill="${(i % 2) ^ (i >> 1) ? CHESS.dark : CHESS.light}"/>`).join(''));
   return '';
 };
@@ -6428,6 +6712,8 @@ const tableRows = () => {
   const rows = [];
   const live = items.filter((it) => it.alive && !it.inFan && !it.inDeck);
   if (BOARD && BOARD.alive) rows.push({ key: 'i' + BOARD.id, group: 'Things', label: 'Chessboard', kind: 'board', items: [BOARD], lead: BOARD });
+  const men = items.filter((o) => o.man);   // (all of them, also one that's on the floor for a moment)
+  if (men.length) rows.push({ key: 'men', group: 'Things', label: `Chessmen · ${men.length}`, kind: 'men', items: men, lead: men.find(busyAnyone) || men.find((o) => o.alive) || men[0] });
   for (const it of live) if (it.mesh === pyramid) rows.push({ key: 'i' + it.id, group: 'Things', label: 'Pyramid', kind: 'pyramid', items: [it], lead: it });
   for (const it of live) if (it.laptop) rows.push({ key: 'i' + it.id, group: 'Things', label: 'Apptop', kind: 'laptop', items: [it], lead: it });
   for (const it of live) if (it.deck) {
@@ -6446,7 +6732,7 @@ const tableRows = () => {
   for (const it of live) if (it.card) rows.push({ key: 'i' + it.id, group: 'Loose cards', label: faceDown(it.mesh) ? 'Card, face down' : cardName(it), kind: it.set === 'oval' ? 'color' : it.set === 'blue' ? 'blue' : 'card', items: [it], lead: it });
   return rows;
 };
-const AVAIL_GROUPS = [['Things', (k) => ['board', 'pyramid', 'laptop'].includes(k)], ['Piles', (k) => ['cards', 'blue', 'euchre', 'color'].includes(k)], ['Chips', (k) => k.startsWith('chips')]];   // the same groups, in the same order, as the list of what's on the table
+const AVAIL_GROUPS = [['Things', (k) => ['board', 'men', 'pyramid', 'laptop'].includes(k)], ['Piles', (k) => ['cards', 'blue', 'euchre', 'color'].includes(k)], ['Chips', (k) => k.startsWith('chips')]];   // the same groups, in the same order, as the list of what's on the table
 const renderAvail = () => {
   MENU.avail.innerHTML = AVAIL_GROUPS.map(([name, has]) => `<div class="group">${name}</div>` + SPAWNABLE.filter((o) => has(o.key)).map((o) => {
     const off = o.only && o.only();
@@ -6458,14 +6744,37 @@ const menuFocus = (key) => {   // the thing you were on, or the next one there i
   const all = [...MENU.avail.querySelectorAll('.obj')], i = Math.max(0, all.findIndex((o) => o.dataset.key === key)), to = [...all.slice(i), ...all.slice(0, i).reverse()].find((o) => o.getAttribute('aria-disabled') !== 'true');
   if (to) to.focus({ preventScroll: true });
 };
+// Clear table: everything on it goes, all at once. It asks first: press it again within a few seconds
+const CLEAR = { btn: document.getElementById('tmClear'), until: 0, sureFor: 4000 };
+const clearSure = (on) => {
+  if (on === !!CLEAR.until) return;
+  CLEAR.until = on ? performance.now() + CLEAR.sureFor : 0;
+  CLEAR.btn.classList.toggle('sure', on); CLEAR.btn.textContent = on ? 'Clear it all?' : 'Clear table';
+  if (on) readOut('Clear it all? Press again to clear the table', true);
+};
+const clearTable = () => {   // what's in someone's hand stays, and so does the light bulb
+  const all = [...new Set([...tableRows().flatMap((r) => r.items), ...items.filter((o) => o.fell && !o.alive && !o.light)])];
+  removeItems(all.filter((o) => !busyAnyone(o)).sort((a, b) => !!a.board - !!b.board));   // (the board last)
+  MENU.sig = ''; renderMenuTable();
+  if (MENU.list.length) MENU.say('Cleared, except what someone is holding.');
+  else readOut('Table cleared', true);
+};
+CLEAR.btn.addEventListener('click', () => {
+  if (!canEdit()) return;
+  if (!CLEAR.until) { clearSure(true); return; }
+  clearSure(false); clearTable();
+  if (CLEAR.btn.disabled) menuFocus('board');
+});
 const renderMenuTable = () => {
+  if (CLEAR.until && performance.now() > CLEAR.until) clearSure(false);
   const rows = tableRows();
   const msg = MENU.msgUntil > performance.now() ? MENU.table.dataset.msg : '';
-  const sig = SUITS4.on + rows.map((r) => r.key + r.label + (r.lead && busyAnyone(r.lead) ? '*' : '')).join('|') + msg + SPAWNABLE.map((o) => (o.only && o.only() ? 1 : 0)).join('');
+  const sig = SUITS4.on + rows.map((r) => r.key + r.label + (r.lead && busyAnyone(r.lead) ? '*' : '')).join('|') + msg + SPAWNABLE.map((o) => (o.only && o.only() ? 1 : 0)).join('') + cleanTable();
   if (sig === MENU.sig) return;
   MENU.sig = sig; MENU.list = rows;
-  const availSig = SPAWNABLE.map((o) => (o.only && o.only() ? 1 : 0)).join('');
+  const availSig = SPAWNABLE.map((o) => (o.only && o.only() ? 1 : 0)).join('') + cleanTable();
   if (availSig !== MENU.availSig || !MENU.avail.children.length) { MENU.availSig = availSig; const on = MENU.avail.contains(document.activeElement) ? document.activeElement.dataset.key : null; renderAvail(); if (on) menuFocus(on); }   // (redrawn only when a tile changes, so a drag in progress isn't cut off)
+  CLEAR.btn.disabled = !rows.length; if (!rows.length) clearSure(false);
   MENU.count.textContent = rows.length ? `${rows.length}` : '';
   let html = msg ? `<div class="empty">${esc(msg)}</div>` : '', group = '';
   if (!rows.length) html += '<div class="empty">Nothing on the table. Drag something here.</div>';
@@ -6481,8 +6790,11 @@ const renderMenuTable = () => {
 const removeRow = (r) => {
   if (!r || !canEdit()) return;
   if (r.lead && busyAnyone(r.lead)) return;
-  const ids = r.items.flatMap((it) => [it.id, ...(it.deck ? it.cards.filter((c) => c.item).map((c) => c.item.id) : [])]);
-  for (const it of r.items) destroyItem(it);
+  removeItems(r.items);
+};
+const removeItems = (list) => {   // off the table for good, for everyone
+  const ids = list.flatMap((it) => [it.id, ...(it.deck ? it.cards.filter((c) => c.item).map((c) => c.item.id) : [])]);
+  for (const it of list) if (items.includes(it)) destroyItem(it);
   if (NET.me && !amHost()) { for (const id of ids) sent.delete(id); raise(EV.STATE, { gone: ids }, { receivers: NET.Photon.LoadBalancing.Constants.ReceiverGroup.Others }); }   // (the host has the say over it, so tell them)
 };
 const toggleMenu = (force, quiet) => {   // quiet: closing because something else is opening
@@ -6490,7 +6802,7 @@ const toggleMenu = (force, quiet) => {   // quiet: closing because something els
   const open = force != null ? force : !MENU.open;
   if (open === MENU.open) return;
   if (open && PMENU.open) togglePlayers(false, true);
-  MENU.open = open; MENU.hover = null; sfx(open ? 'Menu_Open' : 'Menu_Close');
+  MENU.open = open; MENU.hover = null; clearSure(false); sfx(open ? 'Menu_Open' : 'Menu_Close');
   MENU.el.classList.toggle('open', open); MENU.tab.setAttribute('aria-expanded', String(open));
   document.body.classList.toggle('menuopen', open);
   if (open) {
@@ -6653,8 +6965,29 @@ const viewCam = new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.ne
 const ovPos = new THREE.Vector3(), ovQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0, 'YXZ')), camWP = new THREE.Vector3(), camWQ = new THREE.Quaternion();
 const ovRay = new THREE.Raycaster(), ovPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ovV = new THREE.Vector3(), ovDot = document.getElementById('crosshair');
 const ovHeight = () => (mode === 'carry' && held ? -holdPlane.constant : TABLE_TOP);   // the dot runs over the table, or at the height you carry things
+// where the view from above looks: the whole table, or, with the chessboard on it, close in on the board. Pointing past
+// the edge of the close view slides it along, so everything on the table can still be reached. Lifting the board: back out
+const OV_BOARD = { on: true, margin: 0.035, edge: 0.02, ease: 9 };   // on: false = always the whole table; margin: m of table above and below the board; edge: m from the view's edge where it starts to slide; ease: how fast it moves (1/s)
+const ovView = { x: 0, z: 0, f: OVERHEAD.frame };   // now: its middle, and m from there to the top edge
+const ovClose = () => OV_BOARD.on && CHESS.on;
+const ovBoardFrame = () => Math.min(OVERHEAD.frame, (BOARD_W / 2 * (Math.abs(Math.cos(CHESS.yaw)) + Math.abs(Math.sin(CHESS.yaw))) + OV_BOARD.margin) / Math.min(1, camera.aspect));
+const ovInner = (f, y) => { const h = f / Math.tan(THREE.MathUtils.degToRad(OVERHEAD.fov / 2)), z = f * (1 - (y - TABLE_TOP) / h) - OV_BOARD.edge; return { x: z + f * (camera.aspect - 1), z }; };   // how far from its middle you can point without it sliding
+const ovDotIn = (y) => { const a = OVERHEAD.at, n = ovInner(ovBoardFrame(), y); a.x = THREE.MathUtils.clamp(a.x, CHESS.x - n.x, CHESS.x + n.x); a.z = THREE.MathUtils.clamp(a.z, CHESS.z - n.z, CHESS.z + n.z); };   // the dot, brought to within the close view
+const ovFocus = (dt) => {
+  const close = ovClose(); if (close && !ovView.close && ovUp() && mode !== 'carry') ovDotIn(ovHeight()); ovView.close = close;   // (the board's just been put out, or down)
+  const f = close ? ovBoardFrame() : OVERHEAD.frame; let x = 0, z = 0;
+  if (close) {
+    x = CHESS.x; z = CHESS.z;
+    if (ovUp() && (KB.on || (locked && !fallback))) {   // (where the mouse isn't captured, its cursor can't leave the view)
+      const a = OVERHEAD.at, n = ovInner(f, a.y), past = (d, m) => Math.sign(d) * Math.max(0, Math.abs(d) - m);
+      x += past(a.x - x, n.x); z += past(a.z - z, n.z);
+    }
+  }
+  const k = OVERHEAD.v > 0 ? 1 - Math.exp(-OV_BOARD.ease * dt) : 1;   // (from your seat: already there when it comes up)
+  ovView.x += (x - ovView.x) * k; ovView.z += (z - ovView.z) * k; ovView.f += (f - ovView.f) * k;
+};
 const ovClamp = () => { const a = OVERHEAD.at, f = OVERHEAD.frame * 0.98; a.z = THREE.MathUtils.clamp(a.z, -f, f); a.x = THREE.MathUtils.clamp(a.x, -f * camera.aspect, f * camera.aspect); };
-const ovMove = (mx, my) => { const k = 2 * OVERHEAD.frame / innerHeight; OVERHEAD.at.x += mx * k; OVERHEAD.at.z += my * k; ovClamp(); };   // pixel for pixel
+const ovMove = (mx, my) => { const k = 2 * ovView.f / innerHeight; OVERHEAD.at.x += mx * k; OVERHEAD.at.z += my * k; ovClamp(); };   // pixel for pixel
 const ovAim = () => {   // each frame, from above: the spot in the room you're pointing at, as a spot on screen (so it stays put while the view rises)
   const up = ovUp(), dot = up && locked && mode !== 'carry' && !KB.on;
   ovDot.style.display = dot ? 'block' : '';
@@ -6674,6 +7007,7 @@ const ovEnter = () => {   // the view starts to rise: the dot begins where you w
     ovRay.setFromCamera(aimNdc(), camera); ovPlane.constant = -y;
     if (!ovRay.ray.intersectPlane(ovPlane, a)) a.set(0, y, 0);
     a.x = THREE.MathUtils.clamp(a.x, -HT, HT); a.z = THREE.MathUtils.clamp(a.z, -HT, HT);
+    if (ovClose()) ovDotIn(y);   // (it comes up looking at the board)
   }
   OVERHEAD.hand = null; dragging = false;
   if (mode === 'hand') { OVERHEAD.hand = handNdc.clone(); setMode('look'); }
@@ -6687,6 +7021,7 @@ const ovLeave = () => {   // back in your seat: your hand is where the thing it 
   OVERHEAD.hand = null;
 };
 const stepOverhead = (dt) => {
+  ovFocus(dt);
   OVERHEAD.v = THREE.MathUtils.clamp(OVERHEAD.v + (OVERHEAD.on ? 1 : -1) * dt / OVERHEAD.time, 0, 1);
   const e = OVERHEAD.v * OVERHEAD.v * (3 - 2 * OVERHEAD.v);
   const up = e > 0.001;
@@ -6696,7 +7031,7 @@ const stepOverhead = (dt) => {
   document.body.classList.toggle('overhead', up);
   if (!up) return camera;
   camera.getWorldPosition(camWP); camera.getWorldQuaternion(camWQ);
-  ovPos.set(0, TABLE_TOP + OVERHEAD.frame / Math.tan(THREE.MathUtils.degToRad(OVERHEAD.fov / 2)), 0);
+  ovPos.set(ovView.x, TABLE_TOP + ovView.f / Math.tan(THREE.MathUtils.degToRad(OVERHEAD.fov / 2)), ovView.z);
   viewCam.position.lerpVectors(camWP, ovPos, e);
   viewCam.quaternion.copy(camWQ).slerp(ovQ, e);
   viewCam.fov = THREE.MathUtils.lerp(camera.fov, OVERHEAD.fov, e);
@@ -6939,6 +7274,7 @@ const readThing = (it) => {
   if (fan.includes(it)) return `${readCard(it)}, in your hand${it.chosen ? ', chosen' : ''}`;
   if (!it.alive || it.inFan) return '';
   if (it.light) return 'Light bulb';
+  if (it.man) return `${it.side === 'white' ? 'White' : 'Black'} ${it.man}`;
   if (it.card) return faceDown(it.mesh) ? 'Card, face down' : readCard(it);
   const row = tableRows().find((r) => r.items.includes(it)); if (!row) return '';
   if (it.chip && row.items.length === 2 && onBoard(it.mesh.position.x, it.mesh.position.z)) return `${it.color} king`;
@@ -6993,7 +7329,8 @@ const optVols = () => {   // the volume sliders; "Off" while its mute button is 
 };
 const volsApply = () => { bgmUpdate(true); sfxLevel(); if (MUSIC.player) MUSIC.player.setVolume(SPOTIFY.volume * volOf('music')); };   // (the Apptop's Spotify goes with the music)
 const optScale = (id) => { const u = +$(id).value, f = (u - 80) / 120; $(id + 'V').textContent = (u / 100).toFixed(1) + 'x'; $(id).setAttribute('aria-valuetext', u + '%'); $(id).style.setProperty('--at', `calc(${(f * 100).toFixed(1)}% + ${(12 - 24 * f).toFixed(1)}px)`); };
-const optUi = () => { optScale('opUi'); optScale('opChat'); };
+const optSee = () => { const v = OPTS.see; $('opSee').value = v; $('opSeeV').textContent = v; $('opSee').setAttribute('aria-valuetext', v + '%'); $('opSee').style.setProperty('--at', `calc(${v}% + ${(12 - 24 * v / 100).toFixed(1)}px)`); };
+const optUi = () => { optScale('opUi'); optScale('opChat'); optSee(); };
 // Connect Spotify: the same login as the laptop's. It follows the connection while Options is open (and keeps a login ready,
 // because the browser only lets the window open straight from the click)
 const optSpot = () => {
@@ -7054,6 +7391,7 @@ addEventListener('pointerup', () => { uiDrag = false; }); addEventListener('poin
 $('opUi').addEventListener('input', () => { optUi(); if (!uiDrag) uiSet(); });
 $('opUi').addEventListener('change', uiSet);
 $('opChat').addEventListener('input', () => { OPTS.chat = +$('opChat').value; optsSave(); uiScale(); optUi(); });
+$('opSee').addEventListener('input', () => { OPTS.see = +$('opSee').value; optsSave(); chatSee(); optSee(); });
 $('opSens').addEventListener('input', () => { OPTS.sens = +$('opSens').value; optsSave(); optSens(); });
 for (const ev of ['pointerdown', 'focus']) $('opMusic').addEventListener(ev, () => { if (OPTS.music) bgm.was = OPTS.music; });
 $('opMusic').addEventListener('input', () => { OPTS.music = +$('opMusic').value; optsSave(); if (bgm.on !== (OPTS.music > 0)) bgmToggle(); volsApply(); optVols(); });   // (moving a muted slider turns it back on; zero mutes)
@@ -7068,7 +7406,7 @@ $('opVoice').addEventListener('input', () => {
 });
 $('opSwap').addEventListener('click', () => { OPTS.swap = !OPTS.swap; optsSave(); optDraw(); });
 $('opSuits').addEventListener('click', () => { OPTS.suits4 = !OPTS.suits4; optsSave(); optDraw(); });
-$('opReset').addEventListener('click', () => { const zero = !OPTS.music; optsReset(); if (zero && !bgm.on) bgmToggle(); uiScale(); readStop(); optsSave(); volsApply(); mmWait = null; optDraw('Everything is back to normal.'); });
+$('opReset').addEventListener('click', () => { const zero = !OPTS.music; optsReset(); if (zero && !bgm.on) bgmToggle(); uiScale(); chatSee(); readStop(); optsSave(); volsApply(); mmWait = null; optDraw('Everything is back to normal.'); });
 $('mmOptions').addEventListener('click', () => mmShow($('mmOptSheet')));
 $('mmAcc').addEventListener('click', () => { mmFrom = $('mmAcc'); mmShow($('mmOptSheet')); });   // straight to Options: Accessibility is its first section
 $('mmCredits').addEventListener('click', () => mmShow($('mmCredSheet')));
@@ -7156,8 +7494,9 @@ MAIN.end = () => {
 // A card's label sits just above it, square to the table however the card is turned. Cards whose labels would run into
 // each other, or cover each other, share one: a row of cards a long pill, several rows a block (the matrix), with a row
 // and a column for each on the table and every label the same distance from the next. No counts up here.
-// fuzzy: their edges are dithered like the seat's paint bubbles, but the shape stays an even pill, no bumps (false: crisp edges).
-const OV_LABEL = { slot: 62, row: 40, pad: 6, gap: 5, near: 10, stick: 8, fuzzy: true };   // px: from one label's middle to the next, across and down; round the edge; from the label to the cards; labels this close join; how much further apart joined cards must get to part
+// fuzzy: their edges are dithered like the seat's paint bubbles (false: crisp edges). breathe: and slowly drift the same way,
+// round an even pill (false: they hold still).
+const OV_LABEL = { slot: 62, row: 40, pad: 6, gap: 5, near: 10, stick: 8, fuzzy: true, breathe: true };   // px: from one label's middle to the next, across and down; round the edge; from the label to the cards; labels this close join; how much further apart joined cards must get to part
 const ovHints = (() => {
   const pool = [], v = new THREE.Vector3(), one = OV_LABEL.row + 2 * OV_LABEL.pad;   // one: the height of a single row, and a lone label's width
   let was = new Map();   // card (or pile) -> the label it was in last frame, and the side of its cards that was on
@@ -7165,23 +7504,42 @@ const ovHints = (() => {
   const labelEl = (i) => {
     if (!pool[i]) {
       const el = document.createElement('div'), box = document.createElement('div'); el.className = 'ovCard'; box.className = 'labs';
-      box.style.gridAutoRows = OV_LABEL.row + 'px'; el.append(box); document.body.append(el); pool[i] = { el, box, labs: [] };
+      box.style.gridAutoRows = OV_LABEL.row + 'px'; el.append(box); document.body.append(el); pool[i] = { el, box, labs: [], ph: [i * 2.4 + 1, i * 1.7 + 4, i * 3.1] };   // ph: each drifts in its own time
+     
       if (OV_LABEL.fuzzy) { const cv = pool[i].cv = document.createElement('canvas'); cv.className = 'fuzz'; el.classList.add('fuzzy'); el.prepend(cv); }
     }
     return pool[i];
   };
-  const fuzz = (b, w, h) => {   // the label's dark shape: solid inside, its edge breaking up into dots. Drawn again only when its size changes
-    if (!b.cv || (b.w === w && b.h === h)) return;
-    b.w = w; b.h = h;
-    const D = PAINT_DITHER, m = 6, R = one / 2, S = w + 2 * m, SH = h + 2 * m, cv = b.cv;   // m: room round it for the dots
-    cv.width = S; cv.height = SH; cv.style.cssText = `left:${-m}px;top:${-m}px;width:${S}px;height:${SH}px`;
-    const ctx = cv.getContext('2d'), img = ctx.createImageData(S, SH), [cr, cg, cb] = D.color;
-    for (let y = 0, o = 0; y < SH; y++) for (let x = 0; x < S; x++, o += 4) {
-      const dx = Math.max(0, Math.abs(x + 0.5 - S / 2) - (w / 2 - R)), dy = Math.max(0, Math.abs(y + 0.5 - SH / 2) - (h / 2 - R)), d = Math.hypot(dx, dy);   // how far out from the pill's spine (R: its edge)
-      const halo = 1 / (1 + Math.exp(1.7 * (d - R * D.halo) / (R * D.blur)));
-      if (d < R * D.core || Math.min(1, halo * D.strength) * D.reach > BAYER4[(x & 3) + (y & 3) * 4]) { img.data[o] = cr; img.data[o + 1] = cg; img.data[o + 2] = cb; img.data[o + 3] = 219; }   // (219: as dark as the crisp ones, 0.86)
+  // how far out (in shares of the edge's radius) each of the dither's 16 dots still shows
+  const dots = BAYER4.map((v) => { const D = PAINT_DITHER, h = v / (D.strength * D.reach); return v < D.reach && h < 1 ? Math.max(D.core, D.halo + D.blur / 1.7 * Math.log(1 / h - 1)) : D.core; });
+  const fuzz = (b, w, h) => {   // the label's dark shape: solid inside, its edge breaking up into dots. The middle is drawn when its size changes, the edge every frame
+    if (!b.cv) return;
+    const D = PAINT_DITHER, m = 9, R = one / 2, A = OV_LABEL.breathe ? PAINT.amp : 0;   // m: room round it for the dots
+    if (b.w !== w || b.h !== h) {
+      b.w = w; b.h = h;
+      const S = Math.round(w) + 2 * m, SH = Math.round(h) + 2 * m, cv = b.cv, L = Math.max(0, w / 2 - R), M = Math.max(0, h / 2 - R), q = R * Math.PI / 2, P = 4 * (L + M + q);   // L, M: the spine's half length and height; P: once round the edge
+      cv.width = S; cv.height = SH; cv.style.cssText = `left:${-m}px;top:${-m}px;width:${S}px;height:${SH}px`;
+      b.ctx = cv.getContext('2d'); b.img = b.ctx.createImageData(S, SH); b.steps = Math.ceil(P); b.long = Math.sqrt(P / (4 * q));   // (a longer label: longer waves too, so its sides swell gently instead of growing teeth)
+     
+      const at = [], out = [], far = [], px = b.img.data;
+      for (let y = 0, o = 0; y < SH; y++) for (let x = 0; x < S; x++, o += 4) {
+        const X = x + 0.5 - S / 2, Y = y + 0.5 - SH / 2, dx = Math.max(0, Math.abs(X) - L), dy = Math.max(0, Math.abs(Y) - M), d = Math.hypot(dx, dy);   // how far out from the pill's spine (R: its edge)
+        px[o] = D.color[0]; px[o + 1] = D.color[1]; px[o + 2] = D.color[2];
+        if (d < R * D.core * (1 - A)) { px[o + 3] = 219; continue; }   // (219: as dark as the crisp ones, 0.86)
+        const c = Math.atan2(dy, dx) / (Math.PI / 2) * q;   // along the corner, from the side to the top or bottom
+        const s = !dx && !dy ? 0 : !dy ? (X > 0 ? Y : 2 * M + 2 * q + 2 * L - Y) : !dx ? (Y > 0 ? M + q + L - X : 3 * M + 3 * q + 3 * L + X)
+          : X > 0 ? (Y > 0 ? M + c : P - M - c) : Y > 0 ? M + 2 * q + 2 * L - c : 3 * M + 2 * q + 2 * L + c;   // how far round the edge, clockwise from the middle of the right side
+        at.push(o + 3); out.push(d / (R * dots[(x & 3) + (y & 3) * 4])); far.push((s + P) % P / P * b.steps | 0);
+      }
+      b.at = at; b.out = Float32Array.from(out); b.far = far; b.drawn = false;
     }
-    ctx.putImageData(img, 0, 0);
+    if (b.drawn && !A) return;
+    b.drawn = true;
+    const T = performance.now() / 1000 * PAINT.speed, k = b.k && b.k.length === b.steps ? b.k : (b.k = new Float32Array(b.steps)), ph = b.ph, n3 = Math.round(3 * b.long), n5 = Math.round(5 * b.long), n9 = Math.round(9 * b.long);
+    for (let i = 0; i < b.steps; i++) { const a = i / b.steps * Math.PI * 2; k[i] = 1 + A * (0.43 * Math.sin(n3 * a + ph[0] + T * 1.3) + 0.19 * Math.sin(n5 * a + ph[1] - T * 1.7) + 0.012 * Math.sin(n9 * a + ph[2] + T * 2.1)); }   // the same drift as paint(), after its softening
+    const px = b.img.data, { at, out, far } = b;
+    for (let i = 0; i < at.length; i++) px[at[i]] = out[i] < k[far[i]] ? 219 : 0;
+    b.ctx.putImageData(b.img, 0, 0);
   };
   const hideFrom = (n) => { for (let i = n; i < pool.length; i++) if (pool[i].el.style.display !== 'none') pool[i].el.style.display = 'none'; };
   const hit = (a, b, m = 0) => a.x0 < b.x1 + m && b.x0 < a.x1 + m && a.y0 < b.y1 + m && b.y0 < a.y1 + m;
@@ -7217,6 +7575,7 @@ const ovHints = (() => {
       const p = it.mesh.position, yaw = cardYaw(it.mesh), c = Math.abs(Math.cos(yaw)), n = Math.abs(Math.sin(yaw)), hx = (CARD_W * c + CARD_L * n) / 2, hz = (CARD_L * c + CARD_W * n) / 2;
       const at = (x, z) => { v.set(x, fu.y - 0.012, z).project(eye); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
       const [x0, y0] = at(p.x - hx, p.z - hz), [x1, y1] = at(p.x + hx, p.z + hz), k = (x1 - x0) / (2 * hx);
+      if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) continue;   // out of the picture (close in on the chessboard)
       cards.push({ it, card: fu.card, x0, x1, y0, y1, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: CARD_W * k, l: CARD_L * k });
     }
     const groups = cards.map((c) => layout({ of: [c] }));
@@ -7532,7 +7891,7 @@ const kbLift = (whole) => {
 };
 const kbPut = () => {
   if (held.light && KB.socket) { bulbPut(); KB.socket = false; KB.bulb = true; return; }
-  const it = held; KB.last.set(KB.at.x, 0, KB.at.z); dropHeld(); KB.item = it;
+  const it = held; KB.last.set(KB.at.x, 0, KB.at.z); dropHeld(true); if (held) kbGrabbed(); else KB.item = it;   // (captured something: that's in your hand now)
 };
 const kbTurn = () => {
   const it = mode === 'carry' ? held : KB.item;
@@ -7843,9 +8202,9 @@ function loop() {
       // the board: held where you grabbed it
       const g = boardAt(held, tmp); tmp.x = g.x; tmp.z = g.z;
       p.lerp(tmp, 0.3);
-    } else if (held.chip && gridAt(tmp)) {
-      // over the chessboard: pulled into the middle of the square it's over, like a stack pulls it
-      const g = gridAt(tmp); tmp.x = g.x; tmp.z = g.z;
+    } else if (held.landing) {
+      // over the chessboard, a chessman or chips: pulled into the middle of the square, like a stack pulls them (see SQ)
+      squarePull(tmp, held.landing);
       p.lerp(tmp, CHIP_STACK.pull);
     } else {
       p.lerp(tmp, 0.3);
@@ -7963,7 +8322,7 @@ function loop() {
     const list = [], ol = aimItem && aimItem.mesh.userData.outline;
     if (ol && ol.visible) list.push(ol);
     else if (aimItem && !aimItem.light)
-      for (const t of aimItem.chip ? stackOf(aimItem) : [aimItem]) t.mesh.traverse((o) => { if (o.isMesh && o !== ol) list.push(o); });
+      for (const t of aimItem.chip ? stackOf(aimItem) : aimItem.man && aimItem === MENU.hover ? items.filter((o) => o.man && o.alive) : [aimItem]) t.mesh.traverse((o) => { if (o.isMesh && o !== ol) list.push(o); });
     if (BULB.aim) list.push(...BULB.ghostParts);   // holding the light bulb and looking at the cord: where it goes
     aimOutline.set(list);
   }
@@ -8107,6 +8466,7 @@ function loop() {
   const eye = CINEMA.on ? viewCam : stepOverhead(dt);
   sfxLandings(dt);
   drawWebs(eye);
+  faceMen(eye);
   renderer.render(scene, eye);
   chatTick(eye);
   if (!CINEMA.on) aimOutline.draw(eye);   // the outline is drawn for your own views only (from your seat, and from above)
