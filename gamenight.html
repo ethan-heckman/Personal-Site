@@ -25,7 +25,7 @@
     color: #F4EDE0; font: 23px/1 Vividly, sans-serif; white-space: nowrap;
   }
   .paint { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; z-index: -1; image-rendering: pixelated; }
-  #pileCount > span.king { font: 26px/1 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols 2', 'DejaVu Sans', Vividly, sans-serif; margin-top: -2px; }   /* the chessboard king */
+  #pileCount > span.king { margin: 0 0 0 -2px; } #pileCount > span.king svg { display: block; width: 24px; height: 24px; }   /* the checkers king: the crown (KING_ICON), in the paint's middle */
   #pileCount > span, #cardInfo > span, #cardInfo > img { opacity: 0; }   /* shown by the paint, in step with it */
   /* the overhead view's card labels: on every face-up card at once, just above it. Ones that would run into each other share a long pill (see ovHints) */
   .ovCard { position: fixed; left: 0; top: 0; display: none; pointer-events: none; z-index: 1; isolation: isolate; height: 58px; padding: 4px 0 0 2px; box-sizing: border-box;
@@ -2081,6 +2081,15 @@ const paint = (el, long = false) => {   // long: it can be wider than it's tall 
   };
 };
 
+// the crown (Ethan's pick, "roomy", in its own 10 x 10 units, y down): its top edge, base and three diamonds. Grown by 0.5 all
+// round for the soft corners. Flat it's the checkers king; wrapped into a ring it's a hat (see addCrown)
+const CROWN_ART = { top: [[1, 3.5], [3.1, 5], [5, 2.5], [6.9, 5], [9, 3.5]], base: 8.25, gemY: 6.7, gems: [2.5, 5, 7.5], gem: [0.6, 0.9, 0.2] };   // gem: half width, half height, corner radius
+const KING_ICON = (() => {   // gold with the gems in color (Ethan; the gems were cut out at first)
+  const { top, base, gemY, gems, gem: [w, h, r] } = CROWN_ART, colors = ['#E0626C', '#3B7EA1'];
+  return `<svg viewBox="0 0.4 10 10" role="img" aria-label="King"><path d="M${top.map((p) => p.join(' ')).join('L')}L8.75 ${base}L1.25 ${base}z" fill="#D9A441" stroke="#D9A441" stroke-linejoin="round"/>`
+    + gems.map((x, i) => `<path d="M${x} ${gemY - h}l${w} ${h}l${-w} ${h}l${-w} ${-h}z" fill="${colors[i % 2]}" stroke="${colors[i % 2]}" stroke-width="${2 * r}" stroke-linejoin="round"/>`).join('') + '</svg>';
+})();
+
 // count badge: shows how many cards are in the pile you're aiming at (or about to drop onto)
 const badge = (() => {
   const el = document.getElementById('pileCount'), txt = el.querySelector('span'), v = new THREE.Vector3();
@@ -2093,10 +2102,10 @@ const badge = (() => {
       const r = renderer.domElement.getBoundingClientRect();
       el.style.left = `${r.left + (v.x + 1) / 2 * r.width}px`;
       el.style.top = `${r.top + (1 - v.y) / 2 * r.height - 6}px`;
-      // two chips stacked on the chessboard make a king (as in checkers): a white king instead of "2"
+      // two chips stacked on the chessboard make a king (as in checkers): a crown instead of "2"
       const king = !!d.chip && n === 2 && onBoard(d.mesh.position.x, d.mesh.position.z);   // (a real true/false: toggle() with undefined flips instead)
-      const label = king ? '\u2654\uFE0E' : String(n);   // (FE0E: as a letter, never an emoji)
-      if (txt.textContent !== label) { txt.textContent = label; txt.classList.toggle('king', king); }
+      const label = king ? 'king' : String(n);
+      if (txt.dataset.shows !== label) { txt.dataset.shows = label; if (king) txt.innerHTML = KING_ICON; else txt.textContent = label; txt.classList.toggle('king', king); }
       el.style.display = 'flex';
       pt.show(performance.now());
     },
@@ -2652,6 +2661,51 @@ const zigzagBoil = (p) => {   // each frame, after the blink: show the current d
   p.eyeL.geometry = zigzagGeos[0][f]; p.eyeR.geometry = zigzagGeos[1][f];
   p.eyeL.visible = p.eyeR.visible = true; p.arcL.visible = p.arcR.visible = false;
 };
+// the crown as a hat: a paper-thin ring, the flat crown (CROWN_ART) wrapped round the head `times` times over, gems on the outside. Unlit like the rest of a person; the inside is darker so it reads as a ring.
+// Face units (the head is 26 from its middle to its edge): r and y: the ring's radius and how high its foot sits; tall: foot to the
+// tips; lean: how much wider it gets by there; thick: the wall; gemOut: how far the gems stand off it.
+// top: its points, all one height (Ethan; the flat one's middle point is taller). gems: how many all round, taking turns with the gem colors.
+const CROWN = { times: 4, r: 18.6, y: 17.5, tall: 16.2, lean: 1.4, thick: 0.4, gemOut: 0.35, gold: '#D9A441', inside: '#8A5A2B', edge: '#F0D59A', top: [[1, 3.5], [3, 5], [5, 3.5], [7, 5], [9, 3.5]], gems: 8, gemColors: ['#E0626C', '#3B7EA1'] };
+const crownGeos = (() => {   // made once and shared by everyone who wears one: [geometry, color]
+  let made = null;
+  return () => {
+    if (made) return made;
+    const { base, gemY, gem: [gw, gh, gr] } = CROWN_ART, C = CROWN, top = C.top, x0 = top[0][0], W = top[top.length - 1][0] - x0, foot = base + 0.5;
+    const line = (x) => {   // the crown's top edge at x, going round and round
+      x = x0 + (((x - x0) % W) + W) % W;
+      const i = Math.min(top.length - 2, top.findLastIndex((p) => p[0] <= x)), [ax, ay] = top[i], [bx, by] = top[i + 1];
+      return ay + (by - ay) * (x - ax) / (bx - ax);
+    };
+    const soft = (x) => { let y = 99; for (let k = -12; k <= 12; k++) { const d = k / 24; y = Math.min(y, line(x + d) - Math.sqrt(0.25 - d * d)); } return y; };   // with its round tips
+    const unit = C.tall / (foot - soft(5));   // face units to one of the drawing's
+    const wide = Math.PI * 2 * C.r / C.times / W;   // the same, sideways: the ring stretches the drawing a little, but not the gems
+    const at = (x, y, out) => {   // a point of the flat drawing, on the ring; the middle point faces front
+      const a = (x - 5) / W * Math.PI * 2 / C.times, h = (foot - y) * unit, r = C.r + C.lean * h / C.tall + out;
+      return [Math.sin(a) * r * S, (C.y + h) * S, Math.cos(a) * r * S];
+    };
+    const geo = (v) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g; };
+    const wall = [], inside = [], edge = [], n = 64 * C.times, quad = (v, a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let i = 0; i < n; i++) {
+      const xa = 5 + W * C.times * i / n, xb = 5 + W * C.times * (i + 1) / n, ya = soft(xa), yb = soft(xb);
+      quad(wall, at(xa, foot, 0), at(xb, foot, 0), at(xb, yb, 0), at(xa, ya, 0));
+      quad(inside, at(xa, foot, -C.thick), at(xb, foot, -C.thick), at(xb, yb, -C.thick), at(xa, ya, -C.thick));
+      quad(edge, at(xa, ya, 0), at(xb, yb, 0), at(xb, yb, -C.thick), at(xa, ya, -C.thick));
+      quad(edge, at(xa, foot, 0), at(xb, foot, 0), at(xb, foot, -C.thick), at(xa, foot, -C.thick));
+    }
+    made = [[geo(wall), C.gold], [geo(inside), C.inside], [geo(edge), C.edge]];
+    for (let j = 0; j < C.gems; j++) {   // spaced evenly all the way round, the first in front
+      const x = 5 + j * W * C.times / C.gems, v = [], o = roundedPoly([[0, -gh], [gw, 0], [0, gh], [-gw, 0]], gr, 4).map(([a, b]) => [x + a * unit / wide, gemY + b]);
+      o.forEach((p, i) => { const q = o[(i + 1) % o.length]; v.push(...at(x, gemY, C.gemOut)); v.push(...at(...p, C.gemOut)); v.push(...at(...q, C.gemOut)); quad(v, at(...p, 0), at(...q, 0), at(...q, C.gemOut), at(...p, C.gemOut)); });
+      made.push([geo(v), C.gemColors[j % C.gemColors.length]]);
+    }
+    return made;
+  };
+})();
+const addCrown = (p) => { p.hat = new THREE.Group(); for (const [g, c] of crownGeos()) p.hat.add(new THREE.Mesh(g, flat(c, p.clip))); p.headGroup.add(p.hat); };   // it turns and nods with the head
+// anyone with "king" or "queen" anywhere in their name wears it (capitals don't matter). Worked out from the name on each
+// screen, so nothing about it is sent. `on: false` puts the crown away
+const ROYAL = { on: true, names: /king|queen/i };
+const withHat = (look, name) => ({ ...look, hat: ROYAL.on && ROYAL.names.test(name) ? 'crown' : null });
 const makePerson = (x, z, H = MAN_HAND, HOLD = null, HELD = null, look = pickLook()) => {   // H: this seat's resting hands; HOLD/HELD: its card hand raised and its fan
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -2710,6 +2764,7 @@ const makePerson = (x, z, H = MAN_HAND, HOLD = null, HELD = null, look = pickLoo
     hd.add(nose);
     p.nose = nose;
   }
+  if (look.hat === 'crown') addCrown(p);   // (see withHat)
   // ears: flat ovals at the sides, just behind the middle, facing forward like the cutout
   for (const side of [-1, 1]) {
     const ear = new THREE.Mesh(flatShape(ell(0, 0, 4.05, 6.75, 48, side * -5)), flat(look.skin, clip));
@@ -4260,9 +4315,9 @@ PV.cam.lookAt(0, BASE + 46 * S, manZ);
   const gl = new THREE.PointLight(0xffa95c, 4.8, 0, 2); gl.position.set(0, BULB_Y, 0); PV.scene.add(gl);
 }
 PV.dress = (l) => {   // (re)build him in these colors
-  const key = `${l.skin}.${l.shirt}.${l.nose}.${l.eyes}`; if (key === PV.key) return; PV.key = key;
+  const key = `${l.skin}.${l.shirt}.${l.nose}.${l.eyes}.${withHat(l, myName()).hat}`; if (key === PV.key) return; PV.key = key;
   if (PV.p) PV.scene.remove(PV.p.group, PV.p.headGroup, PV.p.handsGroup);
-  const p = makePerson(0, manZ, HANDS_ACROSS, HOLD_ACROSS, HELD_ACROSS, lookFrom(l));
+  const p = makePerson(0, manZ, HANDS_ACROSS, HOLD_ACROSS, HELD_ACROSS, withHat(lookFrom(l), myName()));
   scene.remove(p.group, p.headGroup, p.handsGroup);                     // his own little room, not the table
   const i = people.indexOf(p); if (i >= 0) people.splice(i, 1);
   PV.scene.add(p.group, p.headGroup, p.handsGroup);
@@ -4386,7 +4441,7 @@ lkTabs.forEach((t, i) => {
 const PICK = { alone: false };
 const showPick = (alone) => {
   PICK.alone = alone;
-  document.body.classList.add('picking'); lk.name.textContent = myName();
+  document.body.classList.add('picking'); lk.name.textContent = myName(); PV.dress(LOOK);   // (a crown for kings and queens: see withHat)
   lk.status.textContent = alone ? 'Just you at the table.' : `Seat saved at ${NET.lobby ? NET.lobby.name : 'the table'}.`;
   lk.seat.disabled = false;
   lkShow(0);   // always opens on Skin
@@ -4487,11 +4542,11 @@ const addRemote = (nr, pl) => {
   if (!NET.me || nr === NET.myNr || NET.players.has(nr)) return;
   const rel = (pl.seat - NET.me.seat + 4) % 4, spot = SEAT_SPOTS[rel];
   if (!spot) return;
-  const p = makePerson(spot.x, spot.z, spot.hands, spot.hold, spot.held, lookFrom(pl));
+  const name = cleanName(String(pl.name || 'Player').slice(0, 24), 'Player');
+  const p = makePerson(spot.x, spot.z, spot.hands, spot.hold, spot.held, withHat(lookFrom(pl), name));
   p.net = { nr, state: null, rel };
   CHAIRS[rel].visible = true;
   const c = p.cardHand; c.t = c.target = 0; posePickup(p, 0); p.fan.visible = false;   // no cards until they have some
-  const name = cleanName(String(pl.name || 'Player').slice(0, 24), 'Player');
   p.nameTag = nameTag(name, p);
   NET.players.set(nr, { nr, name, seat: pl.seat, person: p, u: pl.u || '' });
 };
@@ -7081,7 +7136,7 @@ const cinemaToggle = (backdrop = false) => {
     if (held && mode === 'carry') dropHeld();   // (nothing stays hanging in the air while you watch)
     // you, in your chair, in your colors
     const r = NET.me && NET.roster && NET.roster[NET.myNr];
-    const look = r ? lookFrom(r) : document.body.classList.contains('menu') ? (CINEMA.look || (CINEMA.look = pickLook())) : lookFrom(LOOK);   // alone: the look you picked
+    const look = r ? withHat(lookFrom(r), myName()) : document.body.classList.contains('menu') ? (CINEMA.look || (CINEMA.look = pickLook())) : withHat(lookFrom(LOOK), myName());   // alone: the look you picked
     const me = CINEMA.me = makePerson(0, -manZ, HANDS_ACROSS, HOLD_ACROSS, HELD_ACROSS, look);
     me.me = true; const c = me.cardHand; c.t = c.target = 0; posePickup(me, 0); me.fan.visible = false;
     cineCap.classList.add('show'); clearTimeout(CINEMA.capTimer);
