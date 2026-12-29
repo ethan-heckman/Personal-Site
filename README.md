@@ -8,6 +8,7 @@ Plain static HTML, CSS and JavaScript with no build step. It is hosted on GitHub
 - `clock.html`: Braun-inspired classroom/testing clock
 - `succseat.html` and `succseat/`: Succseat seat-assignment tool
 - `spotify-callback.html`: Spotify sign-in return page for the basement table game (hands the login back to the game; its Redirect URI is https://eheckman.com/spotify-callback.html)
+- `PROJECT-PAGES.md`: how to add a project (its stone on the home page, its project page and picture) or write one up; `tools/garden_layout.py` places the stones
 - `CNAME`: tells GitHub Pages to serve the site at eheckman.com
 - `.nojekyll`: serves the files as they are, without Jekyll processing
 
