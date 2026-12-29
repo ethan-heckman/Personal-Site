@@ -384,8 +384,34 @@
     gl.uniform1f(U.uInterval, S.step); gl.uniform1f(U.uTop, top); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uRelief, 1); gl.uniform1f(U.uShowShadow, 0); gl.uniform1f(U.uSoft, S.soft);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
+    if (hover) sampleUnderPointer();
     return left > 0.01;
   }
+
+  /* ---- the dot cursor stays visible: it is the sand's darkest shadow colour (#cac9c7), so over the darkest
+     shadows it would vanish. Right after each draw, read the one pixel under the pointer and switch the dot to
+     white (html.dune-dot-light) while the contrast with the grey dot is too low; two thresholds (1.2 to go
+     white, 1.3 to come back) keep it from flickering at the edge of a shadow. */
+  const lum = (r, g, b) => { const f = c => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const DOT = lum(0xca, 0xc9, 0xc7), px = new Uint8Array(4);
+  let hover = null, dotLight = false;
+  function sampleUnderPointer() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || hover.x < r.left || hover.x >= r.right || hover.y < r.top || hover.y >= r.bottom) return;
+    const x = Math.floor((hover.x - r.left) * canvas.width / r.width), y = canvas.height - 1 - Math.floor((hover.y - r.top) * canvas.height / r.height);
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const L = lum(px[0], px[1], px[2]), contrast = (Math.max(L, DOT) + 0.05) / (Math.min(L, DOT) + 0.05);
+    const light = dotLight ? contrast < 1.3 : contrast < 1.2;
+    if (light !== dotLight) { dotLight = light; document.documentElement.classList.toggle('dune-dot-light', light); }
+  }
+  /* follow a mouse or pen over the sand; a move asks for a redraw so the sample stays current even when the
+     sand is at rest (drawing is capped at 30 frames a second anyway) */
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const r = canvas.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom) { hover = { x: e.clientX, y: e.clientY }; dirty = true; }
+    else hover = null;
+  }, { passive: true });
 
   /* ---- only while it can be seen ---------------------------------------------------------------------- */
   let visible = true;

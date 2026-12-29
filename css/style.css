@@ -1667,7 +1667,10 @@ html.has-dunes:not(.panels) .scene-header::before { content: none; }
 @media (pointer: fine) {
     /* the dot stays while the button is held, wherever the pointer drifts */
     html.has-dunes.pouring, html.has-dunes.pouring * { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair !important; }
+    html.has-dunes.dune-dot-light.pouring, html.has-dunes.dune-dot-light.pouring * { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23ffffff'/><stop offset='1' stop-color='%23ffffff' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair !important; }
     html.has-dunes canvas.dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23cac9c7'/><stop offset='1' stop-color='%23cac9c7' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
+    /* over the darkest shadows the dot turns white (js/dunes.js reads the colour under the pointer) */
+    html.has-dunes.dune-dot-light canvas.dunes { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><defs><radialGradient id='d'><stop offset='0.6' stop-color='%23ffffff'/><stop offset='1' stop-color='%23ffffff' stop-opacity='0'/></radialGradient></defs><circle cx='8' cy='8' r='7' fill='url(%23d)'/></svg>") 8 8, crosshair; }
 }
 html.has-dunes.panels .slide-intro > .header-photo { margin-top: 1.25rem; width: min(var(--btn), calc(var(--vh, 100vh) - 29rem)); min-width: 200px; }
 html.has-dunes.panels .slide-intro > .intro-text { margin-top: .75rem; padding: 34px 64px 38px; }
